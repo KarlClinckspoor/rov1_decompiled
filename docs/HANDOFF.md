@@ -51,6 +51,5 @@ Inputs to the disassembler: `labels.csv` (names), `seeds.csv`, `ptables.csv`, `n
 
 ## Loose ends
 
-- Set 0 area `$55` has 32 bytes past its decoded map (`FORMATS.md` §1).
-- The two-player set (bank 6): how many areas, and which.
+- The two-player set (bank 6, 82 areas) has no place names in `areas.csv` yet.
 - `D_00_1adc`: 3 bytes between the VBlank handler and `jp EnterArea`, probably an untraced instruction.

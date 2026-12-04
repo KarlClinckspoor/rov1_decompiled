@@ -12,15 +12,19 @@ Each statement is marked **sure** (read in the code and confirmed by a check), *
   |---|---|---|---|---|
   | 0 | `wAreaSet` (`$D13E`) = 0 | 4 | `AreaLengthsSet0` 4:`$69A4` | `$00-$55` (86) |
   | 1 | `wAreaSet` = 1 | 5 | `AreaLengthsSet1` 5:`$7C4B` | `$00-$65` (102) |
-  | 2 | `wTwoPlayer` (`$C511`) ≠ 0 | 6 | `AreaLengthsTwoPlayer` 6:`$7AD9` | open |
+  | 2 | `wTwoPlayer` (`$C511`) ≠ 0 | 6 | `AreaLengthsTwoPlayer` 6:`$7AD9` | `$00-$51` (82) |
 
-  The valid ranges are from the RoV DX notes. Above them, the loader reads text as map data.
+  The ranges for sets 0 and 1 are from the RoV DX notes. Above them, the loader reads text as map data.
+  For set 2, 82 areas decode exactly to their table lengths, and the highest warp target is `$51`. Area `$51`'s map
+  ends exactly at 6:`$6AD9`, where the monster frames start (§4), but its table entry (18) is wrong. Nothing follows
+  it, so the wrong entry is never used. Set 2 area `$05` shares `$06`'s data (length 0).
 - **sure.** Area *n* of a set starts at `$4000` plus the sum of the lengths of areas 0 to *n*−1 (one byte each)
   (0:`$262D`).
 - **sure.** A length of 0 makes an area share the next area's data. Set 0: `$22` = `$23`, `$32` = `$33`,
   `$53` = `$54`. Set 1: `$08` = `$09`, and `$65` is the last entry.
 - **sure.** For the other 182 of the 188 areas, the decoded data is exactly as long as the table says. The exception
-  is set 0 area `$55`, the last one: 122 bytes decoded, 154 in the table (open: what the other 32 bytes are).
+  is set 0 area `$55`, the last one: 122 bytes decoded, 154 in the table. Its map ends exactly at 4:`$69A4`, so the
+  other 32 bytes are the start of the length table itself, not hidden data.
 - **sure.** If `EnterArea` reloads the area that was just left (`$C500`), it restores the cells saved at
   `wSavedAreaMap` (`$CA00`) instead of decoding, so changes made in the area survive a quick return.
 

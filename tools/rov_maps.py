@@ -6,7 +6,8 @@
 Format (docs/FORMATS.md, section 2; all addresses checked against the loader's code):
   sets      set 0 (flag $D13E = 0): areas in bank 4, length table 4:$69A4
             set 1 (flag $D13E = 1): areas in bank 5, length table 5:$7C4B
-            set 2 (two-player game, $C511 != 0): areas in bank 6, length table 6:$7AD9
+            set 2 (two-player game, $C511 != 0): areas in bank 6, length table 6:$7AD9, areas $00-$51 (the last
+            one's table entry is wrong: its map runs to 6:$6AD9, where the monster frames start)
             area n starts at $4000 + the sum of the lengths of areas 0..n-1 (one byte each)
   header    byte 0: bits 0-2 = number of graphic slots - 9; bit 3 -> $C55C; bits 4-7 = number of 5-byte records
             byte 1: bits 0-3 = pairs in the first list - 1; bits 4-7 = pairs in the second list
@@ -26,7 +27,7 @@ appears in the list at 1:$7E74 (zero-terminated) at position i is drawn from 1:$
 import argparse, json, os, struct, sys, zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SETS = {0: (4, 0x69A4, 0x56), 1: (5, 0x7C4B, 0x66), 2: (6, 0x7AD9, None)}   # bank, length table, valid areas
+SETS = {0: (4, 0x69A4, 0x56), 1: (5, 0x7C4B, 0x66), 2: (6, 0x7AD9, 0x52)}   # bank, length table, valid areas
 SURFACE = {0: 0x7E8B, 1: 0x7E98, 2: 0x7E95}
 
 
@@ -200,6 +201,8 @@ def main():
         surf = set(surface_list(rom, s))
         for n in range(count):
             ar = decode(rom, s, n)
+            if (s, n) == (2, 0x51):   # the last two-player area: its table entry (18) is wrong; the map ends at 6:$6AD9
+                ar["length"] = ar["used"]
             ar["surface"] = n in surf
             out.append(ar)
             if ar["used"] > ar["length"]:
