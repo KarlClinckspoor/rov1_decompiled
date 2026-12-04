@@ -84,8 +84,13 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
 - **People and talk records:** 130 of 131 people stand on a cell that is a key of the talk record their byte 5 names,
   or the record has the key `$FF`. The exception is the Black Knight (talk `$1A`) in 0/`$36` at cell `$85`, whose
   record keys are `$56` and `$A9`. Talk `$18` (Eep Eep) is used by 16 people.
-- **Open:** how the sprite byte picks the frames. Monster frames come in pairs of 64 bytes at 6:`$6AD9` (rov-dx), but
-  the sprite bytes (`$0A`, `$15`, `$9A`, …) don't index them directly. The spawn code goes through 2:`$5FE6`.
+- **Sprite frames** (from the emulator's VRAM: creature tiles are loaded to `$8800+`, tiles `$80-$9F` and up):
+  - **sure** for sprites `$08`, `$0A`, `$15`, `$9A`: 16×16 frames (64 bytes, same tile order as metatiles) at
+    6:`$6AD9` + 64·(sprite & `$7E`), two frames per creature. That sheet holds 84 frames, so this covers sprite
+    numbers below `$54` (bit 7 aside).
+  - **likely:** sprite `$E4` loads six frames from 1:`$6392` = 1:`$5A92` + 64·`$24`. People's frames also come from
+    the 1:`$5A92` sheet (towns 0/`$01` and 0/`$31`).
+  - **open:** the rule for people and large creatures (sprites `$3A`–`$F0`); the code is 2:`$5FE6`.
   Monster names: none found as text.
 - **Creature slots** (seen in the emulator): 16 slots of 16 bytes at `$D000`. Byte 0 is `$FF` when free. Bytes 0/1
   are likely column/row. Bytes 7-13 are template bytes 2-8.
@@ -191,7 +196,14 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
 - **sure: other places.** The rest are named from the people who speak in them (§6): Lord British's Castle, Empath
   Abbey (with a developers' room, 0/`01`), Gnu Gnu's shops, the Cat's Lair, Zoltan's camp, Utomo's armoury, Loubet's
   cave, a spider cave, Lord Simon's Castle, the Lycaeum, the Isle of the Avatar.
-- **open:** shops `1D 1E 20 21` and the Isle shop `45` have no warps; how the player leaves them is open.
+- **sure (code): leaving by the edge.** Walking off any map edge (the scroll limits, 0:`$20C1`) goes to 0:`$21D9`.
+  - If `$D130` isn't `$FF`, the player is put back in area `$D130` at cell `$D131`, and `$D130` is cleared to `$FF`.
+    Otherwise nothing happens.
+  - The return point is saved when the player takes a warp while standing on a cell holding graphic `$2E` or `$13`
+    (doors; 0:`$2331`).
+  - That's how areas without warps are left: set 0 `1D 1E 20 21` and set 1 `0F 45` (shops). They return to the door
+    they were entered by.
+  - A new game sets the return point to area `02`, cell `$86` (set 0) at 0:`$3F31`.
   `EnterArea`'s warp code saves the previous area and cell (`$D130`/`$D131`) when the cell is graphic `$2E` or
   `$13`, which may be the way back.
 - **sure: the overworld layout.** Britannia is four areas in a T:

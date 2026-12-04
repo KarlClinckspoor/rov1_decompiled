@@ -46,8 +46,8 @@ Inputs to the disassembler: `labels.csv` (names), `seeds.csv`, `ptables.csv`, `n
    are placed tiles, not items. People are linked to their talk record by template byte 5. No item or monster names
    are stored as text.
    Triggers are decoded and checked in the emulator (§5).
-   Next: how the sprite byte picks monster frames (2:`$5FE6`), the trigger path for graphics `$25-$28`, how shops
-   are left.
+   Next: the frame rule for people and large creatures (2:`$5FE6`), the trigger path for graphics `$25-$28`.
+   Shops are left by walking off the edge (§7).
 
 ## Loose ends
 
