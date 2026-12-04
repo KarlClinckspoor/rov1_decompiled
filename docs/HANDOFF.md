@@ -42,11 +42,8 @@ Inputs to the disassembler: `labels.csv` (names), `seeds.csv`, `ptables.csv`, `n
    rest of banks 1–3 and 7.
 2. Decode the area record's open parts: the 5-byte records (`$C750`), object types, header bit 3, slot bits 6/7.
    Hook the code that reads `wAreaRecords` and `wObjects`.
-3. The overworld quarters `02 03 04 05` join through warps on edge cells (area `02`: `20`→`05` left edge, `4F`→`03`
-   right edge, `FA`→`04` bottom edge). Lay the quarters out from those warps for one stitched overworld.
-4. Area names: dungeon title cards at 1:`$6888` and names at 7:`$7C24`; places from rov-dx `areas.md`. Confirm each
-   from the game's text.
-5. Then the rest for UltimaCartographer: NPC text (4:`$69F9`), monsters (templates 1:`$55AF`), chests and switches.
+3. Done: overworld layout, area names (`areas.csv`), objects, talk texts (`docs/FORMATS.md` §4–7). Next: item names,
+   monster names (the creature templates' other bytes), trigger semantics checked in the emulator, how shops are left.
 
 ## Loose ends
 

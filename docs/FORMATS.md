@@ -166,3 +166,17 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
 - **open:** shops `1D 1E 20 21` and the Isle shop `45` have no warps; how the player leaves them is open.
   `EnterArea`'s warp code saves the previous area and cell (`$D130`/`$D131`) when the cell is graphic `$2E` or
   `$13`, which may be the way back.
+- **sure: the overworld layout.** Britannia is four areas in a T:
+
+  ```
+  05 02 03
+     04
+  ```
+
+  They are joined by single-cell warps on matching edges:
+  - `02` cell `20` (row 2, left edge) ↔ `05` cell `2F` (row 2, right edge);
+  - `02` cell `4F` (row 4, right) ↔ `03` cell `40` (row 4, left);
+  - `02` cell `FA` (column 10, bottom) ↔ `04` cell `0A` (column 10, top).
+
+  Laid out this way, the four maps continue across the seams: one 48×32-cell map. The Isle of the Avatar (set 1,
+  `46`) is separate: it's reached from `04` cell `4F`.
