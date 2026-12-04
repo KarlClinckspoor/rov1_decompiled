@@ -95,6 +95,11 @@ mgbdis guesses wrong where data looks like code and the other way round. To fix 
 
 ### Phase 3: Map the engine, maps first
 
+Much of this is already charted by the RoV DX colorization project (see `docs/related-projects.md`): area ids,
+the 16×16 map buffer at `$C600`, metatile slots, the warp list and the loader's bank 1 addresses. Start by
+confirming those in the disassembly; that saves most of steps 1–2.
+
+
 Since the end goal is maps, start with the map pipeline rather than reading bank 0 top to bottom:
 
 1. **Find the map buffer in RAM.** Enter a level in the emulator, watch which WRAM area is filled, then put a
