@@ -91,9 +91,9 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
 | `$68-$74` | shop price | BCD byte at 1:`$55A1` + (type − `$68`), drawn as two digit tiles (`$E8` + digit) under the cell |
 
 - **Counts over all 188 areas:** 638 monsters, 131 people, 652 placed tiles, 24 prices.
-- **People and talk records:** 130 of 131 people stand on a cell that is a key of the talk record their byte 5 names,
-  or the record has the key `$FF`. The exception is the Black Knight (talk `$1A`) in 0/`$36` at cell `$85`, whose
-  record keys are `$56` and `$A9`. Talk `$18` (Eep Eep) is used by 16 people.
+- **People and talk records:** all 131 people stand on a cell that is a key of the talk record their byte 5 names,
+  or the record has the key `$FF`. (The Black Knight, talk `$1A` in 0/`$36` at cell `$85`, has keys `$56`, `$A9` and
+  `$85`; an earlier count missed the last.) Talk `$18` (Eep Eep) is used by 16 people.
 - **sure: sprite frames.** The loader at 0:`$2945` takes 16×16 frames (64 bytes, same tile order as metatiles):
   - from `PeopleGfx` 1:`$5A92` (54 frames, to `$6812`) when bit 6 of the sprite byte is set;
   - otherwise from `CreatureGfx` 6:`$6AD9` (64 frames, to `$7AD9`);
@@ -173,15 +173,27 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
   (zero-terminated), then zero-terminated strings.
   - The game shows the first string whose first byte is `$FF` or equals the speaker's key (0:`$12A4`).
   - **sure: which record a person uses.** Byte 5 of the person's creature template (§4) holds the talk id.
-  - **likely:** the key is the cell the speaker stands on. Of the 131 people placed in areas, 130 have an entry in
-    their own record for their own cell or `$FF`.
+  - **likely:** the key is the cell the speaker stands on. All 131 people placed in areas have an entry in their own
+    record for their own cell or `$FF` (UltimaCartographer's `tests/rov1-data.test.mjs` checks this).
+  - Every string's first byte is its key, even when it looks like a character (`#`, `'`, `S`) or a dictionary code.
   - A bare `$FF` key can be followed directly by the text, without `$01` (Eep Eep, talk `$18`).
-- **likely: progress messages.** Control `$04` after the key means "one of the following strings, chosen by
-  progress". For Lord British, the number of runes recovered (`$D135`, counted at 0:`$12CB`) goes to the text routine
-  in `hBitBuffer`. His record holds one message per stage, from "Seek thou the Rune of Compassion in the Cavern of
-  Hatred" to "Congratulations! Thou hast returned the eight runes!"
-- **open:** the other control bytes: `$01` (the start of the text), `$03`, `$9C xx`, `$9D`/`$9E` (menu choices),
-  `$83`.
+- **likely: progress messages.** Control `$04` after the key means "this string or one of the following strings,
+  chosen by progress". The following strings have no key byte.
+  - Three records use `$04`: talk `$00` (Lord British when you die), `$05` (Lord British) and `$04` (Sherry). In each,
+    the progress string is the last keyed one, so every string after it is an alternative.
+  - In talks `$00` and `$04` the one alternative starts with `{04}{01}` and is the two-player text.
+  - For Lord British, the number of runes recovered (`$D135`, counted at 0:`$12CB`) goes to the text routine in
+    `hBitBuffer`. His record holds one message per stage, from "Seek thou the Rune of Compassion in the Cavern of
+    Hatred" to "Congratulations! Thou hast returned the eight runes!", then a tenth for a two-player game.
+- **likely: two-byte controls.** `$9C`, `$9D` and `$9E` each take the next byte as an argument:
+  - `$9C xx`: in names, a line break (`Lord{9c}{8c}British`);
+  - `$9D xx`: a position or line break in signs and menus (`No fishing.{9d}%No boating.`);
+  - `$9E xx`: before a menu choice (`Continue{9e}{06}Quit for now`).
+
+  The arguments look like printable characters or dictionary codes, but aren't printed: with them taken out, every
+  character the texts print has a glyph in the font (§8). A string's first byte, its key, can look like a character
+  too (`#` = cell `$23`).
+- **open:** `$01` (the start of the text), `$03`, `$83`, and what the `$9C`/`$9D`/`$9E` arguments mean.
 - **sure: linking people to texts.** A creature template's byte 5, if it's `$80` or more, is the talk id (rov-dx; it
   matches every linked record above).
 

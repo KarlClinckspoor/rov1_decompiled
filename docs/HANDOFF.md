@@ -69,6 +69,10 @@ Inputs to the disassembler: `labels.csv` (names), `seeds.csv`, `ptables.csv`, `n
 4. Phase 4 (assets that rebuild): done for maps, talk text and graphics sheets (see Editing data). Not yet: the
    other bank-3 graphics that aren't whole 16×16 frames (8×8 HUD and border tiles; the fonts are done), the creature and tile tables as
    readable source, and letting maps change size (needs `src/` frozen and hand-edited).
+5. Phase 5 (UltimaCartographer): started. Its `tools/extract-rov1.mjs` ports the map, object, trigger, talk and font
+   decoders to JavaScript and reads area names from this repo's `areas.csv`; `js/games/rov1` draws the overworld and
+   every area, and `tests/rov1-data.test.mjs` checks FORMATS.md's counts. Next: place names for the two-player set,
+   and what the triggers on graphics `$25-$28` do, so the popups can say.
 
 ## Loose ends
 
