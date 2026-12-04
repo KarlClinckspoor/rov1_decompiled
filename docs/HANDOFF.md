@@ -24,13 +24,15 @@
 | `python3 -I tools/emu.py --frames N --press F:btn:H --shot N` | Headless emulator (MBC2), screenshots in `build/shots/` |
 | `python3 -I tools/coverage.py [--areas 18,119] [--walk F]` | Play every area and write `coverage.csv` (code that ran), used by gb_dis |
 | `python3 -I tools/rov_maps.py --png --json build/maps.json` | Decode and render all areas (`build/maps/`, not committed: game art) |
+| `python3 -I tools/rov_font.py --json build/font.json` | The text font as an ASCII atlas (`build/font.png`) and character map (FORMATS §8) |
 | `python3 -I tools/assets_build.py extract` / `build` / `check` | Editable data in `assets/`: maps as text, talk text, graphics as PNG; `make` rebuilds the pieces from them |
 
 **Editing data** (Phase 4). `make assets` writes:
 - `assets/maps/<set>_<area>.txt`: header flag, slots, trigger records, warp/object lists, and a 16×16 grid of slot
   indices;
 - `assets/text/talk.txt`: the dictionary, the 30 talk pointers, and every record as its portrait plus escaped strings;
-- `assets/gfx/*.png`: the sheets in `gfx.csv`, as 16×16 frames, 8 per row, 4 greys.
+- `assets/gfx/*.png`: the sheets in `gfx.csv`, as 16×16 frames, 8 per row, 4 greys; the three font blocks as 8×8
+  tiles.
 
 Edit them and run `make`. Text can grow or shrink within its bank. Maps must keep their set's total size, because
 what follows them sits at fixed addresses until `src/` is edited by hand.
@@ -65,7 +67,7 @@ Inputs to the disassembler: `labels.csv` (names), `seeds.csv`, `ptables.csv`, `n
    Shops are left by walking off the edge (§7).
 
 4. Phase 4 (assets that rebuild): done for maps, talk text and graphics sheets (see Editing data). Not yet: the
-   other bank-3 graphics that aren't whole 16×16 frames (fonts, 8×8 tiles), the creature and tile tables as
+   other bank-3 graphics that aren't whole 16×16 frames (8×8 HUD and border tiles; the fonts are done), the creature and tile tables as
    readable source, and letting maps change size (needs `src/` frozen and hand-edited).
 
 ## Loose ends

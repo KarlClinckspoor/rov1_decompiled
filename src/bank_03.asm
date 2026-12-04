@@ -9,9 +9,9 @@ D_03_4030::
     INCBIN "assets/bank_03/4030.bin"
 D_03_4300::
     INCBIN "assets/bank_03/4300.bin"
-D_03_49c0::
-    INCBIN "assets/bank_03/49c0.bin"
-InventoryIcons::  ; 16x16 icons (64 bytes each) of the inventory items
+FontHud::  ; 20 tiles copied to VRAM tile $e4 (L_00_182b and a copy in bank 3): HUD icons
+    INCBIN "assets/bank_03/49c0_FontHud.bin"
+InventoryIcons::  ; 16x16 item pictures (64 bytes each): the first 3 of about 40 that run to $5500 in separately loaded pieces
     INCBIN "assets/bank_03/4b00_InventoryIcons.bin"
 D_03_4bc0::
     INCBIN "assets/bank_03/4bc0.bin"
@@ -53,10 +53,12 @@ D_03_5d00::
     INCBIN "assets/bank_03/5d00.bin"
 D_03_5e00::
     INCBIN "assets/bank_03/5e00.bin"
-D_03_60c0::
-    INCBIN "assets/bank_03/60c0.bin"
-D_03_6280::
-    INCBIN "assets/bank_03/6280.bin"
+FontUpper::  ; 28 tiles copied to VRAM tile $a0 (0:$2ce2): C-Z
+    INCBIN "assets/bank_03/60c0_FontUpper.bin"
+FontLower::  ; 28 tiles copied to VRAM tile $40 (0:$034a): a-z
+    INCBIN "assets/bank_03/6280_FontLower.bin"
+Unk_03_6440::  ; 9 bytes between FontLower and the wave table at $6449; use unknown
+    INCBIN "assets/bank_03/6440_Unk_03_6440.bin"
 D_03_6449::
     INCBIN "assets/bank_03/6449.bin"
 D_03_64c9::
@@ -386,7 +388,7 @@ L_03_7008::
     inc h
     dec b
     jr nz, .L_03_70d0
-    ld hl, D_03_49c0
+    ld hl, FontHud
     ld de, $8e40
     ld bc, $0140
     call CopyBytes

@@ -1,11 +1,10 @@
-path,name,columns
-# graphics pieces converted to PNG by tools/assets_build.py: 16x16 frames of 64 bytes, columns per row
+path,name,columns,layout
+# graphics pieces converted to PNG by tools/assets_build.py; layout frames (16x16, default) or tiles (8x8)
 assets/bank_01/689b_MetatileGfx.bin,MetatileGfx,8
 assets/bank_01/789b_SurfaceMetatileGfx.bin,SurfaceMetatileGfx,8
 assets/bank_01/5a92_PeopleGfx.bin,PeopleGfx,8
 assets/bank_06/6ad9_CreatureGfx.bin,CreatureGfx,8
 assets/bank_03/4300.bin,Gfx03_4300,8
-assets/bank_03/49c0.bin,Gfx03_49c0,8
 assets/bank_03/4b00_InventoryIcons.bin,InventoryIcons,8
 assets/bank_03/4bc0.bin,Gfx03_4bc0,8
 assets/bank_03/4c00.bin,Gfx03_4c00,8
@@ -27,4 +26,6 @@ assets/bank_03/5b00.bin,Gfx03_5b00,8
 assets/bank_03/5c00.bin,Gfx03_5c00,8
 assets/bank_03/5d00.bin,Gfx03_5d00,8
 assets/bank_03/5e00.bin,Gfx03_5e00,8
-assets/bank_03/60c0.bin,Gfx03_60c0,8
+assets/bank_03/49c0_FontHud.bin,FontHud,10,tiles
+assets/bank_03/60c0_FontUpper.bin,FontUpper,14,tiles
+assets/bank_03/6280_FontLower.bin,FontLower,14,tiles

@@ -17,8 +17,8 @@ An area with length 0 shares the next area's data: its file says `alias`.
 The map bit stream is re-encoded the way the original was: slot 0-2 in 2 bits, otherwise %11 + 4 bits, padded
 with zero bits (all 264 areas with data come out byte-identical).
 
-Graphics (gfx.csv): 16x16 frames of 64 bytes (tiles top-left, bottom-left, top-right, bottom-right), laid out
-`columns` frames per row, as 8-bit grayscale PNG: white, light grey, dark grey, black = colours 0-3. The reader
+Graphics (gfx.csv): layout `frames` = 16x16 frames of 64 bytes (tiles top-left, bottom-left, top-right,
+bottom-right), layout `tiles` = plain 8x8 tiles (the fonts); laid out `columns` per row, as 8-bit grayscale PNG: white, light grey, dark grey, black = colours 0-3. The reader
 takes any non-interlaced 8-bit grey/RGB/palette PNG and maps each pixel to the nearest of the four greys.
 """
 import csv, hashlib, os, struct, sys, zlib
@@ -336,30 +336,38 @@ def gfx_entries():
     with open(os.path.join(ROOT, "gfx.csv"), encoding="utf-8") as f:
         for r in csv.reader(l for l in f if l.strip() and not l.startswith("#")):
             if r[0] != "path":
-                yield r[0].strip(), r[1].strip(), int(r[2])
+                yield r[0].strip(), r[1].strip(), int(r[2]), (r[3].strip() if len(r) > 3 and r[3].strip() else "frames")
 
 
-def frames_to_rows(data, cols):
-    n = len(data) // 64
+# layout -> (cell size in pixels, the order of its 8x8 tiles)
+LAYOUTS = {"frames": (16, ((0, 0), (0, 1), (1, 0), (1, 1))), "tiles": (8, ((0, 0),))}
+
+
+def frames_to_rows(data, cols, layout="frames"):
+    size, order = LAYOUTS[layout]
+    nb = 16 * len(order)
+    n = len(data) // nb
     rows_f = (n + cols - 1) // cols
-    img = [[SHADES[0]] * (cols * 16) for _ in range(rows_f * 16)]
+    img = [[SHADES[0]] * (cols * size) for _ in range(rows_f * size)]
     for f in range(n):
-        ox, oy = (f % cols) * 16, (f // cols) * 16
-        for k, (tx, ty) in enumerate(((0, 0), (0, 1), (1, 0), (1, 1))):
-            t = data[64 * f + 16 * k:64 * f + 16 * k + 16]
+        ox, oy = (f % cols) * size, (f // cols) * size
+        for k, (tx, ty) in enumerate(order):
+            t = data[nb * f + 16 * k:nb * f + 16 * k + 16]
             for y in range(8):
                 for x in range(8):
                     img[oy + ty * 8 + y][ox + tx * 8 + x] = SHADES[rov_maps.tile_px(t, x, y)]
     return img
 
 
-def rows_to_frames(img, cols, n):
+def rows_to_frames(img, cols, n, layout="frames"):
+    size, order = LAYOUTS[layout]
+
     def colour(v):
         return min(range(4), key=lambda i: abs(SHADES[i] - v))
     out = bytearray()
     for f in range(n):
-        ox, oy = (f % cols) * 16, (f // cols) * 16
-        for tx, ty in ((0, 0), (0, 1), (1, 0), (1, 1)):
+        ox, oy = (f % cols) * size, (f // cols) * size
+        for tx, ty in order:
             for y in range(8):
                 lo = hi = 0
                 for x in range(8):
@@ -420,19 +428,20 @@ def png_read(data, where):
 
 
 def gfx_extract():
-    for path, name, cols in gfx_entries():
-        wr(f"assets/gfx/{name}.png", png_write(frames_to_rows(rd(path), cols)))
+    for path, name, cols, layout in gfx_entries():
+        wr(f"assets/gfx/{name}.png", png_write(frames_to_rows(rd(path), cols, layout)))
 
 
 def gfx_build():
     out = {}
-    for path, name, cols in gfx_entries():
-        n = len(rd(path)) // 64
+    for path, name, cols, layout in gfx_entries():
+        size, order = LAYOUTS[layout]
+        n = len(rd(path)) // (16 * len(order))
         png = f"assets/gfx/{name}.png"
         img = png_read(rd(png), png)
-        if len(img[0]) != cols * 16 or len(img) < (n + cols - 1) // cols * 16:
-            raise SystemExit(f"{png}: expected {cols * 16} pixels wide and {(n + cols - 1) // cols * 16} high")
-        out[path] = rows_to_frames(img, cols, n)
+        if len(img[0]) != cols * size or len(img) < (n + cols - 1) // cols * size:
+            raise SystemExit(f"{png}: expected {cols * size} pixels wide and {(n + cols - 1) // cols * size} high")
+        out[path] = rows_to_frames(img, cols, n, layout)
     return out
 
 

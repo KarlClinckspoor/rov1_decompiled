@@ -242,3 +242,33 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
 
   Laid out this way, the four maps continue across the seams: one 48×32-cell map. The Isle of the Avatar (set 1,
   `46`) is separate: it's reached from `04` cell `4F`.
+
+## 8. Font
+
+- **sure (code): the character routine** 0:`$0205` (from the text and number printers at 0:`$01C2`) turns a
+  character code into a VRAM tile:
+
+  | Code | Tile |
+  |---|---|
+  | `' '` | `$00` (blank) |
+  | `'0'-'9'` | `$E8-$F1` |
+  | `':'` | `$F6` |
+  | `'A'`, `'B'` | `$F2`, `$F3` |
+  | `'.'` `'?'` `','` `'!'` | `$B8` `$B9` `$BA` `$BB` (they're set to `$5B-$5E`, then fall through to the next rule) |
+  | other codes below `$61` | code + `$5D`: `'C'-'Z'` → `$A0-$B7` |
+  | `$61` and up | code − `$21`: `'a'-'z'` → `$40-$59`, `'|'` (the apostrophe) → `$5B` |
+
+- **sure (code): the glyphs** come from three blocks the game copies into VRAM:
+
+  | Block | Bytes | VRAM | Holds |
+  |---|---|---|---|
+  | `FontLower` 3:`$6280` | 28 tiles | tile `$40` (0:`$034A`) | a-z, `)`, `'` |
+  | `FontUpper` 3:`$60C0` | 28 tiles | tile `$A0` (0:`$2CE2`) | C-Z `.` `?` `,` `!` |
+  | `FontHud` 3:`$49C0` | 20 tiles | tile `$E4` (`L_00_182B`) | HUD icons (star, heart, coin), 0-9, A, B, `:` |
+
+  The shop prices of §4 use the digits here (`$E8` + digit).
+- **Counts:** 74 printable codes have a glyph. The other 20 (`" # $ % & ' ( ) * + - / ; < = > @ _` `` ` `` `} ~`)
+  land on tiles that aren't font, so the game never prints them in text. `[ \ ] ^` reuse the `. ? , !` tiles, and
+  `{` draws as `)`.
+- `tools/rov_font.py` writes the ASCII-ordered atlas (16 × 6 cells of 8×8, codes `$20-$7F`) and a JSON character
+  map. `make assets` writes the three blocks as editable PNGs (`assets/gfx/Font*.png`).

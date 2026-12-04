@@ -35,3 +35,7 @@ bank,addr,name,comment
 1,5a92,PeopleGfx,16x16 sprite frames (64 bytes each) for sprite bytes with bit 6 set, 54 frames to $6812 (FORMATS.md 4)
 6,6ad9,CreatureGfx,16x16 sprite frames (64 bytes each) for sprite bytes with bit 6 clear, 64 frames to $7ad9
 3,4b00,InventoryIcons,16x16 item pictures (64 bytes each): the first 3 of about 40 that run to $5500 in separately loaded pieces
+3,49c0,FontHud,20 tiles copied to VRAM tile $e4 (L_00_182b and a copy in bank 3): HUD icons, digits 0-9 ($e8), A ($f2), B ($f3), : ($f6)
+3,60c0,FontUpper,28 tiles copied to VRAM tile $a0 (0:$2ce2): C-Z, then . ? , !
+3,6280,FontLower,28 tiles copied to VRAM tile $40 (0:$034a): a-z, then two more ($5a, $5b = | the apostrophe)
+3,6440,Unk_03_6440,9 bytes between FontLower and the wave table at $6449; use unknown

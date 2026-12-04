@@ -393,7 +393,7 @@ L_00_034a::
     call L_00_2bd5
     ld a, $03
     ld [rROMB], a
-    ld hl, D_03_6280
+    ld hl, FontLower
     ld de, $9400
     ld bc, $01c0
     jp CopyBytes
@@ -3781,7 +3781,7 @@ L_00_182b::
     ld a, $03
     ld [rROMB], a
     call L_00_078f
-    ld hl, D_03_49c0
+    ld hl, FontHud
     ld de, $8e40
     ld bc, $0140
     call CopyBytes
@@ -6934,7 +6934,7 @@ L_00_2bd5::
     pop hl
     ld a, $03
     ld [rROMB], a
-    ld hl, D_03_60c0
+    ld hl, FontUpper
     ld de, $8a00
     ld bc, $01c0
     call CopyBytes
