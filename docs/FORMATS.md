@@ -64,3 +64,37 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
 - **sure.** `DrawAreaMap` (1:`$4E5E`) finds each cell's slot by exact value, or else by graphic alone. It draws cells
   of `$80` and up from slots 16 and up (floor items). Graphics `0B 0D 24 25 26 27 28 36` get extra handling when
   loaded (water animation and others; open).
+
+## 4. Objects
+
+**sure** (`EnterArea`'s object loop 0:`$272C`, `SpawnCreatures` 0:`$2821`).
+
+- **What an object is.** An object pair from §2.4 is (cell, type | `$80`). Cell `$FF` means a random free cell.
+- **List A or list B.** `$C509` records which list the object came from (A: before `$C508`, B: after), and the list
+  picks the table.
+- **Three kinds, by type:**
+
+| Type | Kind | Data |
+|---|---|---|
+| `$00-$47` | creature (monster or person) | 9-byte template at 1:`$55AF` + 9·type (list A) or 1:`$580A` + 9·type (list B): byte 0 = how many to spawn, byte 1 = sprite graphic (rov-dx: bit 7 large, bit 6 person), the rest open |
+| `$48-$67` | floor item | graphic from 1:`$5533` + (type − `$48`) (A) or 1:`$5553` + … (B). An item whose cell isn't floor (`$00`/`$0A`) goes to a random free cell |
+| `$68-$74` | shop price | BCD byte at 1:`$55A1` + (type − `$68`), drawn as two digit tiles (`$E8` + digit) under the cell |
+
+- **Counts over all 188 areas:** 769 creatures, 652 items, 24 prices.
+- **Checks against the game's text** (rov-dx `areas.md`):
+  - Gnu Gnu's back room (0/`$4F`) shows price 7, and he sells items for 7 coins.
+  - Utomo's armoury (0/`$20`) shows 25, 50, 60, 20 and 35.
+  - The Hatred hideout (0/`$18`) spawns sprites `$0A` (bat, 4 of them), `$15` (rat), `$9A` (skeleton).
+
+## 5. Triggers (the 5-byte records)
+
+- **likely:** each record is (key, cell1, value1, cell2, value2).
+  - `L_00_15C3` (0:`$15C3`, reached from `L_00_15C1` with the cell under the player, `[$C600 + $FF91]`) looks for
+    the first record whose key equals that cell's value. Values `$80` and up are first reduced to `$00`/`$40`.
+  - It then applies the two changes:
+    - a value below `$80` writes that graphic into the cell;
+    - a value of `$80` and up places object `value & $7F` (0:`$0D09`);
+    - `$7F` means no change.
+- **open:** the exact rule for keys and multiple matches. Set 0 area `$19` has three records keyed `$32` (the
+  mushroom graphic) that turn six void cells into objects `$1F`/`$20`.
+- 649 records over all areas.
