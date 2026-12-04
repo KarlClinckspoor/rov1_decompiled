@@ -45,7 +45,8 @@ Inputs to the disassembler: `labels.csv` (names), `seeds.csv`, `ptables.csv`, `n
 3. Done: overworld layout, area names (`areas.csv`), objects, talk texts (`docs/FORMATS.md` §4–7). Types `$48-$67`
    are placed tiles, not items. People are linked to their talk record by template byte 5. No item or monster names
    are stored as text.
-   Next: how the sprite byte picks monster frames (2:`$5FE6`), trigger semantics checked in the emulator, how shops
+   Triggers are decoded and checked in the emulator (§5).
+   Next: how the sprite byte picks monster frames (2:`$5FE6`), the trigger path for graphics `$25-$28`, how shops
    are left.
 
 ## Loose ends

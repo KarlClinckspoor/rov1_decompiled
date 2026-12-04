@@ -87,6 +87,8 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
 - **Open:** how the sprite byte picks the frames. Monster frames come in pairs of 64 bytes at 6:`$6AD9` (rov-dx), but
   the sprite bytes (`$0A`, `$15`, `$9A`, …) don't index them directly. The spawn code goes through 2:`$5FE6`.
   Monster names: none found as text.
+- **Creature slots** (seen in the emulator): 16 slots of 16 bytes at `$D000`. Byte 0 is `$FF` when free. Bytes 0/1
+  are likely column/row. Bytes 7-13 are template bytes 2-8.
 - **Checks against the game's text** (rov-dx `areas.md`):
   - Gnu Gnu's back room (0/`$4F`) shows price 7, and he sells items for 7 coins.
   - Utomo's armoury (0/`$20`) shows 25, 50, 60, 20 and 35.
@@ -94,16 +96,34 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
 
 ## 5. Triggers (the 5-byte records)
 
-- **likely:** each record is (key, cell1, value1, cell2, value2).
-  - `L_00_15C3` (0:`$15C3`, reached from `L_00_15C1` with the cell under the player, `[$C600 + $FF91]`) looks for
-    the first record whose key equals that cell's value. Values `$80` and up are first reduced to `$00`/`$40`.
-  - It then applies the two changes:
-    - a value below `$80` writes that graphic into the cell;
-    - a value of `$80` and up places object `value & $7F` (0:`$0D09`);
-    - `$7F` means no change.
-- **open:** the exact rule for keys and multiple matches. Set 0 area `$19` has three records keyed `$32` (the
-  mushroom graphic) that turn six void cells into objects `$1F`/`$20`.
-- 649 records over all areas.
+- **sure (code, 0:`$15C3`): what a record does.** A record is (key, b1, v1, b2, v2).
+  - The handler gets a cell value: values `$80` and up are reduced to their bit 6 (`$00`/`$40`).
+  - It applies **every** record (at most 15) whose key equals that value, in order, not only the first.
+  - For each pair (b, v):
+    - v = `$7F`: nothing;
+    - v ≥ `$80`: place object v & `$7F` at cell b (0:`$0D09`; b = `$FF` means a random free cell, b = 0 means nothing).
+      The object's table (A or B, §4) is chosen by header bit 3 (`$C55C`), not by list;
+    - otherwise: every map cell whose value (reduced the same way) equals b becomes v, and is redrawn. b is a
+      **value, not a cell**.
+- **likely: when.** The usual caller passes `$FF96`, which holds `[$C600 + $FF91]`: the value of the cell the player
+  stands on (0:`$1FE7` and several other places). So stepping onto a cell holding the key value fires it. Keys are
+  graphic values: `$32` (59 records), `$23`, `$40` (graphic 0 with bit 6: a floor cell that looks plain), `$09`, `$20`,
+  `$21`, `$63`, … Another path (0:`$1F79`) calls the handler for graphics `$25-$28` with the value of a neighbouring
+  cell.
+- **Counts:** 649 records over all areas, which hold:
+  - 625 replace pairs. In 495 of them the "from" value is in the area's map as loaded; most of the rest are back-and-forth
+    pairs (`$20↔$21`, `$02↔$3D`) whose "from" value only exists after an earlier change;
+  - 494 object placements;
+  - 179 `$7F` pairs.
+- **Example:** set 0 area `$19` has three records keyed `$32` (the mushroom graphic) that place objects `$1F`/`$20`
+  on six cells.
+- `tools/rov_maps.py` writes them as `triggers: [{key, changes: [{do: replace, from, to} | {do: object, …}]}]`.
+- **Emulator check (sure).** In set 0 area `$19`, calling 0:`$15C3` with A = `$32` applied all three `$32` records.
+  It filled creature slots 3-8 (`$D000` + 16·slot) with three type-`$1F` and three type-`$20` creatures, near cells
+  `$08 $38 $2C` / `$0E $1A $3E`. Each slot's bytes 7-13 equal list B's template bytes 2-8, the table header bit 3
+  selects. No map cell changed, as expected for object-only records.
+- **open:** the `$25-$28` path; whether walking onto a mushroom fires it in normal play (the player didn't move in
+  the test).
 
 ## 6. Talk texts (people and signs)
 

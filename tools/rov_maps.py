@@ -12,7 +12,9 @@ Format (docs/FORMATS.md, section 2; all addresses checked against the loader's c
             byte 1: bits 0-3 = pairs in the first list - 1; bits 4-7 = pairs in the second list
   slots     (byte0 & 7) + 9 bytes -> HRAM $FFA0.. (or $FFB0..): the area's metatile graphics; bit 7 marks a slot
             (its index * 4 -> $C53B) and is cleared; bits 0-5 = graphic, bit 6 = a flag kept in the cell
-  records   (byte0 >> 4) x 5 bytes -> $C750
+  records   (byte0 >> 4) x 5 bytes -> $C750: triggers (key, b1, v1, b2, v2). When the cell value the game checks
+            (values $80+ reduced to bit 6) equals key, every such record applies (0:$15C3): for each pair, v = $7F
+            does nothing, v >= $80 places object v & $7F at cell b, otherwise every cell holding value b becomes v
   pairs     two lists of (byte, byte); a pair whose second byte has bit 7 clear is a warp (cell, area) -> $C560,
             otherwise an object (cell, type | $80) -> $C5C0
   map       one byte primes the bit reader, then 256 cells, row-major 16 x 16, MSB-first bits:
@@ -91,8 +93,19 @@ def decode(rom, s, n):
             i = bits.read(4)
         cells.append(slots[i] if i < len(slots) else 0xFF)
     used = bits.pos - o - (1 if bits.left == 8 else 0)   # the reader fetches one byte ahead after the last bit
+    triggers = []
+    for r in records:
+        changes = []
+        for b, v in ((r[1], r[2]), (r[3], r[4])):
+            if v == 0x7F:
+                continue
+            if v & 0x80:     # place an object; its table is chosen by header bit 3, not by list (0:$0D3D)
+                changes.append({"do": "object", **classify(rom, b, v & 0x7F, b0 >> 3 & 1)})
+            else:            # every cell holding value b becomes value v
+                changes.append({"do": "replace", "from": b, "to": v})
+        triggers.append({"key": r[0], "changes": changes})
     return {"set": s, "area": n, "offset": o, "length": length, "used": used, "flag_c55c": b0 >> 3 & 1,
-            "slots": slots, "marked_slot": marked, "records": records,
+            "slots": slots, "marked_slot": marked, "records": records, "triggers": triggers,
             "warps": warps, "objects": objects, "cells": cells}
 
 
