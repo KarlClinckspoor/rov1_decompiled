@@ -86,7 +86,7 @@ comments or docs. A C rewrite is a separate, optional project for later (§8).
 
 ### Phase 2: Separate code from data
 
-mgbdis guesses wrong where data looks like code and the other way round. To fix that:
+A first-pass disassembler guesses wrong where data looks like code and the other way round. To fix that:
 
 1. **Runtime coverage.** Use an emulator with a code/data logger (Mesen 2 has one for Game Boy; Emulicious and
    SameBoy have tracing) and play through: title, both character choices, every town, every dungeon, the two-player
