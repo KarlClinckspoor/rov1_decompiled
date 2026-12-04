@@ -134,3 +134,35 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
   `$83`.
 - **sure: linking people to texts.** A creature template's byte 5, if it's `$80` or more, is the talk id (rov-dx; it
   matches every linked record above).
+
+## 7. Places
+
+`areas.csv` names all 188 areas, each with its evidence.
+
+- **sure: dungeons.** The title-card table at 1:`$6888` holds 9 entries of (area | set<<7, cell): the surface warp
+  cell of each dungeon entrance. Pride has two entrances; the second is on the Isle of the Avatar.
+  - The names are at 7:`$7C24`, laid out with `$9C`/`$9D` position controls: Hatred, Deceit, Cowardice, Injustice,
+    Dishonor, Selfishness, Pride, The Great Stygian Abyss.
+  - Following warps from each entrance, with the set switches below, gives each dungeon's areas. This matches the
+    RoV DX lists exactly:
+
+  | Dungeon | Set | Areas |
+  |---|---|---|
+  | Hatred | 0 | `18-1C`, `23-28` |
+  | Deceit | 0 | `12-17`, `2A-2F` |
+  | Cowardice | 0 | `06-11` |
+  | Selfishness | 0 | `34-4D` |
+  | Injustice | 1 | `00-13` (`08` is a copy of `09`) |
+  | Dishonor | 1 | `14-28` |
+  | Pride | 1 | `29-43` |
+  | The Abyss | 1 | `47-64` |
+
+- **sure: set switches.** Stepping through a warp on one of 8 (area, cell) pairs sets `wAreaSet` (0:`$2354`):
+  - areas at 1:`$6878` with cells at 1:`$6880` → set 1: `05/5D`, `04/51`, `04/ED`, `04/4F`;
+  - areas at 1:`$687C` with cells at 1:`$6884` → set 0: `00/5D`, `14/51`, `29/ED`, `46/40`.
+- **sure: other places.** The rest are named from the people who speak in them (§6): Lord British's Castle, Empath
+  Abbey (with a developers' room, 0/`01`), Gnu Gnu's shops, the Cat's Lair, Zoltan's camp, Utomo's armoury, Loubet's
+  cave, a spider cave, Lord Simon's Castle, the Lycaeum, the Isle of the Avatar.
+- **open:** shops `1D 1E 20 21` and the Isle shop `45` have no warps; how the player leaves them is open.
+  `EnterArea`'s warp code saves the previous area and cell (`$D130`/`$D131`) when the cell is graphic `$2E` or
+  `$13`, which may be the way back.
