@@ -43,7 +43,6 @@ Inputs to the disassembler: `labels.csv` (names), `seeds.csv`, `ptables.csv`, `n
    rest of banks 1–3 and 7.
 2. Done: the 5-byte records (triggers, §5), object types (§4), header bit 3 (picks the object tables). Open: slot
    bits 6/7.
-   Hook the code that reads `wAreaRecords` and `wObjects`.
 3. Done: overworld layout, area names (`areas.csv`), objects, talk texts (`docs/FORMATS.md` §4–7). Types `$48-$67`
    are placed tiles, not items. People are linked to their talk record by template byte 5. No item or monster names
    are stored as text.
