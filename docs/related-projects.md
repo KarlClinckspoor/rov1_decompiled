@@ -43,3 +43,17 @@ All RGBDS, all rebuild the original ROM byte for byte.
 
 Tools found on the way: [icecr4ck/bnGB](https://github.com/icecr4ck/bnGB) (Binary Ninja loader),
 [vs-sr-dev/gbkit](https://github.com/vs-sr-dev/gbkit) (SM83 analysis and static recompilation).
+
+## Found in the second search (lessons-learned material)
+
+- **[Tenome/Painter-Momopi-Decompilation](https://github.com/Tenome/Painter-Momopi-Decompilation)** (MIT): a
+  Game Boy disassembly made with Claude that rebuilds the ROM byte for byte, plus a native port and a level editor.
+  Its tools (`gb_dis.py`, `sm83.py`, `emu.py`, `report.py`), CSV inputs, `re_loop.sh` task loop and `dead_ends.md`
+  are the model for our Phases 0–2.
+- **[TheGh0stShip/BattleTanx-GBC](https://github.com/TheGh0stShip/BattleTanx-GBC)** (GPL-3.0): a complete byte-exact
+  GBC disassembly. Read its `docs/PROVENANCE.md`, `TOOLS.md` and `VERIFICATION.md` for the gates: every byte
+  accounted for, relocation audits, round-trip exporters.
+- **struktured-labs/penta-dragon-dx**, **gb-game-verifier** and **mgba-mcp**: Game Boy emulator tooling and
+  pitfalls.
+
+Distilled in `docs/LESSONS.md`. Facts about our ROM are in `docs/rov-dx-facts.md`.

@@ -59,14 +59,18 @@ comments or docs. A C rewrite is a separate, optional project for later (§8).
 
 ### Phase 0: Repo and build (short)
 
-- Toolchain: RGBDS (`rgbasm`, `rgblink`, `rgbfix`, `rgbgfx`), Python 3, mgbdis, make.
+- Toolchain: RGBDS (`rgbasm`, `rgblink`, `rgbfix`, `rgbgfx`), Python 3, make. Disassembler: adapt Painter Momopie's
+  MIT-licensed `sm83.py`/`gb_dis.py`/`emu.py` (CSV-driven, with a round-trip check; see `docs/LESSONS.md`), changing
+  MBC1 to MBC2 (`ld [$2100],a`) and 4 banks to 8. mgbdis is the fallback.
 - Layout:
   ```
   baserom.gb        (gitignored, never committed; checked by SHA-1)
   Makefile          make → rov1.gb; make compare → checks the SHA-1
   src/bank_00.asm … bank_07.asm, then split by subsystem as they get understood
   include/          hardware.inc, constants, macros, WRAM/HRAM layout
-  gfx/  data/       extracted assets, rebuilt by make
+  assets/           data regions as INCBIN, extracted from your ROM, gitignored
+  labels.csv seeds.csv tables.csv   disassembler inputs
+  REVERSE.md dead_ends.md docs/HANDOFF.md   task list, failed approaches, handoff (docs/LESSONS.md)
   tools/            our Python scripts (extractors, asset converters)
   docs/             memory map, map format, notes
   AGENTS.md         project guide for Claude (from the skill's template)
@@ -77,7 +81,7 @@ comments or docs. A C rewrite is a separate, optional project for later (§8).
 
 ### Phase 1: First disassembly that rebuilds
 
-- Run mgbdis on the ROM to get eight bank files that rebuild byte for byte. Commit that as the baseline.
+- Run the disassembler on the ROM, seeded with the vectors and the facts in `docs/rov-dx-facts.md`, to get eight bank files that rebuild byte for byte. Commit that as the baseline.
 - From then on every commit must pass `make compare`. That's the whole "matching" requirement.
 
 ### Phase 2: Separate code from data
@@ -91,14 +95,14 @@ mgbdis guesses wrong where data looks like code and the other way round. To fix 
 2. **Static tracing.** Follow jumps, calls and jump tables (`rst` targets and `jp hl` dispatch tables are common in
    this era). Find every ROM bank switch: on MBC2 a write to 0x2000–0x3FFF with address bit 8 set (the game will
    use one address, often 0x2100). That identifies the far-call helper and every bank's entry points.
-3. Feed the result back to mgbdis as a `.sym` file and regenerate, until nothing in the coverage log disagrees.
+3. Feed the result back through `labels.csv`/`seeds.csv`/`tables.csv` and regenerate, until nothing in the coverage log disagrees.
 
 ### Phase 3: Map the engine, maps first
 
-Much of this is already charted by the RoV DX colorization project (see `docs/related-projects.md`): area ids,
+Much of this is already charted by the RoV DX colorization project (see `docs/rov-dx-facts.md`): area ids,
 the 16×16 map buffer at `$C600`, metatile slots, the warp list and the loader's bank 1 addresses. Start by
-confirming those in the disassembly; that saves most of steps 1–2.
-
+confirming those in the disassembly; that saves most of steps 1–2. The open problem is the per-area data in
+bank 4 (graphics list at 4:`$4CC8` for area `$18`, then probably its warps, then the map encoding).
 
 Since the end goal is maps, start with the map pipeline rather than reading bank 0 top to bottom:
 
@@ -127,6 +131,10 @@ two-player link protocol, sound driver.
 - Text: plain ASCII, so `db "…"` with the game's control codes as named constants.
 
 ### Phase 5: UltimaCartographer
+
+As with the other games, Cartographer writes its own extractor by reading this repo. So what this repo owes it is
+`docs/FORMATS.md` with numbered sections, exact offsets and checkable counts (`docs/LESSONS.md`, maps section).
+
 
 UltimaCartographer's pattern (from its README and `js/app.js`): an extractor in `tools/` reads the original game
 file (and the sibling `*-decompiled` repo if needed) and writes `data/<game>/`; a module `js/games/<game>/index.js`
