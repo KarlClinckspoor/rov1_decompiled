@@ -48,7 +48,7 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
    cell byte is that slot's value (graphic plus bit 6).
 6. **Check.** The decoded cells equal the emulator's `wAreaMap` after the loader runs, for set 0 areas `00 02 03 04
    05 18 19 33 40 4E` and set 1 areas `19 46 50`, except for cells changed after loading:
-   - floor items and objects become cells `$80` and up;
+   - placed tiles (§4) become cells `$80` and up;
    - area 1/`$46` gets the loader's hard-coded `$C6FF` = `$0B` (and `$C62B` = `$3A` when `$D158` bit 0 is set);
    - area 0/`$04` gets `$C64F` = `$2B` when `$D158` bit 1 is set;
    - area 0/`$40`'s `$1D` cells change soon after arrival (open: why).
@@ -62,7 +62,7 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
   `SurfaceGfxRemap` 1:`$7E74` (0-terminated, 22 entries) at position *i* is drawn from `SurfaceMetatileGfx`
   1:`$789B` + 64·*i* instead (`DrawAreaMap`, 1:`$4F1C-$4F6F`).
 - **sure.** `DrawAreaMap` (1:`$4E5E`) finds each cell's slot by exact value, or else by graphic alone. It draws cells
-  of `$80` and up from slots 16 and up (floor items). Graphics `0B 0D 24 25 26 27 28 36` get extra handling when
+  of `$80` and up from slots 16 and up (placed tiles, §4). Graphics `0B 0D 24 25 26 27 28 36` get extra handling when
   loaded (water animation and others; open).
 
 ## 4. Objects
@@ -76,11 +76,17 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
 
 | Type | Kind | Data |
 |---|---|---|
-| `$00-$47` | creature (monster or person) | 9-byte template at 1:`$55AF` + 9·type (list A) or 1:`$580A` + 9·type (list B): byte 0 = how many to spawn, byte 1 = sprite graphic (rov-dx: bit 7 large, bit 6 person), the rest open |
-| `$48-$67` | floor item | graphic from 1:`$5533` + (type − `$48`) (A) or 1:`$5553` + … (B). An item whose cell isn't floor (`$00`/`$0A`) goes to a random free cell |
+| `$00-$47` | creature (monster or person) | 9-byte template at 1:`$55AF` + 9·type (list A) or 1:`$580A` + 9·type (list B): byte 0 = how many to spawn, byte 1 = sprite graphic (rov-dx: bit 7 large, bit 6 person), byte 5 bit 7 set = **person**, bits 0-6 = talk id (§6). The rest open |
+| `$48-$67` | placed tile | a metatile graphic from 1:`$5533` + (type − `$48`) (A) or 1:`$5553` + … (B): chests, doors, gates, ladders, wells, chairs, webs, mushrooms, arrow floors. `EnterArea` puts the graphic into a free graphic slot (16 and up) and points the cell at it, keeping bit 6 (0:`$276B`). If the cell doesn't hold graphic `$00` or `$0A`, a random free cell is used instead. These are not inventory items: no item names are stored as text (searched), and the inventory icons are a separate 40-icon sheet at 3:`$4B00` |
 | `$68-$74` | shop price | BCD byte at 1:`$55A1` + (type − `$68`), drawn as two digit tiles (`$E8` + digit) under the cell |
 
-- **Counts over all 188 areas:** 769 creatures, 652 items, 24 prices.
+- **Counts over all 188 areas:** 638 monsters, 131 people, 652 placed tiles, 24 prices.
+- **People and talk records:** 130 of 131 people stand on a cell that is a key of the talk record their byte 5 names,
+  or the record has the key `$FF`. The exception is the Black Knight (talk `$1A`) in 0/`$36` at cell `$85`, whose
+  record keys are `$56` and `$A9`. Talk `$18` (Eep Eep) is used by 16 people.
+- **Open:** how the sprite byte picks the frames. Monster frames come in pairs of 64 bytes at 6:`$6AD9` (rov-dx), but
+  the sprite bytes (`$0A`, `$15`, `$9A`, …) don't index them directly. The spawn code goes through 2:`$5FE6`.
+  Monster names: none found as text.
 - **Checks against the game's text** (rov-dx `areas.md`):
   - Gnu Gnu's back room (0/`$4F`) shows price 7, and he sells items for 7 coins.
   - Utomo's armoury (0/`$20`) shows 25, 50, 60, 20 and 35.
@@ -124,8 +130,10 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
 - **sure: a record.** It's a portrait byte (passed + `$66` as the bank-2 portrait address), the speaker's name
   (zero-terminated), then zero-terminated strings.
   - The game shows the first string whose first byte is `$FF` or equals the speaker's key (0:`$12A4`).
-  - **likely:** the key is the cell the speaker stands on. 106 of the 131 people and signs placed in areas have an
-    entry for their own cell or `$FF`.
+  - **sure: which record a person uses.** Byte 5 of the person's creature template (§4) holds the talk id.
+  - **likely:** the key is the cell the speaker stands on. Of the 131 people placed in areas, 130 have an entry in
+    their own record for their own cell or `$FF`.
+  - A bare `$FF` key can be followed directly by the text, without `$01` (Eep Eep, talk `$18`).
 - **likely: progress messages.** Control `$04` after the key means "one of the following strings, chosen by
   progress". For Lord British, the number of runes recovered (`$D135`, counted at 0:`$12CB`) goes to the text routine
   in `hBitBuffer`. His record holds one message per stage, from "Seek thou the Rune of Compassion in the Cavern of

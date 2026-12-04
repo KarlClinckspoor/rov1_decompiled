@@ -99,14 +99,18 @@ def decode(rom, s, n):
 def classify(rom, cell, t, group):
     """An object (cell, type) from list A (group 0) or B (group 1), as EnterArea's object loop (0:$272C) treats it.
     cell $ff = a random free cell. Types < $48: creatures, 9-byte templates at 1:$55AF (A) / 1:$580A (B), byte 0 =
-    how many, byte 1 = sprite graphic. $48-$67: floor items, graphic from 1:$5533 (A) / 1:$5553 (B).
+    how many, byte 1 = sprite graphic, byte 5 bit 7 set = a person whose talk id is bits 0-6. $48-$67: placed tiles (chests, doors, ladders, wells, webs, ...): the metatile
+    graphic from 1:$5533 (A) / 1:$5553 (B) is put into a free graphic slot (16 and up) and the cell is pointed at it,
+    keeping the cell's bit 6 (0:$276B); the cell must hold graphic 0 or $0A, else a random cell is taken.
     $68 and up: a shop price (BCD at 1:$55A1 + type - $68) drawn under the cell."""
     o = {"cell": cell, "type": t, "group": "AB"[group], "random_cell": cell == 0xFF}
     if t < 0x48:
         tpl = off(1, (0x55AF if group == 0 else 0x580A) + 9 * t)
         o.update(kind="creature", count=rom[tpl], sprite=rom[tpl + 1], template=list(rom[tpl:tpl + 9]))
+        if rom[tpl + 5] & 0x80:               # a person: byte 5 bits 0-6 = talk id (tools/rov_text.py)
+            o.update(kind="person", talk=rom[tpl + 5] & 0x7F)
     elif t < 0x68:
-        o.update(kind="item", item=t - 0x48, graphic=rom[off(1, (0x5533 if group == 0 else 0x5553) + t - 0x48)])
+        o.update(kind="tile", index=t - 0x48, graphic=rom[off(1, (0x5533 if group == 0 else 0x5553) + t - 0x48)])
     else:
         b = rom[off(1, 0x55A1 + t - 0x68)]
         o.update(kind="price", price=(b >> 4) * 10 + (b & 15))
@@ -142,7 +146,11 @@ def tile_px(t16, x, y):
 def render(rom, area, surface):
     shades = (255, 170, 85, 0)
     img = [[0] * 256 for _ in range(256)]
-    for c, v in enumerate(area["cells"]):
+    cells = list(area["cells"])
+    for ob in area["objects"]:
+        if ob["kind"] == "tile" and not ob["random_cell"]:
+            cells[ob["cell"]] = ob["graphic"]
+    for c, v in enumerate(cells):
         cy, cx = c >> 4, c & 15
         if v == 0xFF:
             continue

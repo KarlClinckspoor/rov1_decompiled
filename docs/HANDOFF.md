@@ -42,8 +42,11 @@ Inputs to the disassembler: `labels.csv` (names), `seeds.csv`, `ptables.csv`, `n
    rest of banks 1–3 and 7.
 2. Decode the area record's open parts: the 5-byte records (`$C750`), object types, header bit 3, slot bits 6/7.
    Hook the code that reads `wAreaRecords` and `wObjects`.
-3. Done: overworld layout, area names (`areas.csv`), objects, talk texts (`docs/FORMATS.md` §4–7). Next: item names,
-   monster names (the creature templates' other bytes), trigger semantics checked in the emulator, how shops are left.
+3. Done: overworld layout, area names (`areas.csv`), objects, talk texts (`docs/FORMATS.md` §4–7). Types `$48-$67`
+   are placed tiles, not items. People are linked to their talk record by template byte 5. No item or monster names
+   are stored as text.
+   Next: how the sprite byte picks monster frames (2:`$5FE6`), trigger semantics checked in the emulator, how shops
+   are left.
 
 ## Loose ends
 

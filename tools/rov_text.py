@@ -8,7 +8,8 @@ Format (docs/FORMATS.md, section 6):
             notes; the decoded names and texts confirm it). The table ends where the dictionary starts.
   dictionary  right after the pointers: zero-terminated strings for codes $05, $06, ... (" the ", "mushroom", ...)
   record    portrait byte, speaker name (zero-terminated; $9C $8C inside it is kept as a control), then entries:
-            key byte (the cell the speaker stands on, $FF = anywhere), control bytes, $01, text, $00;
+            key byte (the cell the speaker stands on, $FF = anywhere), control bytes, $01, text, $00
+            (a bare $FF key may be followed by the text at once, without $01);
             a string without the $01 header is a further message for the previous header (e.g. Lord British's
             message for each rune recovered)
   text      printable ASCII, '|' = apostrophe, codes $05+ = dictionary words, other bytes below $20 or $80 and up
@@ -77,6 +78,8 @@ def records(rom):
             k = raw.find(b"\x01", 0, 4)       # a header: key and control bytes, then $01
             if k >= 0:
                 head, body = list(raw[:k]), raw[k + 1:]
+            elif raw[:1] == b"\xff":             # key "anywhere" with no controls: the text follows at once (Eep Eep)
+                head, body = [0xFF], raw[1:]
             else:
                 head, body = None, raw           # a follow-up message for the previous header
             entries.append({"header": head, "text": text(body, words)})
