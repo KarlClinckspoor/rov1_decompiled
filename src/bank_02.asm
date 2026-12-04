@@ -737,20 +737,14 @@ L_02_434a::
     ld h, [hl]
     ld l, a
     jp hl
-L_02_4432::
-    ld h, b
-    ld b, h
-    cp a, $44
-    rra
-    ld b, l
-    dec sp
-    ld b, l
-    ld b, b
-    ld b, h
-    ld e, e
-    ld b, l
-    ld e, e
-    ld b, l
+    dw L_02_4460
+    dw L_02_44fe
+    dw L_02_451f
+    dw L_02_453b
+    dw L_02_4440
+    dw L_02_455b
+    dw L_02_455b
+L_02_4440::
     ld a, b
     and a, $0f
     add a, a
@@ -764,6 +758,7 @@ L_02_4432::
     ld l, a
     jp hl
     INCBIN "assets/bank_02/4450.bin"
+L_02_4460::
     ld a, b
     and a, $0f
     cp a, $02
@@ -878,6 +873,7 @@ L_02_44d0::
     inc hl
     ld [hl], d
     jp L_02_4299
+L_02_44fe::
     push de
     ld a, c
     add a, $7f
@@ -902,6 +898,7 @@ L_02_44d0::
     inc hl
     ld [hl], d
     jp L_02_434a
+L_02_451f::
     ld a, b
     and a, $0f
     swap a
@@ -945,6 +942,7 @@ L_02_453b::
     inc hl
     ld [hl], d
     jp L_02_434a
+L_02_455b::
     ld a, c
     add a, a
     add a, a
@@ -1710,7 +1708,6 @@ L_02_584e::
     xor a, a
     ld [$c536], a
     jp L_02_62b5
-L_02_5884::
     call L_02_62ae
     jr z, .L_02_588c
     jp L_02_62b5
@@ -1726,7 +1723,6 @@ L_02_5884::
 .L_02_589d:
     call L_02_63a9
     jp L_02_62b5
-L_02_58a3::
     call L_02_62ae
     jr z, .L_02_58ab
     jp L_02_62b5
@@ -1791,7 +1787,6 @@ L_02_58a3::
     call L_02_6489
     call L_02_63a9
     jp L_02_62b5
-L_02_590c::
     call L_02_62ae
     jr z, .L_02_5914
     jp L_02_62b5
@@ -1879,7 +1874,6 @@ L_02_590c::
     xor a, a
     ld [$c50e], a
     ret
-L_02_5985::
     call L_02_62ae
     jr z, .L_02_5995
     call L_02_62b5
@@ -1952,7 +1946,6 @@ L_02_5985::
     call L_02_63a9
 .L_02_59f1:
     jp L_02_62b5
-L_02_59f4::
     call L_02_62ae
     jr z, .L_02_59fc
     jp L_02_62b5
@@ -1999,7 +1992,6 @@ L_02_5a25::
     xor a, a
     ld [$c536], a
     jp L_02_62b5
-L_02_5a52::
     call L_02_62ae
     jr z, .L_02_5a5a
     jp L_02_62b5
@@ -2050,7 +2042,6 @@ L_02_5a52::
 .L_02_5a9d:
     call L_02_641f
     jp L_02_62b5
-L_02_5aa3::
     call L_02_62ae
     jr z, .L_02_5aab
     jp L_02_62b5
@@ -2218,7 +2209,6 @@ L_02_5aa3::
     xor a, a
     ld [$c544], a
     jp L_02_62b5
-L_02_5b98::
     ld h, $d0
     sub a, $02
     ld l, a
@@ -2231,7 +2221,6 @@ L_02_5b98::
 .L_02_5baa:
     xor a, a
     jp L_02_6489
-L_02_5bae::
     ld h, $d0
     sub a, $02
     ld l, a
@@ -2244,7 +2233,6 @@ L_02_5bae::
 .L_02_5bc0:
     ld a, $01
     jp L_02_6489
-L_02_5bc5::
     call L_02_62ae
     jr z, .L_02_5bcd
     jp L_02_62b5
@@ -2353,7 +2341,6 @@ L_02_5bc5::
 .L_02_5c6f:
     call L_02_641f
     jp L_02_62b5
-L_02_5c75::
     call L_02_62ae
     jr z, .L_02_5c7d
     jp L_02_62b5
@@ -2385,7 +2372,6 @@ L_02_5c75::
     call L_02_63a9
 .L_02_5ca8:
     jp L_02_62b5
-L_02_5cab::
     ld h, $d0
     ld d, h
     sub a, $02
@@ -2528,7 +2514,6 @@ L_02_5cab::
 .L_02_5d8d:
     call L_02_641f
     jp L_02_62b5
-L_02_5d93::
     push af
     ld a, $0b
     ld [$c50e], a
@@ -2592,7 +2577,6 @@ L_02_5da8::
 .L_02_5e0b:
     call L_02_641f
     jp L_02_62b5
-L_02_5e11::
     call L_02_62ae
     jr z, .L_02_5e19
     jp L_02_62b5
@@ -2662,7 +2646,6 @@ L_02_5e11::
     ld [$c536], a
     ld [$c50e], a
     jp L_02_62b5
-L_02_5e9b::
     call L_02_62ae
     jr z, .L_02_5ea3
     jp L_02_62b5
@@ -2684,7 +2667,6 @@ L_02_5e9b::
 .L_02_5ebe:
     call L_02_641f
     jp L_02_62b5
-L_02_5ec4::
     ld h, $d0
     sub a, $02
     ld l, a
@@ -2697,7 +2679,6 @@ L_02_5ec4::
 .L_02_5ed6:
     xor a, a
     jp L_02_6489
-L_02_5eda::
     ld h, $d0
     and a, $f0
     or a, $09
@@ -2726,7 +2707,6 @@ L_02_5eda::
     jp L_00_03c3
 .L_02_5eff:
     ret
-L_02_5f00::
     call L_02_62ae
     jr z, .L_02_5f08
     jp L_02_62b5
@@ -3978,23 +3958,6 @@ D_02_65ae::
     INCBIN "assets/bank_02/65ae.bin"
 D_02_65b7::
     INCBIN "assets/bank_02/65b7.bin"
-    dw L_02_590c
-    dw L_02_58a3
-    dw L_02_5985
-    dw L_02_59f4
-    dw L_02_5a52
-    INCBIN "assets/bank_02/65c7.bin"
-    dw L_02_5e9b
-    dw L_02_5ec4
-    dw L_02_5eda
-    dw L_02_5a25
-    dw L_02_5bae
-    dw L_02_5da8
-    dw L_02_5f00
-    dw L_02_5d93
-    dw L_02_5e11
-    dw L_02_5884
-    INCBIN "assets/bank_02/65eb.bin"
 D_02_6833::
     INCBIN "assets/bank_02/6833.bin"
 D_02_6b33::

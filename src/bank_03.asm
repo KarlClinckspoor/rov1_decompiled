@@ -327,7 +327,7 @@ L_03_7008::
     ld [$c524], a
     ld [$c547], a
     ld bc, $0c80
-    ld hl, $735c
+    ld hl, OamDmaRoutine
 .L_03_7074:
     ld a, [hl+]
     ldh [c], a
@@ -696,7 +696,7 @@ L_03_7008::
     ld a, $04
     ld [$c7e8], a
     ret
-L_03_735c::
+OamDmaRoutine::  ; copied to HRAM and run there: starts the OAM DMA from $C000 (di; ld a
     di
     ld a, $c0
     ldh [rDMA], a

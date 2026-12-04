@@ -38,7 +38,8 @@ Inputs to the disassembler: `labels.csv` (names), `seeds.csv`, `ptables.csv`, `n
 
 ## Next steps
 
-1. Fold the full coverage run into `gb_dis.py` (code that only ran at run time, e.g. 7:`$4602`). Then classify the
+1. Done: the full coverage run (12,144 instruction starts, all 188 areas) is folded in; only 30 traced bytes are also
+   read as data, all explained. Next: classify the
    rest of banks 1–3 and 7.
 2. Decode the area record's open parts: the 5-byte records (`$C750`), object types, header bit 3, slot bits 6/7.
    Hook the code that reads `wAreaRecords` and `wObjects`.

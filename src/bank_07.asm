@@ -858,7 +858,105 @@ L_07_45f4::
     jr nz, .L_07_45f7
     call L_07_45cd
     jp $ff80
-    INCBIN "assets/bank_07/4602.bin"
+    ld a, d
+    cp a, $07
+    jr z, .L_07_4608
+    inc a
+.L_07_4608:
+    ldh [hBitBuffer], a
+    ld hl, D_07_7c24
+    cp a, $09
+    jr nz, .L_07_4614
+    ld hl, D_07_7c89
+.L_07_4614:
+    call L_00_01c2
+    ld a, $8f
+    ldh [rLCDC], a
+    call L_00_01b5
+    ld c, $5a
+    call L_00_184a
+    push af
+    call L_00_035e
+    call L_07_41e3
+    ld hl, $8000
+    ld de, $d800
+    ld bc, $0400
+    call CopyBytes
+    ld hl, $8c00
+    ld de, $dc00
+    ld bc, $0400
+    call CopyBytes
+    ld hl, $c000
+    ld de, $d700
+    ld bc, $0100
+    call CopyBytes
+    pop af
+    jp nz, .L_07_46bc
+    ld hl, D_07_5d50
+    ld de, $9000
+    ld bc, $0800
+    call CopyBytes
+    ld hl, D_07_6550
+    ld de, $8800
+    ld bc, $0800
+    call CopyBytes
+    ld hl, $8ff0
+    ld c, $10
+    xor a, a
+.L_07_4670:
+    ld [hl+], a
+    dec c
+    jr nz, .L_07_4670
+    ld hl, D_07_6b90
+    call L_07_45b4
+    xor a, a
+    call L_07_46ee
+    call L_07_43a6
+    ld hl, D_07_6cf8
+    ld de, $c000
+    ld bc, $0020
+    call CopyBytes
+    call L_00_01b5
+    ld a, $87
+    ldh [rLCDC], a
+    call L_00_19f5
+    call $ff80
+.L_07_469a:
+    ld c, $0c
+    ld e, $01
+.L_07_469e:
+    ld a, [$c001]
+    and a, $08
+    ld b, a
+    call L_07_4721
+    ld a, [$c001]
+    and a, $08
+    cp a, b
+    call nz, L_07_4751
+    call L_07_48bb
+    dec c
+    jr nz, .L_07_469e
+    ld a, [$c000]
+    or a, a
+    jr nz, .L_07_469a
+.L_07_46bc:
+    ld c, $1e
+    call L_00_184a
+    call L_00_078f
+    ld de, $8000
+    ld hl, $d800
+    ld bc, $0400
+    call CopyBytes
+    ld de, $8c00
+    ld hl, $dc00
+    ld bc, $0400
+    call CopyBytes
+    ld de, $c000
+    ld hl, $d700
+    ld bc, $0100
+    call CopyBytes
+    call L_07_438e
+    jp L_07_437b
 L_07_46ee::
     ld de, $8780
     ld hl, $87c0
@@ -889,7 +987,38 @@ L_07_46ee::
     pop de
     ld hl, $8100
     jp L_07_4761
-    INCBIN "assets/bank_07/4721.bin"
+L_07_4721::
+    ld a, [$c001]
+    cp a, $20
+    jr nc, .L_07_4732
+    ld hl, $c000
+    xor a, a
+.L_07_472c:
+    ld [hl], a
+    inc l
+    jr nz, .L_07_472c
+    jr .L_07_474b
+.L_07_4732:
+    ld a, c
+    and a, $03
+    jp nz, L_00_19f5
+    ld hl, $c000
+    ld d, $10
+.L_07_473d:
+    ld a, [hl]
+    sub a, e
+    ld [hl+], a
+    ld a, [hl]
+    sub a, $03
+    ld [hl+], a
+    inc l
+    inc l
+    dec d
+    jr nz, .L_07_473d
+    ld e, $00
+.L_07_474b:
+    call L_00_19f5
+    jp $ff80
 L_07_4751::
     ld hl, $c002
     ld d, $10
@@ -1669,6 +1798,14 @@ D_07_5ba0::
     INCBIN "assets/bank_07/5ba0.bin"
 D_07_5c20::
     INCBIN "assets/bank_07/5c20.bin"
+D_07_5d50::
+    INCBIN "assets/bank_07/5d50.bin"
+D_07_6550::
+    INCBIN "assets/bank_07/6550.bin"
+D_07_6b90::
+    INCBIN "assets/bank_07/6b90.bin"
+D_07_6cf8::
+    INCBIN "assets/bank_07/6cf8.bin"
 D_07_6d18::
     INCBIN "assets/bank_07/6d18.bin"
 D_07_6d58::
@@ -1693,6 +1830,10 @@ D_07_7940::
     INCBIN "assets/bank_07/7940.bin"
 D_07_79f4::
     INCBIN "assets/bank_07/79f4.bin"
+D_07_7c24::
+    INCBIN "assets/bank_07/7c24.bin"
+D_07_7c89::
+    INCBIN "assets/bank_07/7c89.bin"
 D_07_7ca6::
     INCBIN "assets/bank_07/7ca6.bin"
 D_07_7cab::

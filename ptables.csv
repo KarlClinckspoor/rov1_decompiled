@@ -1,0 +1,2 @@
+bank,addr,count,target_bank,kind,comment
+2,4432,7,2,code,jump table of 2:$4420 (index 0-12 even; entry 7 would be the code at $4440)
