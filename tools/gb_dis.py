@@ -20,6 +20,8 @@ Inputs (all optional, '#' lines are comments):
   ptables.csv  bank,addr,count,target_bank,kind,comment   tables of 16-bit pointers (kind = code or data)
   nocode.csv   bank,addr,comment        addresses never to treat as code
   bcptrs.csv   bank,addr                `ld bc, imm16` values that are pointers (BC is usually a length)
+  coverage.csv bank,addr                instruction starts executed at run time (tools/coverage.py): traced first,
+                                        and they settle which bank a bank-0 call into $4000+ reaches
 
 Design follows tools/gb_dis.py of Painter Momopie (https://github.com/Tenome/Painter-Momopi-Decompilation, MIT,
 Copyright (c) 2026 Michael), rewritten for this ROM. See tools/THIRD_PARTY.md.
@@ -67,6 +69,7 @@ class Rom:
             if len(r) > 3 and r[3]:
                 self.comments[k] = r[3]
         self.seeds = [(int(r[0]), int(r[1], 16)) for r in read_csv("seeds.csv")]
+        self.cov = {(int(r[0]), int(r[1], 16)) for r in read_csv("coverage.csv")}   # executed in tools/emu.py
         self.nocode = {(int(r[0]), int(r[1], 16)) for r in read_csv("nocode.csv")}
         self.bcptrs = {(int(r[0]), int(r[1], 16)) for r in read_csv("bcptrs.csv")}
         self.ptables = [(int(r[0]), int(r[1], 16), int(r[2]), int(r[3]), r[4]) for r in read_csv("ptables.csv")]
@@ -212,6 +215,16 @@ class Rom:
             o += n
         return False
 
+    def cov_banks(self):
+        """Bank-0 branches into $4000+ whose bank is unknown: if the target ran in exactly one bank, it is that bank."""
+        for key, (n, kind, tgt, tb) in list(self.insns.items()):
+            if key[0] == 0 and tb is None and tgt is not None and BANK <= tgt < 0x8000 and kind in BRANCH:
+                hit = [b for b in range(1, self.nbanks) if (b, tgt) in self.cov]
+                if len(hit) == 1:
+                    self.insns[key] = (n, kind, tgt, hit[0])
+                    self.targets[(hit[0], tgt)] = "code"
+                    self.unresolved.get(tgt, set()).discard(key)
+
     def resolve_cross(self):
         """Bank-0 calls into $4000+ with the bank unknown: take the one bank where the target decodes as a routine."""
         found = 0
@@ -309,7 +322,9 @@ class Rom:
         self.pointer_tables()
         for b, a in self.seeds:
             self.targets[(b, a)] = "code"
+        self.run([(b, a, b or None) for b, a in sorted(self.cov, reverse=True)])   # what really ran comes first
         self.run([(0, v, None) for v in VECTORS] + [(b, a, b or None) for b, a in self.seeds])
+        self.cov_banks()
         while self.resolve_cross() or self.orphan_scan() or self.table_scan():
             pass
         self.data_labels()
@@ -392,7 +407,9 @@ class Rom:
                 o = base + pc - start
                 op = self.data[o]
                 _, text, _, _ = sm83.decode(self.data, pc, o, (lambda t: self.ref(tb, t)) if kind in BRANCH else None)
-                if op in (0x01, 0x11, 0x21) and tb is not None:
+                if op in (0x01, 0x11, 0x21) and tgt is not None and tgt >= 0xC000 and tgt in self.by_value:
+                    text = text.rsplit("$", 1)[0] + self.by_value[tgt]       # RAM address loaded as a pointer
+                elif op in (0x01, 0x11, 0x21) and tb is not None:
                     if op != 0x01 or (tb, tgt) in self.bcptrs:
                         if self.targets.get((tb, tgt)) == "data" or (tb, tgt) in self.names:
                             text = text.rsplit("$", 1)[0] + self.ref(tb, tgt)
@@ -431,7 +448,8 @@ def assemble(rom, sources):
     labels = {}
 
     def unname(s):
-        return re.sub(r"\[([A-Za-z_]\w*)\]", lambda m: f"[${consts[m[1]]:04x}]" if m[1] in consts else m[0], s)
+        s = re.sub(r"\[([A-Za-z_]\w*)\]", lambda m: f"[${consts[m[1]]:04x}]" if m[1] in consts else m[0], s)
+        return re.sub(r", ([a-z]\w*)$", lambda m: f", ${consts[m[1]]:04x}" if m[1] in consts else m[0], s)
 
     def lookup(t):
         if t.startswith("$"):
@@ -508,7 +526,11 @@ def main():
     src = [rom.emit(b) for b in range(rom.nbanks)]
     code = len(rom.code_bytes)
     per = {b: sum(1 for (bb, _) in rom.code_bytes if bb == b) for b in range(rom.nbanks)}
-    unres = sorted(t for t in rom.unresolved if not any((b, t) in rom.insns for b in range(1, rom.nbanks)))
+    unres = sorted(t for t, v in rom.unresolved.items() if v and not any((b, t) in rom.insns for b in range(1, rom.nbanks)))
+    missed = sorted(k for k in rom.cov if k not in rom.insns)
+    if missed:
+        print(f"WARNING: {len(missed)} executed instruction starts are not code in the output, e.g. "
+              + " ".join(f"{b}:{a:04x}" for b, a in missed[:8]))
     print(f"{code} of {len(rom.data)} bytes traced as code or tables ({100 * code / len(rom.data):.1f}%), "
           f"{len(rom.functions())} routines; per bank: " + " ".join(f"{b}:{per[b]}" for b in per)
           + f"; {len(unres)} bank-0 targets in $4000+ with the bank unknown")

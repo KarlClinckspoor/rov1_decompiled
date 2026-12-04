@@ -8,15 +8,15 @@ L_07_4000::
     ld hl, $9800
     ld de, $da00
     ld bc, $0400
-    call L_00_01a0
+    call CopyBytes
     ld hl, $8c00
     ld de, $df00
     ld bc, $0100
-    call L_00_01a0
+    call CopyBytes
     ld hl, $c000
     ld de, $d200
     ld bc, $0100
-    call L_00_01a0
+    call CopyBytes
     ld hl, $9c04
     ld c, $12
 .L_07_402c:
@@ -63,7 +63,7 @@ L_07_4000::
     ld hl, $9000
     ld de, $d400
     ld bc, $0600
-    call L_00_01a0
+    call CopyBytes
     ld de, D_07_7940
     ld hl, D_07_79f4
     ld bc, $9330
@@ -71,7 +71,7 @@ L_07_4000::
     ld hl, D_07_6d58
     ld de, $c000
     ld bc, $0020
-    call L_00_01a0
+    call CopyBytes
     ld hl, $8f80
     ld de, $92e0
     ld c, $10
@@ -125,7 +125,7 @@ L_07_4000::
     ld hl, D_07_6d78
     ld de, $c020
     ld bc, $0008
-    call L_00_01a0
+    call CopyBytes
     ld a, $c0
     call L_07_4b79
     ld d, $e4
@@ -193,19 +193,19 @@ L_07_4000::
     ld de, $9800
     ld hl, $da00
     ld bc, $0400
-    call L_00_01a0
+    call CopyBytes
     ld de, $8c00
     ld hl, $df00
     ld bc, $0100
-    call L_00_01a0
+    call CopyBytes
     ld de, $c000
     ld hl, $d200
     ld bc, $0100
-    call L_00_01a0
+    call CopyBytes
     ld de, $9000
     ld hl, $d400
     ld bc, $0600
-    call L_00_01a0
+    call CopyBytes
     jp L_07_437b
 L_07_41ae::
     ld a, c
@@ -257,10 +257,10 @@ L_07_41f6::
     push hl
     push bc
     ld a, c
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     ld de, $9000
     ld bc, $0500
-    call L_00_01a0
+    call CopyBytes
     pop de
     ld e, $00
     pop hl
@@ -277,7 +277,7 @@ L_07_41f6::
     inc e
     jr nz, .L_07_4209
     inc d
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     cp a, $30
     jr nz, .L_07_4226
     ld a, d
@@ -319,7 +319,7 @@ L_07_41f6::
 .L_07_4253:
     ld c, $0a
 .L_07_4255:
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     add a, [hl]
     inc hl
     ld [de], a
@@ -350,11 +350,11 @@ L_07_4276::
     ld hl, $8000
     ld de, $d800
     ld bc, $0500
-    call L_00_01a0
+    call CopyBytes
     ld hl, $c000
     ld de, $df00
     ld bc, $0100
-    call L_00_01a0
+    call CopyBytes
     ld de, D_07_59ec
     ld hl, D_07_54ec
     ld bc, $9550
@@ -362,15 +362,15 @@ L_07_4276::
     ld hl, D_07_5aa0
     ld de, $8a00
     ld bc, $0020
-    call L_00_01a0
+    call CopyBytes
     ld hl, D_07_5ac0
     ld de, $8000
     ld bc, $0100
-    call L_00_01a0
+    call CopyBytes
     ld hl, D_07_5c20
     ld de, $8100
     ld bc, $0100
-    call L_00_01a0
+    call CopyBytes
     ld a, $a0
     ld [$99ca], a
     inc a
@@ -378,7 +378,7 @@ L_07_4276::
     ld hl, D_07_5b80
     ld de, $c000
     ld bc, $0020
-    call L_00_01a0
+    call CopyBytes
     xor a, a
     ld [$c504], a
     ld hl, $c020
@@ -454,11 +454,11 @@ L_07_4276::
     ld de, $8000
     ld hl, $d800
     ld bc, $0500
-    call L_00_01a0
+    call CopyBytes
     ld de, $c000
     ld hl, $df00
     ld bc, $0100
-    call L_00_01a0
+    call CopyBytes
     call L_07_438e
 L_07_437b::
     ld a, [$c521]
@@ -616,16 +616,16 @@ L_07_4445::
     ld hl, D_07_4ca6
     ld de, $8800
     ld bc, $0800
-    call L_00_01a0
+    call CopyBytes
     call L_00_19f5
     ld hl, D_07_522e
     ld de, $8000
     ld bc, $0300
-    call L_00_01a0
+    call CopyBytes
     ld hl, D_07_5ba0
     ld de, $8f00
     ld bc, $0080
-    call L_00_01a0
+    call CopyBytes
     ld hl, D_07_50c6
     call L_07_45b4
     ld hl, $9c00
@@ -1045,7 +1045,7 @@ L_07_47d6::
     ld hl, $c000
     ld de, $d800
     ld bc, $0100
-    call L_00_01a0
+    call CopyBytes
     ld hl, $c701
     ld c, $04
     ld a, $10
@@ -1125,7 +1125,7 @@ L_07_48c8::
     ld de, $c000
     ld hl, $d800
     ld bc, $0100
-    call L_00_01a0
+    call CopyBytes
     ld a, $20
     ldh [rWY], a
     pop hl
@@ -1133,7 +1133,7 @@ L_07_48c8::
     jp L_00_19f5
 L_07_48ee::
     ld de, $9b00
-    ld hl, $0000
+    ld hl, RstReset
 .L_07_48f4:
     push hl
     call L_00_19f5
@@ -1364,27 +1364,27 @@ L_07_4a2a::
     ld de, $9700
     ld hl, $8b10
     ld bc, $0010
-    call L_00_01a0
+    call CopyBytes
     ld hl, $8a50
     ld bc, $0010
-    call L_00_01a0
+    call CopyBytes
     ld hl, $8a20
     ld bc, $0010
-    call L_00_01a0
+    call CopyBytes
     ld hl, $8ab0
     ld bc, $0010
-    call L_00_01a0
+    call CopyBytes
     ld hl, $8a10
     ld bc, $0010
-    call L_00_01a0
+    call CopyBytes
     ld hl, D_07_6f00
     ld de, $9000
     ld bc, $0500
-    call L_00_01a0
+    call CopyBytes
     ld hl, D_07_7568
     ld de, $9600
     ld bc, $0040
-    call L_00_01a0
+    call CopyBytes
     ld hl, D_07_7400
     call L_07_45b4
     ld a, $01
@@ -1392,7 +1392,7 @@ L_07_4a2a::
     ld a, [$c7eb]
     ld hl, $8200
     call L_07_4b6c
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_07_4ac7
     ldh a, [$ff96]
@@ -1409,12 +1409,12 @@ L_07_4a2a::
     ld hl, D_07_6d18
     ld de, $c000
     ld bc, $0020
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_07_4adb
     ld c, $40
 .L_07_4adb:
-    call L_00_01a0
+    call CopyBytes
     call L_00_01b5
     ld a, $87
     ldh [rLCDC], a
@@ -1437,7 +1437,7 @@ L_07_4a2a::
     jr nz, .L_07_4aeb
     ld a, $20
     call L_07_4b79
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_07_4b1d
     ld hl, $c022
@@ -1449,7 +1449,7 @@ L_07_4a2a::
     call L_00_19f5
     ld hl, $9990
     ld a, $60
-    call L_00_066b
+    call PutMetatile
     ld c, $5a
     call L_00_184a
     call L_00_19f5
@@ -1466,7 +1466,7 @@ L_07_4a2a::
     ld [hl], a
     ld c, $a0
     call L_00_184a
-    call L_00_02dc
+    call WaitLY145
     ld hl, $9902
     ld a, $70
     ld [hl+], a
@@ -1585,16 +1585,16 @@ L_07_4c07::
     ld hl, D_07_7730
     ld de, $8bb0
     ld bc, $0010
-    call L_00_01a0
+    call CopyBytes
     ld hl, D_07_7d91
     call L_07_4c9a
     ld hl, D_07_7e7d
     ld de, $9100
     ld bc, $0040
-    call L_00_01a0
+    call CopyBytes
     ld hl, $980d
     ld a, $10
-    call L_00_066b
+    call PutMetatile
     ld a, $81
     ldh [rLCDC], a
     ld c, $ff
@@ -1618,7 +1618,7 @@ L_07_4c54::
     ld hl, D_07_7710
     ld de, $8b90
     ld bc, $0030
-    call L_00_01a0
+    call CopyBytes
     ld hl, D_07_7df0
     call L_07_4c9a
     ld hl, D_07_7e12

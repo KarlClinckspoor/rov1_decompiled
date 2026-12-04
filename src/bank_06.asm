@@ -11,5 +11,5 @@ D_06_6ad9::
     INCBIN "assets/bank_06/6ad9.bin"
 D_06_7359::
     INCBIN "assets/bank_06/7359.bin"
-D_06_7ad9::
-    INCBIN "assets/bank_06/7ad9.bin"
+AreaLengthsTwoPlayer::  ; length in bytes of each area of the two-player set (areas packed from 6:$4000)
+    INCBIN "assets/bank_06/7ad9_AreaLengthsTwoPlayer.bin"

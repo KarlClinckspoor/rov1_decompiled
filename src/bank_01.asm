@@ -49,7 +49,7 @@ L_01_4000::
     cp a, $fb
     jp nz, .L_01_4160
     ld a, $01
-    ld [$c522], a
+    ld [wDmaInhibit], a
     ld [$c553], a
     xor a, a
     ldh [rBGP], a
@@ -67,7 +67,7 @@ L_01_4000::
     ld hl, $c5b0
     ld c, $10
     call L_01_4692
-    ld hl, $ffa0
+    ld hl, hSlotGfx
     ld c, $10
     call L_01_4692
     ld hl, $c53b
@@ -79,10 +79,10 @@ L_01_4000::
     ld hl, $c71f
     ld c, $01
     call L_01_4692
-    ld hl, $ff8f
+    ld hl, hBitBuffer
     ld c, $01
     call L_01_4692
-    ld hl, $d12f
+    ld hl, wAreaId
     ld c, $01
     call L_01_4692
     ld hl, $c55c
@@ -112,7 +112,7 @@ L_01_4000::
     xor a, a
     ld [$c53f], a
     ld [$c553], a
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     call L_01_46e7
     call L_00_078f
     ld hl, $d300
@@ -126,7 +126,7 @@ L_01_4000::
     and a, $0f
     ld [$c71f], a
     call L_00_1595
-    call L_01_4e5e
+    call DrawAreaMap
     call L_00_1557
     call L_00_1537
     call L_00_1512
@@ -136,7 +136,7 @@ L_01_4000::
     ld a, $80
     ldh [rSC], a
     ld a, $02
-    ld [$c522], a
+    ld [wDmaInhibit], a
     ld a, $e7
     ldh [rLCDC], a
     ld hl, $cc00
@@ -196,10 +196,10 @@ L_01_4000::
     ld [hl], a
     ld h, a
     ld a, $01
-    ld [$c522], a
+    ld [wDmaInhibit], a
     call L_00_046f
     ld a, $02
-    ld [$c522], a
+    ld [wDmaInhibit], a
     jr .L_01_41ae
 .L_01_419d:
     cp a, $f8
@@ -220,10 +220,10 @@ L_01_4000::
     call L_01_467b
     ld b, a
     ld a, $01
-    ld [$c522], a
+    ld [wDmaInhibit], a
     call L_00_1445
     ld a, $02
-    ld [$c522], a
+    ld [wDmaInhibit], a
     jr .L_01_41ae
 .L_01_41cc:
     cp a, $f5
@@ -305,7 +305,7 @@ L_01_4000::
     jp nz, .L_01_42f0
     ld a, $01
     ld [$c53e], a
-    ld [$c522], a
+    ld [wDmaInhibit], a
     xor a, a
     ld [$c7e4], a
     ld a, [$c507]
@@ -328,7 +328,7 @@ L_01_4000::
     dec a
     jr nz, .L_01_429d
     ld a, [$c535]
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     ld a, [$c50b]
     call L_00_126e
     jr .L_01_429d
@@ -368,7 +368,7 @@ L_01_4000::
     call L_01_46a2
     ld a, $ff
     ld [$c547], a
-    ld [$c522], a
+    ld [wDmaInhibit], a
     ld [$c507], a
     jp L_01_4000
 .L_01_42f0:
@@ -561,7 +561,7 @@ L_01_4000::
     and a, $fc
     cp a, $fc
     jr nz, .L_01_4492
-    ld hl, $ff43
+    ld hl, rSCX
     ld a, b
     and a, $03
     ld bc, $1000
@@ -638,7 +638,7 @@ L_01_4000::
     swap a
     ld [hl+], a
     ld a, d
-    ld de, $0000
+    ld de, RstReset
     or a, a
     jr z, .L_01_44c5
     ld d, $f0
@@ -818,11 +818,11 @@ L_01_4000::
     or a, a
     jr nz, .L_01_45b1
 .L_01_45b7:
-    ldh a, [$ff8e]
+    ldh a, [hVBlankFlag]
     or a, a
     jp z, .L_01_4037
     xor a, a
-    ldh [$ff8e], a
+    ldh [hVBlankFlag], a
     ld a, [$c7e4]
     or a, a
     jr z, .L_01_45ca
@@ -834,13 +834,13 @@ L_01_4000::
     ld hl, $c000
     ld de, $d800
     ld bc, $00a0
-    call L_00_01a0
+    call CopyBytes
     ld hl, $d000
     ld de, $d900
     ld bc, $0100
-    call L_00_01a0
+    call CopyBytes
     ld a, $01
-    ld [$c522], a
+    ld [wDmaInhibit], a
     call L_01_506a
     call L_01_482c
     call L_01_46f9
@@ -915,7 +915,7 @@ L_01_4644::
     cp a, $03
     jr nz, L_01_45fb
     ld a, $02
-    ld [$c522], a
+    ld [wDmaInhibit], a
     call L_00_083d
     call L_01_4bab
     call L_00_0980
@@ -982,7 +982,7 @@ L_01_46aa::
     push hl
     ld b, a
 .L_01_46ad:
-    ld hl, $0000
+    ld hl, RstReset
 .L_01_46b0:
     ld a, [$c53f]
     or a, a
@@ -1021,7 +1021,7 @@ L_01_46c8::
     jr L_01_46aa
 L_01_46e7::
     ld b, a
-    ld hl, $ff42
+    ld hl, rSCY
     and a, $f0
     sub a, $40
     ld [hl+], a
@@ -1463,7 +1463,7 @@ L_01_482c::
     pop af
     jr .L_01_4916
 .L_01_4936:
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_01_4955
     ld hl, $c002
@@ -1658,7 +1658,7 @@ L_01_4a61::
     dec c
     ld a, $08
 .L_01_4a7e:
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     ld a, $31
     ld [hl+], a
     ld a, e
@@ -1697,7 +1697,7 @@ L_01_4a61::
     adc a, $00
     ld b, a
     pop de
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     dec a
     jr nz, .L_01_4a7e
     jp .L_01_4b3c
@@ -1705,7 +1705,7 @@ L_01_4a61::
     ld a, $08
     ld c, $c5
 .L_01_4aba:
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     ld a, $31
     ld [hl+], a
     ld a, e
@@ -1725,7 +1725,7 @@ L_01_4a61::
     pop bc
     xor a, $10
     ld c, a
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     dec a
     jr nz, .L_01_4aba
     jp .L_01_4b32
@@ -1738,7 +1738,7 @@ L_01_4a61::
     dec bc
     dec c
 .L_01_4ae3:
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     ld a, $31
     ld [hl+], a
     ld a, e
@@ -1775,7 +1775,7 @@ L_01_4a61::
     ld a, b
     adc a, $00
     ld b, a
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     dec a
     jr nz, .L_01_4ae3
     jr .L_01_4b3c
@@ -1830,7 +1830,7 @@ L_01_4a61::
     cp a, $81
     jr z, .L_01_4b82
     ld a, $01
-    ld [$c522], a
+    ld [wDmaInhibit], a
 .L_01_4b61:
     ldh a, [rLY]
     cp a, $70
@@ -1860,7 +1860,6 @@ L_01_4a61::
     di
 .L_01_4b8c:
     jp $d800
-L_01_4b8f::
     ld a, [$c54e]
     ld l, a
     ld a, [$c54f]
@@ -1874,7 +1873,7 @@ L_01_4b8f::
     cp a, $81
     jr z, .L_01_4baa
     ld a, $02
-    ld [$c522], a
+    ld [wDmaInhibit], a
 .L_01_4baa:
     ret
 L_01_4bab::
@@ -1900,7 +1899,7 @@ L_01_4bab::
     ld a, l
     add a, $05
     ld l, a
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_01_4bd3
     bit 6, [hl]
@@ -1910,7 +1909,7 @@ L_01_4bab::
 .L_01_4bd3:
     ld a, [hl-]
     ld b, a
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     bit 4, b
     jr nz, .L_01_4be0
     bit 1, b
@@ -1939,7 +1938,7 @@ L_01_4bab::
     ld c, a
     and a, $f0
     ld b, a
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     bit 5, a
     jr nz, .L_01_4c0d
     ld a, [$c503]
@@ -2083,14 +2082,14 @@ L_01_4bab::
     call L_00_04ef
     jr z, .L_01_4cd4
 .L_01_4cca:
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     rla
     jp c, .L_01_4d98
     jp .L_01_4bb2
 .L_01_4cd3:
     pop hl
 .L_01_4cd4:
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     bit 6, a
     jr z, .L_01_4cfa
     bit 4, a
@@ -2154,7 +2153,7 @@ L_01_4bab::
     pop hl
     ld a, $02
     call L_00_042d
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_01_4d47
     ld a, [$c510]
@@ -2167,7 +2166,7 @@ L_01_4bab::
 .L_01_4d47:
     jp .L_01_4bae
 .L_01_4d4a:
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_01_4d60
     ld a, [$c510]
@@ -2193,7 +2192,7 @@ L_01_4bab::
     dec b
     jr nz, .L_01_4d6b
 .L_01_4d70:
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     bit 3, a
     jr z, .L_01_4d95
     and a, $04
@@ -2383,7 +2382,7 @@ L_01_4e46::
     dec c
     jr nz, .L_01_4e59
     ret
-L_01_4e5e::
+DrawAreaMap::  ; draw wAreaMap into the BG map shadow $c100 and load the slot graphics into VRAM $9000
     ld a, $ff
     ld [$c53a], a
     ld [$c54a], a
@@ -2436,7 +2435,7 @@ L_01_4e5e::
     rlca
     rlca
     push hl
-    call L_00_066b
+    call PutMetatile
     pop hl
     inc l
     inc l
@@ -2503,21 +2502,21 @@ L_01_4e5e::
     ld [$c7db], a
 .L_01_4f1c:
     push hl
-    ld hl, D_01_689b
+    ld hl, MetatileGfx
     push hl
-    ld hl, D_01_7e8b
-    ld a, [$c511]
+    ld hl, SurfaceAreas
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_01_4f2f
-    ld hl, D_01_7e95
+    ld hl, SurfaceAreasTwoPlayer
     jr .L_01_4f38
 .L_01_4f2f:
-    ld a, [$d13e]
+    ld a, [wAreaSet]
     or a, a
     jr z, .L_01_4f38
-    ld hl, D_01_7e98
+    ld hl, SurfaceAreasSet1
 .L_01_4f38:
-    ld a, [$d12f]
+    ld a, [wAreaId]
     ld e, a
 .L_01_4f3c:
     ld a, [hl+]
@@ -2527,7 +2526,7 @@ L_01_4e5e::
     jr nz, .L_01_4f3c
     inc a
     ld [$c7d3], a
-    ld hl, D_01_7e74
+    ld hl, SurfaceGfxRemap
     ld e, $ff
 .L_01_4f4d:
     inc e
@@ -2538,7 +2537,7 @@ L_01_4e5e::
     jr nz, .L_01_4f4d
     ld d, e
     pop hl
-    ld hl, D_01_789b
+    ld hl, SurfaceMetatileGfx
     push hl
 .L_01_4f5b:
     ld a, d
@@ -2556,7 +2555,7 @@ L_01_4e5e::
     ld e, l
     pop hl
     push bc
-    call L_00_01a9
+    call WaitVBlankCopy64
     pop bc
     jr .L_01_4f7a
 .L_01_4f72:
@@ -2573,7 +2572,7 @@ L_01_4e5e::
     ld a, [$c7d3]
     or a, a
     ret z
-    ld hl, $c600
+    ld hl, wAreaMap
     ld a, [$c53a]
     rlca
     rlca
@@ -2804,7 +2803,7 @@ L_01_506a::
     ld a, [$c510]
     cp a, $80
     ret z
-    call L_00_02dc
+    call WaitLY145
     jp $ff80
 L_01_50c3::
     call L_00_19e8
@@ -2948,7 +2947,7 @@ L_01_5187::
 L_01_519d::
     xor a, a
     ld b, a
-    ld [$d13e], a
+    ld [wAreaSet], a
     ld a, $02
     ld [$d130], a
     ld a, $86
@@ -2982,7 +2981,7 @@ L_01_51bf::
     cp a, c
     ret
 .L_01_51d5:
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_01_520d
     ld a, [$c537]
@@ -3101,17 +3100,17 @@ L_01_5210::
     ld e, a
     ld a, b
     push hl
-    call L_00_066b
+    call PutMetatile
     pop hl
     ld a, h
     sub a, $29
     ld h, a
-    call L_00_02dc
+    call WaitLY145
     ld a, [hl]
     cp a, e
     jr nz, .L_01_5285
     ld a, b
-    call L_00_066b
+    call PutMetatile
 .L_01_5285:
     pop hl
     inc l
@@ -3124,7 +3123,7 @@ L_01_528b::
     ld [$c004], a
     ld de, D_01_7adb
     ld hl, $8bc0
-    call L_00_01a9
+    call WaitVBlankCopy64
     ld a, $50
     ld [$c008], a
     ld [$c00c], a
@@ -3138,7 +3137,7 @@ L_01_528b::
     ld [$c00a], a
     ld a, $be
     ld [$c00e], a
-    call L_00_02dc
+    call WaitLY145
     call $ff80
     ldh a, [$ff91]
     ld l, a
@@ -3146,7 +3145,7 @@ L_01_528b::
     call L_00_046f
     ldh a, [$ff91]
     ld b, a
-    ld hl, $ff00
+    ld hl, rP1
     and a, $0f
     jr z, .L_01_5302
     ld h, $01
@@ -3159,7 +3158,7 @@ L_01_528b::
     ld [$c00d], a
     ld a, $50
     ld [$c009], a
-    call L_00_02dc
+    call WaitLY145
     call $ff80
     jr .L_01_5302
 .L_01_52f8:
@@ -3171,7 +3170,7 @@ L_01_528b::
 .L_01_5302:
     xor a, a
 .L_01_5303:
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     and a, $0f
     jr z, .L_01_5318
     cp a, $08
@@ -3241,7 +3240,7 @@ L_01_528b::
     dec b
     jr .L_01_536a
 .L_01_5367:
-    call L_00_02dc
+    call WaitLY145
 .L_01_536a:
     call L_00_0720
     ldh a, [rSCX]
@@ -3250,7 +3249,7 @@ L_01_528b::
     ldh a, [rSCY]
     add a, l
     ldh [rSCY], a
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     inc a
     jr nz, .L_01_5303
     push hl
@@ -3262,7 +3261,7 @@ L_01_528b::
     xor a, a
     ldh [$ff90], a
 .L_01_538d:
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     and a, $0f
     jr z, .L_01_53a2
     cp a, $08
@@ -3324,7 +3323,7 @@ L_01_528b::
     ldh a, [$ff90]
     or a, a
     jr nz, .L_01_53ed
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     cp a, $50
     jr c, .L_01_540e
 .L_01_53ed:
@@ -3340,7 +3339,7 @@ L_01_528b::
     sub a, $29
     ld h, a
     xor a, a
-    call L_00_066b
+    call PutMetatile
     jr .L_01_5406
 .L_01_5403:
     call L_01_544e
@@ -3353,7 +3352,7 @@ L_01_528b::
     ld e, a
     jr .L_01_5411
 .L_01_540e:
-    call L_00_02dc
+    call WaitLY145
 .L_01_5411:
     call L_00_0720
     ldh a, [$ff90]
@@ -3366,7 +3365,7 @@ L_01_528b::
     add a, l
     ldh [rSCY], a
 .L_01_5423:
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     inc a
     jr nz, .L_01_542c
     dec a
@@ -3394,7 +3393,7 @@ L_01_544e::
     ld a, h
     sub a, $29
     ld d, a
-    call L_00_02dc
+    call WaitLY145
     call L_01_546c
     ld a, l
     add a, $1f
@@ -3420,15 +3419,15 @@ L_01_5472::
     ld hl, $9000
     ld de, $d800
     ld bc, $0400
-    call L_00_01a0
+    call CopyBytes
     ld de, D_01_6b5b
     ld hl, $9000
-    call L_00_01a9
-    ld de, D_01_789b
+    call WaitVBlankCopy64
+    ld de, SurfaceMetatileGfx
     ld c, $00
 .L_01_548f:
     push bc
-    call L_00_01a9
+    call WaitVBlankCopy64
     pop bc
 .L_01_5494:
     inc c
@@ -3451,7 +3450,7 @@ L_01_5472::
     cp a, $0f
     jr nz, .L_01_548f
     ld de, $dc00
-    call L_00_01a9
+    call WaitVBlankCopy64
     call L_00_077d
     ld hl, $9c04
     ld de, D_01_550f
@@ -3490,14 +3489,14 @@ L_01_5472::
     ld de, $9000
     ld hl, $d800
     ld bc, $0400
-    call L_00_01a0
+    call CopyBytes
     jp L_00_0397
 L_01_5503::
     push hl
     and a, $0f
     rlca
     rlca
-    call L_00_066b
+    call PutMetatile
     pop hl
     inc hl
     inc hl
@@ -3539,8 +3538,8 @@ D_01_6880::
     INCBIN "assets/bank_01/6880.bin"
 D_01_6888::
     INCBIN "assets/bank_01/6888.bin"
-D_01_689b::
-    INCBIN "assets/bank_01/689b.bin"
+MetatileGfx::  ; 64 graphics of 4 tiles (2bpp; top-left bottom-left top-right bottom-right)
+    INCBIN "assets/bank_01/689b_MetatileGfx.bin"
 D_01_6b5b::
     INCBIN "assets/bank_01/6b5b.bin"
 D_01_7001::
@@ -3549,8 +3548,8 @@ D_01_7072::
     INCBIN "assets/bank_01/7072.bin"
 D_01_787a::
     INCBIN "assets/bank_01/787a.bin"
-D_01_789b::
-    INCBIN "assets/bank_01/789b.bin"
+SurfaceMetatileGfx::  ; graphics used instead of MetatileGfx in the surface areas (index = position in SurfaceGfxRemap)
+    INCBIN "assets/bank_01/789b_SurfaceMetatileGfx.bin"
 D_01_7a78::
     INCBIN "assets/bank_01/7a78.bin"
 D_01_7adb::
@@ -3559,14 +3558,14 @@ D_01_7e1b::
     INCBIN "assets/bank_01/7e1b.bin"
 D_01_7e22::
     INCBIN "assets/bank_01/7e22.bin"
-D_01_7e74::
-    INCBIN "assets/bank_01/7e74.bin"
-D_01_7e8b::
-    INCBIN "assets/bank_01/7e8b.bin"
-D_01_7e95::
-    INCBIN "assets/bank_01/7e95.bin"
-D_01_7e98::
-    INCBIN "assets/bank_01/7e98.bin"
+SurfaceGfxRemap::  ; graphics drawn from SurfaceMetatileGfx in surface areas (0-terminated)
+    INCBIN "assets/bank_01/7e74_SurfaceGfxRemap.bin"
+SurfaceAreas::  ; areas that use SurfaceGfxRemap in set 0 ($ff-terminated)
+    INCBIN "assets/bank_01/7e8b_SurfaceAreas.bin"
+SurfaceAreasTwoPlayer::  ; same for the two-player set
+    INCBIN "assets/bank_01/7e95_SurfaceAreasTwoPlayer.bin"
+SurfaceAreasSet1::  ; same for set 1
+    INCBIN "assets/bank_01/7e98_SurfaceAreasSet1.bin"
 D_01_7ef1::
     INCBIN "assets/bank_01/7ef1.bin"
 D_01_7f63::

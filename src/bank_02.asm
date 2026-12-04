@@ -26,7 +26,7 @@ L_02_401a::
     ld a, [$c88b]
     bit 7, a
     jp nz, .L_02_4092
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_02_403f
     ld a, [$c88c]
@@ -763,10 +763,80 @@ L_02_4432::
     ld h, [hl]
     ld l, a
     jp hl
-    dw L_02_454f
-    dw L_02_455b
-    dw L_02_4571
-    INCBIN "assets/bank_02/4456.bin"
+    INCBIN "assets/bank_02/4450.bin"
+    ld a, b
+    and a, $0f
+    cp a, $02
+    jr nz, .L_02_4476
+    push de
+    ld a, c
+    add a, $7f
+    ld e, a
+    ld a, $ce
+    adc a, $00
+    ld d, a
+    ld [de], a
+    pop de
+    jp L_02_44c9
+.L_02_4476:
+    cp a, $03
+    jr nz, .L_02_449e
+    ld a, [de]
+    inc de
+    ld hl, $ce8b
+    ld [hl+], a
+    srl a
+    ld [hl+], a
+    srl a
+    ld [hl+], a
+    srl a
+    ld [hl+], a
+    srl a
+    ld [hl], a
+    dec hl
+    add a, [hl]
+    inc hl
+    inc hl
+    sla a
+    sla a
+    ld [hl+], a
+    srl a
+    ld [hl+], a
+    srl a
+    ld [hl], a
+    jp L_02_44c9
+.L_02_449e:
+    ld a, c
+    add a, $7f
+    ld l, a
+    ld a, $c8
+    adc a, $00
+    ld h, a
+    ld a, b
+    and a, $01
+    jr nz, .L_02_44b0
+    ld a, $fc
+    jr z, L_02_44d0
+.L_02_44b0:
+    push hl
+    ld a, c
+    add a, a
+    add a, a
+    add a, a
+    add a, $1f
+    ld l, a
+    ld a, $c8
+    adc a, $00
+    ld h, a
+    ld a, [hl]
+    cp a, $04
+    ld a, $fd
+    jr c, .L_02_44c6
+    ld a, $fc
+.L_02_44c6:
+    pop hl
+    and a, [hl]
+    ld [hl], a
 L_02_44c9::
     pop hl
     ld [hl], e
@@ -808,7 +878,6 @@ L_02_44d0::
     inc hl
     ld [hl], d
     jp L_02_4299
-L_02_44fe::
     push de
     ld a, c
     add a, $7f
@@ -833,7 +902,6 @@ L_02_44fe::
     inc hl
     ld [hl], d
     jp L_02_434a
-L_02_451f::
     ld a, b
     and a, $0f
     swap a
@@ -869,7 +937,6 @@ L_02_453b::
     inc hl
     ld [hl], d
     jp L_02_4299
-L_02_454f::
     ld a, [de]
     inc de
     ld [$c888], a
@@ -878,7 +945,6 @@ L_02_454f::
     inc hl
     ld [hl], d
     jp L_02_434a
-L_02_455b::
     ld a, c
     add a, a
     add a, a
@@ -896,7 +962,6 @@ L_02_455b::
     inc hl
     ld [hl], d
     jp L_02_434a
-L_02_4571::
     xor a, a
     ldh [$ffc0], a
     ld a, [de]
@@ -938,7 +1003,6 @@ L_02_4571::
     inc hl
     ld [hl], d
     jp L_02_434a
-L_02_45a8::
     ld a, c
     add a, $da
     ld l, a
@@ -1623,7 +1687,6 @@ L_02_584e::
     ld l, a
     jr nc, L_02_580e
     ret
-L_02_5856::
     call L_02_62ae
     jr z, .L_02_5866
     call L_02_62b5
@@ -1702,7 +1765,7 @@ L_02_58a3::
     ld de, $042d
     call L_00_060e
     pop de
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_02_58f5
     ld a, l
@@ -2041,7 +2104,6 @@ L_02_5aa3::
 .L_02_5af6:
     call L_02_641f
     jp L_02_62b5
-L_02_5afc::
     call L_02_62ae
     jr z, .L_02_5b04
     jp L_02_62b5
@@ -2236,7 +2298,6 @@ L_02_5bc5::
     xor a, a
     ld [$c536], a
     jp L_02_62b5
-L_02_5c21::
     call L_02_62ae
     jr z, .L_02_5c29
     jp L_02_62b5
@@ -2348,7 +2409,7 @@ L_02_5cab::
     ld a, [de]
     and a, $f0
     ld [de], a
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_02_5cd7
     ld a, $ce
@@ -2393,11 +2454,11 @@ L_02_5cab::
     jp L_02_6489
 .L_02_5d14:
     ret
-L_02_5d15::
     push af
     ld a, $02
     jr .L_02_5d1c
-    INCBIN "assets/bank_02/5d1a.bin"
+    push af
+    xor a, a
 .L_02_5d1c:
     ld [$c535], a
     pop af
@@ -2448,7 +2509,6 @@ L_02_5d15::
     pop hl
     call L_02_641f
     jp L_02_62b5
-L_02_5d6c::
     call L_02_62ae
     jr z, .L_02_5d74
     jp L_02_62b5
@@ -2500,9 +2560,10 @@ L_02_5da8::
     ld [$c536], a
     ld [$c50e], a
     jp L_02_6489
-    INCBIN "assets/bank_02/5dd1.bin"
-L_02_5dd9::
-    ld e, $00
+    ld e, $18
+    jr .L_02_5ddb
+    INCBIN "assets/bank_02/5dd5.bin"
+.L_02_5ddb:
     push af
     ld a, e
     ld [$c530], a
@@ -2556,7 +2617,6 @@ L_02_5e11::
     ld [$c536], a
     ld [$c50e], a
     jp L_02_62b5
-L_02_5e46::
     call L_02_62ae
     jr z, .L_02_5e4e
     jp L_02_62b5
@@ -2826,7 +2886,7 @@ L_02_5fd2::
     ret
 L_02_5fe6::
     ld bc, $d000
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_02_5ff1
     ld c, $10
@@ -2982,7 +3042,7 @@ L_02_60a0::
     swap a
     and a, $0f
     ld c, a
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     ret z
     ld a, [$c537]
@@ -3096,7 +3156,7 @@ L_02_6127::
     cp a, $f0
     jr z, L_02_618e
 .L_02_6159:
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr nz, .L_02_6162
     or a, $ff
@@ -3192,7 +3252,7 @@ L_02_61ad::
     cp a, $e0
     jr z, .L_02_6236
 .L_02_61ef:
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr nz, .L_02_61f8
     or a, $ff
@@ -3329,7 +3389,7 @@ L_02_62ae::
     or a, [hl]
     ret
 L_02_62b5::
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, L_02_62fd
     ld a, l
@@ -3706,7 +3766,7 @@ L_02_641f::
     pop hl
     ret
 L_02_6489::
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     push hl
     ld a, l
     and a, $f0
@@ -3785,7 +3845,7 @@ L_02_6489::
     ld a, [hl-]
     cp a, c
     jr z, .L_02_650e
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     or a, a
     jr z, .L_02_6497
     ld a, [hl+]
@@ -3842,7 +3902,7 @@ L_02_6489::
     or a, $e0
     ld [$c504], a
     ld a, [hl]
-    ld de, D_00_1adc
+    ld de, $1adc
     call L_00_060e
     pop af
     ld [$c533], a
@@ -3918,20 +3978,12 @@ D_02_65ae::
     INCBIN "assets/bank_02/65ae.bin"
 D_02_65b7::
     INCBIN "assets/bank_02/65b7.bin"
-    dw L_02_5856
     dw L_02_590c
     dw L_02_58a3
     dw L_02_5985
     dw L_02_59f4
     dw L_02_5a52
-    dw L_02_5afc
-    dw L_02_5b98
-    dw L_02_5bc5
-    dw L_02_5c21
-    dw L_02_5cab
-    INCBIN "assets/bank_02/65d1.bin"
-    dw L_02_5d15
-    dw L_02_5d6c
+    INCBIN "assets/bank_02/65c7.bin"
     dw L_02_5e9b
     dw L_02_5ec4
     dw L_02_5eda
@@ -3942,19 +3994,7 @@ D_02_65b7::
     dw L_02_5d93
     dw L_02_5e11
     dw L_02_5884
-    dw L_02_5dd9
-    INCBIN "assets/bank_02/65ed.bin"
-    dw L_02_5c75
-    dw L_02_5aa3
-    dw L_02_5e46
-    dw L_02_6598
-    dw L_02_65a7
-    dw L_02_65a7
-    dw L_02_6598
-    dw L_02_65a7
-    dw L_02_65a7
-    dw L_02_65a7
-    INCBIN "assets/bank_02/6605.bin"
+    INCBIN "assets/bank_02/65eb.bin"
 D_02_6833::
     INCBIN "assets/bank_02/6833.bin"
 D_02_6b33::

@@ -3,30 +3,30 @@ INCLUDE "src/constants.inc"
 
 SECTION "bank00", ROM0[$0000]
 
-L_00_0000::
-    jp L_00_1ae2
+RstReset::  ; jp Start
+    jp Start
     INCBIN "assets/bank_00/0003.bin"
-L_00_0040::
-    jp L_00_1acb
+VBlankVector::  ; jp VBlankHandler
+    jp VBlankHandler
     INCBIN "assets/bank_00/0043.bin"
-L_00_0048::
-    jp L_00_1a9f
+StatVector::  ; jp StatHandler
+    jp StatHandler
     INCBIN "assets/bank_00/004b.bin"
-L_00_0050::
+TimerVector::  ; reti: the timer interrupt is not used
     reti
     INCBIN "assets/bank_00/0051.bin"
-L_00_0058::
+SerialVector::  ; jp to code in WRAM ($c550)
     jp $c550
     INCBIN "assets/bank_00/005b.bin"
-L_00_0060::
+JoypadVector::  ; reti: the joypad interrupt is not used
     reti
     INCBIN "assets/bank_00/0061.bin"
-L_00_0100::
+Entry::  ; nop; jp $0150 (then Start)
     nop
     jp .L_00_0150
     INCBIN "assets/bank_00/0104.bin"
 .L_00_0150:
-    jp L_00_1ae2
+    jp Start
 L_00_0153::
     ld a, $20
     ldh [rP1], a
@@ -73,17 +73,17 @@ L_00_0153::
     ld a, $30
     ldh [rP1], a
     ret
-L_00_01a0::
+CopyBytes::  ; copy BC bytes from HL to DE
     ld a, [hl+]
     ld [de], a
     inc de
     dec bc
     ld a, b
     or a, c
-    jr nz, L_00_01a0
+    jr nz, CopyBytes
     ret
-L_00_01a9::
-    call L_00_02dc
+WaitVBlankCopy64::  ; wait for LY 145 then copy 64 bytes from DE to HL
+    call WaitLY145
     ld c, $40
 .L_00_01ae:
     ld a, [de]
@@ -109,7 +109,7 @@ L_00_01c2::
     call L_00_02cc
     cp a, $02
     jr nz, .L_00_01d3
-    call L_00_02dc
+    call WaitLY145
     jr L_00_01c2
 .L_00_01d3:
     cp a, $01
@@ -118,7 +118,7 @@ L_00_01c2::
     and a, $f0
     cp a, $90
     jr nz, .L_00_01e6
-    call L_00_02dc
+    call WaitLY145
     ld d, b
     ld a, [hl+]
     ld e, a
@@ -247,7 +247,7 @@ L_00_0255::
 .L_00_0290:
     pop hl
 .L_00_0291:
-    call L_00_02dc
+    call WaitLY145
     ld a, [hl]
     cp a, $20
     jr nz, .L_00_029d
@@ -275,7 +275,7 @@ L_00_02b9::
     cp a, $03
     ret nz
     push bc
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     ld b, a
 .L_00_02c0:
     dec b
@@ -292,7 +292,7 @@ L_00_02b9::
 L_00_02cc::
     cp a, $04
     ret nz
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_02da
 .L_00_02d5:
@@ -302,7 +302,7 @@ L_00_02cc::
 .L_00_02da:
     ld a, [hl+]
     ret
-L_00_02dc::
+WaitLY145::  ; return at once if LCDC is 0; else wait for LY 145 and clear hVBlankFlag
     ldh a, [rLCDC]
     or a, a
     ret z
@@ -311,20 +311,20 @@ L_00_02dc::
     cp a, $91
     jr nz, .L_00_02e0
     xor a, a
-    ldh [$ff8e], a
+    ldh [hVBlankFlag], a
     ret
 L_00_02ea::
     ldh a, [rLCDC]
     or a, a
     ret z
     xor a, a
-    ldh [$ff8e], a
+    ldh [hVBlankFlag], a
 .L_00_02f1:
-    ldh a, [$ff8e]
+    ldh a, [hVBlankFlag]
     or a, a
     jr z, .L_00_02f1
     xor a, a
-    ldh [$ff8e], a
+    ldh [hVBlankFlag], a
     ret
 L_00_02fa::
     xor a, a
@@ -396,7 +396,7 @@ L_00_034a::
     ld hl, D_03_6280
     ld de, $9400
     ld bc, $01c0
-    jp L_00_01a0
+    jp CopyBytes
 L_00_035e::
     call L_00_078f
     ld hl, $9000
@@ -417,7 +417,7 @@ L_00_035e::
     ld hl, $d200
     ld de, $c000
     ld bc, $00a0
-    call L_00_01a0
+    call CopyBytes
 L_00_0397::
     ld a, [$c521]
     ldh [rSCX], a
@@ -425,7 +425,7 @@ L_00_0397::
     ldh [rSCY], a
     ld a, $e7
     ldh [rLCDC], a
-    call L_00_02dc
+    call WaitLY145
     jp $ff80
 L_00_03ab::
     push hl
@@ -450,7 +450,7 @@ L_00_03c3::
     ld b, a
     or a, $03
     ld l, a
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_03da
     ld a, b
@@ -501,7 +501,7 @@ L_00_03c3::
     jr nz, .L_00_040a
     ret
 L_00_040f::
-    call L_00_02dc
+    call WaitLY145
     ld a, [$c51c]
     or a, a
     ret nz
@@ -528,7 +528,7 @@ L_00_042e::
     ret
 L_00_043d::
     push af
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, L_00_042e
     ld a, [$c510]
@@ -559,7 +559,7 @@ L_00_046f::
     ld a, h
     and a, $3f
     ld h, a
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_048f
     ld a, [$c510]
@@ -598,7 +598,7 @@ L_00_04a5::
     ld a, [hl]
     ld b, a
     ld a, c
-    call L_00_066b
+    call PutMetatile
     pop hl
     ld a, h
     sub a, $29
@@ -608,7 +608,7 @@ L_00_04a5::
     cp a, b
     ret nz
     ld a, c
-    jp L_00_066b
+    jp PutMetatile
 L_00_04c1::
     ld a, [$c51c]
     or a, a
@@ -621,14 +621,14 @@ L_00_04c1::
 L_00_04d5::
     cp a, $ff
     jr nz, .L_00_04de
-    ld de, D_01_689b
+    ld de, MetatileGfx
     jr .L_00_04e6
 .L_00_04de:
     call L_00_2cfa
     ld a, $03
     ld [rROMB], a
 .L_00_04e6:
-    call L_00_01a9
+    call WaitVBlankCopy64
     ld a, $01
     ld [rROMB], a
     ret
@@ -715,7 +715,7 @@ L_00_055c::
     cp a, e
     jr z, .L_00_059a
 .L_00_0575:
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_0591
     ld a, [$c537]
@@ -866,7 +866,7 @@ L_00_0662::
     dec b
     jr nz, .L_00_0665
     ret
-L_00_066b::
+PutMetatile::  ; write a 2x2 metatile at HL: tiles A A+2 / A+1 A+3 (column first); returns A+4
     ld [hl+], a
     add a, $02
     ld [hl], a
@@ -931,7 +931,7 @@ L_00_0696::
     ldh [rSCX], a
     ret
 L_00_06bd::
-    call L_00_02dc
+    call WaitLY145
     ld c, $00
     call L_00_06c8
     call L_00_06c8
@@ -955,7 +955,7 @@ L_00_06d0::
     ret
 L_00_06de::
     ld a, $0a
-    ld de, $0000
+    ld de, RstReset
     ld [de], a
     ld c, e
     ld hl, $a000
@@ -1027,7 +1027,7 @@ L_00_073e::
     ret
 L_00_0752::
     call L_00_071b
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr nz, .L_00_0760
     ld a, $23
@@ -1042,7 +1042,7 @@ L_00_0766::
     ld hl, D_05_744b
     ld de, $9000
     ld bc, $0800
-    call L_00_01a0
+    call CopyBytes
     ld a, $07
     ld [rROMB], a
     ret
@@ -1057,7 +1057,7 @@ L_00_077d::
     ldh [rSCY], a
     ret
 L_00_078f::
-    call L_00_02dc
+    call WaitLY145
     xor a, a
     ldh [rLCDC], a
     ret
@@ -1066,7 +1066,7 @@ L_00_0796::
     ldh [rBGP], a
     ldh [rOBP0], a
     ldh [rOBP1], a
-    call L_00_02dc
+    call WaitLY145
     xor a, a
     ldh [rLCDC], a
     ret
@@ -1200,7 +1200,7 @@ L_00_083d::
     jr nc, .L_00_0882
     cp a, $b8
     jr c, .L_00_0865
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr nz, .L_00_0882
 .L_00_0865:
@@ -1270,7 +1270,7 @@ L_00_083d::
 .L_00_08c0:
     ret
 L_00_08c1::
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, L_00_08d5
     ld a, [$c51d]
@@ -1378,7 +1378,7 @@ L_00_0922::
     ld h, $c0
     ld e, b
     ld a, [de]
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     pop de
     ld a, [de]
     ld b, a
@@ -1551,7 +1551,7 @@ L_00_0a14::
     pop bc
     push bc
     ld a, b
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     ld hl, D_01_7ef1
     call L_00_01c2
 .L_00_0a4f:
@@ -1645,7 +1645,7 @@ L_00_0a14::
     ld [$d135], a
     ret
 L_00_0b02::
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     ld a, [$c51c]
     or a, a
     ret nz
@@ -1680,7 +1680,7 @@ L_00_0b16::
     ld e, $00
     jp L_00_0c76
 .L_00_0b3d:
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr nz, .L_00_0b61
     ld a, [hl]
@@ -1924,7 +1924,7 @@ L_00_0c76::
     or a, b
     ld [hl], a
     ld b, a
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_0ce0
     ld a, [$c51c]
@@ -1945,7 +1945,7 @@ L_00_0c76::
     ld e, a
     ld a, d
     push hl
-    call L_00_066b
+    call PutMetatile
     push de
     call L_00_35e9
     pop de
@@ -1953,12 +1953,12 @@ L_00_0c76::
     ld a, h
     sub a, $29
     ld h, a
-    call L_00_02dc
+    call WaitLY145
     ld a, [hl]
     cp a, e
     jr nz, .L_00_0cff
     ld a, d
-    call L_00_066b
+    call PutMetatile
 .L_00_0cff:
     pop de
     ld a, e
@@ -2016,7 +2016,7 @@ L_00_0d09::
     ld a, [bc]
     ld b, a
     ld l, e
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_0d68
     ld a, $f6
@@ -2031,7 +2031,7 @@ L_00_0d6b::
     ld b, a
     ld c, $00
     ld hl, $d000
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_0d7a
     ld l, $10
@@ -2056,7 +2056,7 @@ L_00_0d6b::
     call L_00_2821
     pop de
     pop bc
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     ret z
     ld a, [$c510]
@@ -2380,7 +2380,7 @@ L_00_0f3a::
     ld de, $5400
     ld bc, $c008
     ld a, [$d135]
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
 .L_00_0f69:
     ld a, $03
     ld [rROMB], a
@@ -2399,15 +2399,15 @@ L_00_0f3a::
     or a, $80
     ld h, a
     push de
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     rlca
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     jr c, .L_00_0f91
     ld a, $01
     ld [rROMB], a
-    ld de, D_01_689b
+    ld de, MetatileGfx
 .L_00_0f91:
-    call L_00_01a9
+    call WaitVBlankCopy64
     pop de
     ld a, e
     add a, $40
@@ -2431,7 +2431,7 @@ L_00_0f3a::
     ld l, a
     ld h, $9d
     ld a, c
-    call L_00_066b
+    call PutMetatile
     pop hl
     ld a, l
     add a, $08
@@ -2467,7 +2467,7 @@ L_00_0f3a::
 .L_00_0fdb:
     ld de, D_03_4e00
     ld hl, $8000
-    call L_00_01a9
+    call WaitVBlankCopy64
     ld a, $01
     ld [rROMB], a
     ld hl, $9d24
@@ -2494,19 +2494,19 @@ L_00_0f3a::
     ld a, $03
     ld [rROMB], a
     ld hl, $8bc0
-    call L_00_01a9
+    call WaitVBlankCopy64
     ld a, $01
     ld [rROMB], a
     ld a, $bc
     ld hl, $9d6b
-    call L_00_066b
+    call PutMetatile
 .L_00_1027:
     ld l, $03
     ld bc, $d100
 .L_00_102c:
     ld a, [bc]
     push bc
-    ld de, D_01_689b
+    ld de, MetatileGfx
     cp a, $ff
     jr z, .L_00_103d
     call L_00_2cfa
@@ -2566,7 +2566,7 @@ L_00_0f3a::
     ld a, e
     rlca
     rlca
-    call L_00_066b
+    call PutMetatile
     pop hl
     inc l
     pop bc
@@ -2588,8 +2588,8 @@ L_00_0f3a::
     xor a, a
 L_00_10ab::
     and a, $1f
-    ldh [$ff8f], a
-    ldh a, [$ff8f]
+    ldh [hBitBuffer], a
+    ldh a, [hBitBuffer]
     ld b, a
     and a, $07
     rlca
@@ -2608,15 +2608,15 @@ L_00_10ab::
     add a, $18
     ld [$c000], a
     ld [$c004], a
-    call L_00_02dc
+    call WaitLY145
     call $ff80
 L_00_10d6::
-    call L_00_02dc
+    call WaitLY145
     call L_00_0720
     call L_00_0153
     ldh a, [$ff8d]
     ld b, a
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     rl b
     jr nc, .L_00_10ec
     add a, $08
@@ -2710,14 +2710,14 @@ L_00_1124::
     rlca
     ld c, a
     push hl
-    call L_00_066b
+    call PutMetatile
     pop hl
     ld a, h
     sub a, $29
     ld h, a
-    call L_00_02dc
+    call WaitLY145
     ld a, c
-    call L_00_066b
+    call PutMetatile
     pop af
     call L_00_2cfa
     ld a, b
@@ -2733,7 +2733,7 @@ L_00_1124::
     add a, $dc
     ld h, a
     ld c, $40
-    call L_00_02dc
+    call WaitLY145
     ld a, $03
     ld [rROMB], a
 .L_00_11a6:
@@ -2838,10 +2838,10 @@ L_00_1227::
     ld c, a
     ld a, [hl]
     or a, c
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     ld a, b
     push af
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_126d
     ld a, [$c51c]
@@ -2851,7 +2851,7 @@ L_00_1227::
     call L_00_064a
     pop af
     call L_00_064a
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     jp L_00_064a
 .L_00_1263:
     call L_00_3b27
@@ -2894,7 +2894,7 @@ L_00_126e::
     ld a, [hl+]
     or a, a
     jr nz, .L_00_129d
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     ld c, a
 .L_00_12a4:
     ld a, [hl+]
@@ -2950,7 +2950,7 @@ L_00_126e::
 .L_00_12f2:
     ld a, c
     inc a
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     ld a, [$c7e7]
     ld [rROMB], a
     pop hl
@@ -2973,7 +2973,7 @@ L_00_126e::
     ld a, [$c535]
     or a, a
     jr nz, .L_00_1369
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr nz, .L_00_1369
     ld hl, $d208
@@ -2984,7 +2984,7 @@ L_00_126e::
 .L_00_133b:
     ld hl, $9de5
 .L_00_133e:
-    call L_00_02dc
+    call WaitLY145
     ld a, $0a
     ld [hl], a
     push hl
@@ -2993,7 +2993,7 @@ L_00_126e::
     and a, $08
     jr nz, .L_00_135f
     call L_00_01b5
-    call L_00_02dc
+    call WaitLY145
     xor a, a
     ld [hl], a
     ld a, l
@@ -3019,7 +3019,7 @@ L_00_126e::
     ld a, $22
     jp L_00_15c3
 L_00_137c::
-    call L_00_02dc
+    call WaitLY145
     call L_00_0720
     call L_00_0153
     ldh a, [$ff8c]
@@ -3027,7 +3027,7 @@ L_00_137c::
     ret nz
     jr L_00_137c
 L_00_138b::
-    call L_00_02dc
+    call WaitLY145
 L_00_138e::
     ld a, [$c51c]
     or a, a
@@ -3092,7 +3092,7 @@ L_00_138e::
     jr nz, .L_00_13d3
     ret
 L_00_13e8::
-    call L_00_02dc
+    call WaitLY145
 L_00_13eb::
     ld a, [$c51c]
     or a, a
@@ -3202,17 +3202,17 @@ L_00_1445::
     rlca
     ld c, a
     push hl
-    call L_00_066b
+    call PutMetatile
     pop hl
     ld a, h
     sub a, $29
     ld h, a
-    call L_00_02dc
+    call WaitLY145
     pop af
     cp a, [hl]
     jr nz, .L_00_1494
     ld a, c
-    call L_00_066b
+    call PutMetatile
 .L_00_1494:
     pop af
     call L_00_2cfa
@@ -3229,7 +3229,7 @@ L_00_1445::
     add a, $94
     ld h, a
     ld c, $40
-    call L_00_02dc
+    call WaitLY145
     ld a, $03
     ld [rROMB], a
 .L_00_14b1:
@@ -3248,7 +3248,7 @@ L_00_14bd::
     ld [rROMB], a
     ld a, [$d173]
     inc a
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     ld hl, D_01_7f98
     call L_00_01c2
     ld a, [$c510]
@@ -3278,7 +3278,7 @@ L_00_14bd::
 .L_00_1504:
     ld c, $10
 .L_00_1506:
-    call L_00_02dc
+    call WaitLY145
     push bc
     call L_00_0720
     pop bc
@@ -3292,7 +3292,7 @@ L_00_1512::
     ld hl, $c100
     ld de, $9800
     ld bc, $0400
-    call L_00_01a0
+    call CopyBytes
 .L_00_1523:
     ld a, $02
     ld [$c50c], a
@@ -3315,7 +3315,7 @@ L_00_1537::
     jr z, .L_00_1553
     push hl
     push bc
-    ld hl, $ff8f
+    ld hl, hBitBuffer
     call L_00_28e8
     pop bc
     pop hl
@@ -3348,7 +3348,7 @@ L_00_1557::
     add a, $94
     ld h, a
     ld c, $40
-    call L_00_02dc
+    call WaitLY145
     ld a, $03
     ld [rROMB], a
 .L_00_1583:
@@ -3399,7 +3399,7 @@ L_00_15b3::
 L_00_15c1::
     ldh a, [$ff96]
 L_00_15c3::
-    ld hl, $c750
+    ld hl, wAreaRecords
     ld c, $0f
     bit 7, a
     jr z, .L_00_15ce
@@ -3458,9 +3458,9 @@ L_00_15c3::
     and a, $0f
     rlca
     rlca
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     ld c, d
-    ld hl, $c600
+    ld hl, wAreaMap
     ld d, $00
 .L_00_1620:
     ld a, [hl+]
@@ -3475,7 +3475,7 @@ L_00_15c3::
     dec l
     ld [hl], a
     ld e, a
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_1645
     ld a, $f9
@@ -3489,9 +3489,9 @@ L_00_15c3::
     call L_00_0680
     ld a, [hl]
     ld e, a
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     push hl
-    call L_00_066b
+    call PutMetatile
     pop hl
     ld a, h
     sub a, $29
@@ -3502,13 +3502,13 @@ L_00_15c3::
     cp a, $98
     jr c, .L_00_1662
 .L_00_165f:
-    call L_00_02dc
+    call WaitLY145
 .L_00_1662:
     ld a, [hl]
     cp a, e
     jr nz, .L_00_166b
-    ldh a, [$ff8f]
-    call L_00_066b
+    ldh a, [hBitBuffer]
+    call PutMetatile
 .L_00_166b:
     pop hl
 .L_00_166c:
@@ -3535,7 +3535,7 @@ L_00_167c::
     ld [$c52f], a
     ld de, D_03_5b00
     call L_00_16ef
-    call L_00_01a9
+    call WaitVBlankCopy64
 .L_00_169a:
     ld a, [$c54a]
     ld c, a
@@ -3547,7 +3547,7 @@ L_00_167c::
     ld [$c549], a
     ld de, D_03_5c00
     call L_00_16ef
-    call L_00_01a9
+    call WaitVBlankCopy64
 .L_00_16b3:
     ld a, [$c54c]
     ld c, a
@@ -3559,7 +3559,7 @@ L_00_167c::
     ld [$c54b], a
     ld de, D_03_5d00
     call L_00_16ef
-    call L_00_01a9
+    call WaitVBlankCopy64
 .L_00_16cc:
     ld a, [$c55b]
     ld c, a
@@ -3574,7 +3574,7 @@ L_00_167c::
     jr z, .L_00_16d6
     ld de, D_03_5e00
     call L_00_16ef
-    call L_00_01a9
+    call WaitVBlankCopy64
 .L_00_16e9:
     ld a, $01
     ld [rROMB], a
@@ -3651,7 +3651,7 @@ L_00_1717::
     ld e, l
     ld l, a
     ld c, $40
-    call L_00_02dc
+    call WaitLY145
     ld a, [$c510]
     cp a, $81
     call z, $ff80
@@ -3752,7 +3752,7 @@ L_00_17e7::
     ld [rROMB], a
     ld de, D_03_5700
     ld hl, $97c0
-    call L_00_01a9
+    call WaitVBlankCopy64
     pop af
     ld [rROMB], a
     ret
@@ -3767,11 +3767,11 @@ L_00_1802::
 L_00_1811::
     push af
     ld [rROMB], a
-    call L_00_01a9
+    call WaitVBlankCopy64
     call L_00_0720
     pop af
     ld [rROMB], a
-    call L_00_01a9
+    call WaitVBlankCopy64
     call L_00_0720
     ld a, $07
     ld [rROMB], a
@@ -3784,7 +3784,7 @@ L_00_182b::
     ld hl, D_03_49c0
     ld de, $8e40
     ld bc, $0140
-    call L_00_01a0
+    call CopyBytes
     pop af
     call z, L_03_6e89
     ld a, $07
@@ -3810,7 +3810,7 @@ L_00_185e::
     ld a, $02
     ld [rROMB], a
     call L_00_0720
-    call L_00_02dc
+    call WaitLY145
     ld a, $03
     ld [rROMB], a
     call L_00_0153
@@ -3825,17 +3825,17 @@ L_00_187b::
     ld hl, D_03_4e00
     ld de, $d000
     ld bc, $0040
-    call L_00_01a0
+    call CopyBytes
     ld a, $02
     ld [rROMB], a
     ld hl, D_02_6833
     ld de, $9100
     ld bc, $0300
-    call L_00_01a0
+    call CopyBytes
     ld hl, D_02_6b33
     ld de, $8800
     ld bc, $0100
-    call L_00_01a0
+    call CopyBytes
     ld a, $07
     ld [rROMB], a
     ld hl, $8900
@@ -3850,11 +3850,11 @@ L_00_18b8::
     ld hl, D_03_64c9
     ld de, $9000
     ld bc, $0800
-    call L_00_01a0
+    call CopyBytes
     ld hl, D_03_6cc9
     ld de, $8800
     ld bc, $0400
-    call L_00_01a0
+    call CopyBytes
     ld a, $07
     ld [rROMB], a
     ret
@@ -3980,7 +3980,7 @@ L_00_1926::
 .L_00_1984:
     ld a, $03
     ld [rROMB], a
-    call L_00_01a9
+    call WaitVBlankCopy64
     ld a, $01
     ld [rROMB], a
     ld de, $e0e2
@@ -4047,7 +4047,7 @@ L_00_19f5::
     ld a, $02
     ld [rROMB], a
     call L_00_0720
-    call L_00_02dc
+    call WaitLY145
     ld a, $07
     ld [rROMB], a
     ret
@@ -4079,7 +4079,6 @@ L_00_1a25::
     dec b
     jr nz, .L_00_1a27
     ret
-L_00_1a2e::
     push af
     ldh a, [rSB]
     ld [$c514], a
@@ -4150,7 +4149,7 @@ L_00_1a68::
     pop hl
     pop af
     reti
-L_00_1a9f::
+StatHandler::
     push af
     push hl
     ld a, [$c53e]
@@ -4181,24 +4180,23 @@ L_00_1a9f::
     pop hl
     pop af
     reti
-L_00_1acb::
+VBlankHandler::  ; OAM DMA through $ff80 unless wDmaInhibit is 1; sets hVBlankFlag
     push af
-    ld a, [$c522]
+    ld a, [wDmaInhibit]
     cp a, $01
     jr z, .L_00_1ad8
     call $ff80
     ld a, $01
 .L_00_1ad8:
-    ldh [$ff8e], a
+    ldh [hVBlankFlag], a
     pop af
     reti
-D_00_1adc::
-    INCBIN "assets/bank_00/1adc.bin"
+    jp L_00_2dd8
 L_00_1adf::
-    jp L_00_2454
-L_00_1ae2::
+    jp EnterArea
+Start::  ; di; SP=$cfff; bank 3 init
     xor a, a
-    ld [$c511], a
+    ld [wTwoPlayer], a
 L_00_1ae6::
     di
     ld sp, $cfff
@@ -4209,7 +4207,7 @@ L_00_1ae6::
     ld [rROMB], a
     call L_00_071b
     call L_00_04c1
-    call L_00_2454
+    call EnterArea
     call L_00_1512
     call L_00_09ed
     call L_00_040f
@@ -4219,12 +4217,12 @@ L_00_1ae6::
     call L_01_482c
     ld a, $e7
     ldh [rLCDC], a
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_1b78
     di
     ld a, $ff
-    ld [$c511], a
+    ld [wTwoPlayer], a
     ld a, [$c510]
     cp a, $80
     jr z, .L_00_1b3f
@@ -4262,7 +4260,7 @@ L_00_1ae6::
     ld a, [$c510]
     cp a, $81
     jr z, L_00_1b7b
-    ld [$c522], a
+    ld [wDmaInhibit], a
     ld [$c514], a
     jp L_01_4000
 .L_00_1b78:
@@ -4271,7 +4269,7 @@ L_00_1b7b::
     call L_00_0153
     ldh a, [$ff8c]
     ld c, a
-    ld hl, $ff42
+    ld hl, rSCY
     ld a, [hl+]
     or a, [hl]
     and a, $0f
@@ -4312,7 +4310,7 @@ L_00_1b7b::
     call L_01_46f9
     call L_01_4956
 .L_00_1bcc:
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_1bec
     ld a, [$c518]
@@ -4404,7 +4402,7 @@ L_00_1b7b::
 .L_00_1c85:
     ld b, $07
     call L_00_3b72
-    call L_00_02dc
+    call WaitLY145
     xor a, a
     ld [$c518], a
     ld [$c51e], a
@@ -4521,14 +4519,14 @@ L_00_1b7b::
     pop af
     ld [hl], a
     or a, b
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     ld h, $c6
     call L_00_3afe
     call L_00_3af0
     ld hl, $c5b0
     ld c, $10
     call L_00_3afe
-    ld hl, $ffa0
+    ld hl, hSlotGfx
     ld c, $10
     call L_00_3afe
     ld hl, $c53b
@@ -4540,10 +4538,10 @@ L_00_1b7b::
     ld hl, $c539
     ld c, $01
     call L_00_3afe
-    ld hl, $ff8f
+    ld hl, hBitBuffer
     ld c, $01
     call L_00_3afe
-    ld hl, $d12f
+    ld hl, wAreaId
     ld c, $01
     call L_00_3afe
     ld hl, $c55c
@@ -4616,7 +4614,7 @@ L_00_1b7b::
     ldh a, [$ff91]
     ld [$c55d], a
 .L_00_1e1e:
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_1e39
     ld a, [$c547]
@@ -4636,7 +4634,7 @@ L_00_1b7b::
     jr L_00_1e61
 L_00_1e3f::
     jr z, L_00_1e61
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr nz, L_00_1e61
     ld a, [$c7ea]
@@ -4720,14 +4718,14 @@ L_00_1e6f::
     call L_00_1717
     jr z, .L_00_1ef6
     xor a, a
-    ldh [$ff8e], a
+    ldh [hVBlankFlag], a
 .L_00_1eea:
     halt
-    ldh a, [$ff8e]
+    ldh a, [hVBlankFlag]
     or a, a
     jr z, .L_00_1eea
     xor a, a
-    ldh [$ff8e], a
+    ldh [hVBlankFlag], a
     call $ff80
 .L_00_1ef6:
     call L_00_083d
@@ -4746,13 +4744,13 @@ L_00_1f0d::
     ld a, [$d135]
     inc a
     jr nz, .L_00_1f5c
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr nz, .L_00_1f4a
     ld a, [$d1f4]
     or a, a
     jr nz, .L_00_1f5c
-    ld [$d12f], a
+    ld [wAreaId], a
     inc a
     ld [$d1f4], a
     call L_01_519d
@@ -4871,7 +4869,7 @@ L_00_1fe7::
     ld a, $e4
     ldh [rBGP], a
     ldh [rOBP0], a
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     ret z
     ld a, $40
@@ -4924,7 +4922,7 @@ L_00_2039::
 .L_00_2063:
     ldh a, [$ff91]
     ld [$c523], a
-    ld hl, $ff42
+    ld hl, rSCY
     ld d, [hl]
     inc l
     ld e, [hl]
@@ -5191,7 +5189,7 @@ L_00_2039::
     ldh a, [rSCY]
     and a, $0f
     jr nz, .L_00_21d8
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_2242
     ld a, $40
@@ -5200,7 +5198,7 @@ L_00_2039::
     call L_00_064a
 .L_00_2242:
     call L_01_4956
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_225b
     ld a, [$c537]
@@ -5225,7 +5223,7 @@ L_00_2039::
 .L_00_2278:
     ld l, a
     ld d, $00
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     ld a, l
     jr z, .L_00_229e
@@ -5259,7 +5257,7 @@ L_00_22a3::
     ld a, [hl]
     ldh [$ff96], a
     pop bc
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_22ca
     ld a, [$c537]
@@ -5280,7 +5278,7 @@ L_00_22a3::
 .L_00_22db:
     ld a, $24
     call L_00_1a13
-    ld a, [$d12f]
+    ld a, [wAreaId]
     ld [$d12b], a
     ldh a, [rSCX]
     and a, $f0
@@ -5290,7 +5288,7 @@ L_00_22a3::
     and a, $f0
     or a, e
     ld [$d12c], a
-    ld a, [$d13e]
+    ld a, [wAreaSet]
     ld [$d13f], a
     ld hl, $d18c
     ld de, $d180
@@ -5302,10 +5300,10 @@ L_00_22a3::
     dec b
     jr nz, .L_00_2303
     ld hl, D_01_6888
-    ld a, [$d12f]
+    ld a, [wAreaId]
     ld b, a
     ld d, $00
-    ld a, [$d13e]
+    ld a, [wAreaSet]
     or a, a
     jr z, .L_00_231a
     set 7, b
@@ -5342,11 +5340,11 @@ L_00_22a3::
     pop de
     ld d, $01
     push de
-    ld a, [$d12f]
+    ld a, [wAreaId]
     ld [$d130], a
 .L_00_2354:
     push bc
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr nz, .L_00_2386
     ld hl, D_01_6878
@@ -5355,7 +5353,7 @@ L_00_22a3::
     ldh a, [$ff91]
     ld b, a
 .L_00_2366:
-    ld a, [$d12f]
+    ld a, [wAreaId]
     cp a, [hl]
     jr nz, .L_00_237e
     ld a, [de]
@@ -5368,7 +5366,7 @@ L_00_22a3::
     dec b
 .L_00_2378:
     ld a, b
-    ld [$d13e], a
+    ld [wAreaSet], a
     jr .L_00_2386
 .L_00_237e:
     inc hl
@@ -5381,7 +5379,7 @@ L_00_22a3::
     pop bc
 .L_00_2387:
     ld a, c
-    ld [$d12f], a
+    ld [wAreaId], a
     ld a, [$c7d3]
     or a, a
     jr z, .L_00_23a2
@@ -5401,7 +5399,7 @@ L_00_22a3::
     jr nz, .L_00_23ad
     call L_00_0696
 .L_00_23ad:
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_23d1
     ld a, [$d16d]
@@ -5423,7 +5421,7 @@ L_00_22a3::
     ld [$d16e], a
 .L_00_23d1:
     call L_00_1595
-    call L_00_2454
+    call EnterArea
 .L_00_23d7:
     call L_00_1512
     ld a, $e4
@@ -5462,7 +5460,7 @@ L_00_22a3::
     ld sp, $cfff
     jp L_00_1b7b
 L_00_2425::
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     call z, L_00_06de
     ret
@@ -5475,7 +5473,7 @@ L_00_242d::
     and a, $0f
     ld [hl+], a
     ret
-L_00_2438::
+SplitAreaPairs::  ; copy A (cell; value) pairs from HL: bit 7 of the value clear -> warp list at DE; set -> object list at $c5(B)
     ld c, a
 .L_00_2439:
     inc hl
@@ -5503,12 +5501,12 @@ L_00_2438::
     dec c
     jr nz, .L_00_2439
     ret
-L_00_2454::
+EnterArea::  ; load the area wAreaId of set wAreaSet (or the two-player set) and set up its map
     call L_00_3eb6
     call L_00_09ed
     call L_00_030f
     ld [$c7e2], a
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_246b
     xor a, a
@@ -5538,7 +5536,7 @@ L_00_2454::
     ld [$c7dc], a
     dec a
     ld c, $50
-    ld hl, $c750
+    ld hl, wAreaRecords
 .L_00_24a0:
     ld [hl+], a
     dec c
@@ -5550,8 +5548,8 @@ L_00_2454::
     jp nz, .L_00_2515
     ld a, $ff
     ld [$c501], a
-    ld hl, $c600
-    ld de, $ca00
+    ld hl, wAreaMap
+    ld de, wSavedAreaMap
 .L_00_24bc:
     ld a, [hl]
     ld b, a
@@ -5617,8 +5615,8 @@ L_00_2454::
     ld [$c71f], a
     jr .L_00_2563
 .L_00_2515:
-    ld hl, $c600
-    ld de, $ca00
+    ld hl, wAreaMap
+    ld de, wSavedAreaMap
 .L_00_251b:
     ld a, [hl+]
     ld [de], a
@@ -5668,14 +5666,14 @@ L_00_2454::
 .L_00_2563:
     ld a, [$c50f]
     ld [$c500], a
-    ld hl, $c560
+    ld hl, wWarps
     ld c, $20
     xor a, a
 .L_00_256f:
     ld [hl+], a
     dec c
     jr nz, .L_00_256f
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jp z, .L_00_2607
     ld a, $01
@@ -5765,23 +5763,23 @@ L_00_2454::
 .L_00_2607:
     ld a, $04
     ld [rROMB], a
-    ld hl, D_04_69a4
-    ld a, [$c511]
+    ld hl, AreaLengthsSet0
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_261f
     ld a, $06
     ld [rROMB], a
-    ld hl, D_06_7ad9
+    ld hl, AreaLengthsTwoPlayer
     jr .L_00_262d
 .L_00_261f:
-    ld a, [$d13e]
+    ld a, [wAreaSet]
     or a, a
     jr z, .L_00_262d
     ld a, $05
     ld [rROMB], a
-    ld hl, D_05_7c4b
+    ld hl, AreaLengthsSet1
 .L_00_262d:
-    ld a, [$d12f]
+    ld a, [wAreaId]
     ld d, a
     inc d
     ld bc, $4000
@@ -5845,7 +5843,7 @@ L_00_2454::
     swap a
     and a, $0f
     ld b, a
-    ld de, $c750
+    ld de, wAreaRecords
     inc b
 .L_00_2688:
     dec b
@@ -5871,16 +5869,16 @@ L_00_2454::
     push af
     and a, $0f
     inc a
-    ld de, $c560
+    ld de, wWarps
     ld b, $c0
-    call L_00_2438
+    call SplitAreaPairs
     ld a, b
     ld [$c508], a
     pop af
     swap a
     and a, $0f
     jr z, .L_00_26b7
-    call L_00_2438
+    call SplitAreaPairs
 .L_00_26b7:
     ld e, b
     xor a, a
@@ -5889,17 +5887,17 @@ L_00_2454::
     or a, a
     jr nz, .L_00_2719
     ld a, $08
-    ld [$c502], a
+    ld [wBitsLeft], a
     ld a, [hl+]
-    ldh [$ff8f], a
-    ld de, $c600
+    ldh [hBitBuffer], a
+    ld de, wAreaMap
 .L_00_26cb:
     ld b, $02
-    call L_00_27fa
+    call ReadMapBits
     cp a, $03
     jr nz, .L_00_26d9
     ld b, $04
-    call L_00_27fa
+    call ReadMapBits
 .L_00_26d9:
     or a, $a0
     ld c, a
@@ -5907,13 +5905,13 @@ L_00_2454::
     ld [de], a
     inc e
     jr nz, .L_00_26cb
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr nz, .L_00_2719
-    ld a, [$d13e]
+    ld a, [wAreaSet]
     or a, a
     jr nz, .L_00_2702
-    ld a, [$d12f]
+    ld a, [wAreaId]
     cp a, $04
     jr nz, .L_00_2719
     ld a, [$d158]
@@ -5924,7 +5922,7 @@ L_00_2454::
     ld [$c64f], a
     jr .L_00_2719
 .L_00_2702:
-    ld a, [$d12f]
+    ld a, [wAreaId]
     cp a, $46
     jr nz, .L_00_2719
     ld a, $0b
@@ -5937,10 +5935,10 @@ L_00_2454::
 .L_00_2719:
     ld a, $01
     ld [rROMB], a
-    call L_01_4e5e
+    call DrawAreaMap
     ld hl, $c5b0
     push hl
-    ld hl, $c5c0
+    ld hl, wObjects
     xor a, a
     ld [$c509], a
 .L_00_272c:
@@ -6021,7 +6019,7 @@ L_00_2454::
     ld a, d
     rlca
     rlca
-    call L_00_066b
+    call PutMetatile
     pop hl
     jr .L_00_272c
 .L_00_27ac:
@@ -6080,11 +6078,11 @@ L_00_27e4::
     add a, c
     ld l, a
     ret
-L_00_27fa::
+ReadMapBits::  ; read B bits MSB first from the area data at HL (buffer hBitBuffer; bits left in wBitsLeft)
     push hl
-    ld a, [$c502]
+    ld a, [wBitsLeft]
     ld h, a
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     ld l, a
     xor a, a
 .L_00_2803:
@@ -6093,20 +6091,20 @@ L_00_27fa::
     dec h
     jr nz, .L_00_2813
     pop hl
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     ld a, [hl+]
     push hl
     ld l, a
     ld h, $08
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
 .L_00_2813:
     dec b
     jr nz, .L_00_2803
     ld b, a
     ld a, h
-    ld [$c502], a
+    ld [wBitsLeft], a
     ld a, l
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     pop hl
     ld a, b
     ret
@@ -6150,17 +6148,17 @@ L_00_2821::
     inc de
     push af
     ld a, [de]
-    ld [$c502], a
+    ld [wBitsLeft], a
     pop af
 .L_00_2858:
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     push de
     push bc
     ld hl, D_01_6812
 .L_00_285f:
     ld e, c
     ld d, $c6
-    ld a, [$c502]
+    ld a, [wBitsLeft]
     cp a, $29
     jr z, .L_00_2871
     cp a, $2f
@@ -6244,7 +6242,7 @@ L_00_2821::
     ld [$c526], a
     cp a, $10
     ret z
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     dec a
     jp nz, .L_00_2858
     ret
@@ -6269,7 +6267,7 @@ L_00_28e8::
     jr z, .L_00_290c
     cp a, $0e
     jr nz, .L_00_2907
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr nz, .L_00_290c
 .L_00_2907:
@@ -6345,8 +6343,8 @@ L_00_28e8::
     ld a, d
     adc a, $00
     ld d, a
-    call L_00_01a9
-    call L_00_01a9
+    call WaitVBlankCopy64
+    call WaitVBlankCopy64
     pop bc
     bit 7, b
     jr z, .L_00_2990
@@ -6360,10 +6358,10 @@ L_00_28e8::
     inc a
     inc a
     ld [$c539], a
-    call L_00_01a9
-    call L_00_01a9
-    call L_00_01a9
-    call L_00_01a9
+    call WaitVBlankCopy64
+    call WaitVBlankCopy64
+    call WaitVBlankCopy64
+    call WaitVBlankCopy64
 .L_00_2990:
     ld a, $01
     ld [rROMB], a
@@ -6383,7 +6381,7 @@ L_00_2996::
     ld [rROMB], a
     ld de, D_03_5900
     ld hl, $dc00
-    call L_00_01a9
+    call WaitVBlankCopy64
     ld a, $01
     ld [rROMB], a
     call L_01_5472
@@ -6475,7 +6473,7 @@ L_00_2996::
     push bc
     ld a, [bc]
     and a, $bf
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     ldh a, [$ff91]
     ld c, a
 .L_00_2a43:
@@ -6543,7 +6541,7 @@ L_00_2996::
     ld a, [bc]
     and a, $40
     ld b, a
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     or a, b
     ld b, $c6
     ld [bc], a
@@ -6701,7 +6699,7 @@ L_00_2b7e::
     ld hl, $9c00
     ld de, $9c16
     ld c, $12
-    call L_00_02dc
+    call WaitLY145
 .L_00_2b89:
     ld a, [hl+]
     ld [de], a
@@ -6769,19 +6767,19 @@ L_00_2bd5::
     push hl
     push de
     ld a, d
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     call L_00_35d8
     xor a, a
     ldh [rBGP], a
     ldh [rOBP0], a
-    call L_00_02dc
+    call WaitLY145
     call $ff80
     call L_00_1a25
     call L_00_078f
     ld a, $e4
     ldh [rBGP], a
     ldh [rOBP0], a
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     inc a
     push af
     call nz, L_00_2b7e
@@ -6812,7 +6810,7 @@ L_00_2bd5::
     ld a, $01
     ld [rROMB], a
     ld hl, $9c15
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     ld b, a
     inc a
     jr nz, .L_00_2c4c
@@ -6939,7 +6937,7 @@ L_00_2bd5::
     ld hl, D_03_60c0
     ld de, $8a00
     ld bc, $01c0
-    call L_00_01a0
+    call CopyBytes
     ld a, $01
     ld [rROMB], a
     ret
@@ -6986,7 +6984,7 @@ L_00_2d37::
     ret z
     ld c, a
     ld a, l
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     sub a, $25
     ld e, a
     add a, $36
@@ -7033,7 +7031,7 @@ L_00_2d37::
     inc l
     dec d
     jr nz, .L_00_2d88
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     ld l, a
     ld h, $d1
     ld a, c
@@ -7086,7 +7084,7 @@ L_00_2dd8::
     jp L_00_0802
 .L_00_2de5:
     ld c, $00
-    ld hl, $0000
+    ld hl, RstReset
     cp a, $07
     jr nz, .L_00_2df7
     ld hl, $3880
@@ -7193,7 +7191,7 @@ L_00_2dd8::
     cp a, $17
     jr nz, .L_00_2ebe
     ld hl, $d400
-    ld de, $ff02
+    ld de, rSC
     ld b, $f0
     ld a, $19
     jr .L_00_2e65
@@ -7238,11 +7236,11 @@ L_00_2dd8::
     or a, l
     ld l, a
     ld a, h
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     ld a, l
     ldh [$ff90], a
     ld a, d
-    ld [$c502], a
+    ld [wBitsLeft], a
     ld a, b
     and a, $f0
     or a, e
@@ -7296,12 +7294,12 @@ L_00_2dd8::
     ldh a, [$ff90]
     rla
     jr c, .L_00_2f54
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     and a, $f8
     cp a, $d0
     jr nz, .L_00_2f57
 .L_00_2f54:
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     ld b, a
 .L_00_2f57:
     ld a, [$c543]
@@ -7333,7 +7331,7 @@ L_00_2dd8::
     cp a, $06
     jr nz, .L_00_2f88
 .L_00_2f84:
-    ld hl, $0000
+    ld hl, RstReset
     ld c, e
 .L_00_2f88:
     ld d, $c6
@@ -7399,7 +7397,7 @@ L_00_2dd8::
     ldh a, [$ff90]
     ld [de], a
     inc e
-    ld a, [$c502]
+    ld a, [wBitsLeft]
     or a, $08
     ld [de], a
     inc e
@@ -7429,7 +7427,7 @@ L_00_2dd8::
     call nz, L_00_043d
     call L_00_13e8
     call L_00_1926
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_3042
     ld b, $ff
@@ -7509,7 +7507,7 @@ L_00_2dd8::
     ld a, [$c543]
     call L_00_042d
 .L_00_30a2:
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_30b6
     ld a, b
@@ -7549,7 +7547,7 @@ L_00_30cc::
     ld hl, $d000
     ld de, $cd00
 .L_00_30e0:
-    ld bc, $ffff
+    ld bc, rIE
     ld a, [hl+]
     cp a, $ff
     jr z, .L_00_311a
@@ -7607,7 +7605,7 @@ L_00_30cc::
     jr nc, .L_00_30e0
     ld hl, $d300
 .L_00_3129:
-    ld bc, $ffff
+    ld bc, rIE
     ld a, [hl+]
     or a, a
     jp z, .L_00_31d9
@@ -7780,7 +7778,7 @@ L_00_30cc::
     inc l
     dec c
     jr nz, .L_00_31fc
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_321c
     ld a, [$c537]
@@ -7788,7 +7786,7 @@ L_00_30cc::
     jr c, .L_00_31ef
 .L_00_321c:
     ld a, b
-    ld hl, $ff43
+    ld hl, rSCX
     sub a, [hl]
     sub a, $3b
     cp a, $0a
@@ -7847,7 +7845,7 @@ L_00_30cc::
     rlca
     ld e, a
     ld d, $d0
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_3280
     ld a, [$c537]
@@ -7914,7 +7912,7 @@ L_00_30cc::
     ld a, $01
     call L_00_042d
 .L_00_32cd:
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_32ec
     ld a, e
@@ -7943,7 +7941,7 @@ L_00_30cc::
     jr c, .L_00_32fb
     jp nz, .L_00_3374
 .L_00_32fb:
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_330b
     ld a, c
@@ -7954,7 +7952,7 @@ L_00_30cc::
 .L_00_330b:
     call L_00_3e6b
     call L_00_0922
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     ld c, a
     and a, $f0
     cp a, $90
@@ -7998,7 +7996,7 @@ L_00_30cc::
 .L_00_3358:
     ldh a, [$ff90]
     ld l, a
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_336e
     ld a, $f6
@@ -8018,7 +8016,7 @@ L_00_30cc::
     ld e, a
     cp a, $03
     jr nz, .L_00_3395
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_3395
     ld a, [$c7d5]
@@ -8109,7 +8107,7 @@ L_00_30cc::
     call L_00_138b
     ld a, $0c
     call L_00_042d
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_3424
     ld a, $80
@@ -8122,7 +8120,7 @@ L_00_30cc::
     jr z, L_00_342b
     jp nc, .L_00_31ef
 L_00_342b::
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_3460
     ld a, [$c537]
@@ -8201,7 +8199,7 @@ L_00_342b::
     call L_03_78ad
     ld a, $01
     ld [rROMB], a
-    ld a, [$d12f]
+    ld a, [wAreaId]
     ld b, a
     ld a, [$d12d]
     swap a
@@ -8214,7 +8212,7 @@ L_00_342b::
     ld a, [$d12b]
     ld b, a
     ld a, [$d13f]
-    ld [$d13e], a
+    ld [wAreaSet], a
     ld a, [$d12c]
 .L_00_34e7:
     ld d, $00
@@ -8298,7 +8296,7 @@ L_00_3518::
     ret
 L_00_3577::
     push af
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_3587
     ld a, $a8
@@ -8343,7 +8341,7 @@ L_00_3589::
     ld e, a
     cp a, $0f
     jr nz, .L_00_35a6
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     ret z
     ld a, [$d176]
@@ -8497,16 +8495,16 @@ L_00_367b::
     ld a, [$c510]
     cp a, $81
     jr z, .L_00_3693
-    ld a, [$c522]
+    ld a, [wDmaInhibit]
     push af
     ld a, $01
-    ld [$c522], a
-    call L_00_02dc
+    ld [wDmaInhibit], a
+    call WaitLY145
     pop af
-    ld [$c522], a
+    ld [wDmaInhibit], a
     ret
 .L_00_3693:
-    jp L_00_02dc
+    jp WaitLY145
 L_00_3696::
     ld e, $0f
 .L_00_3698:
@@ -8555,7 +8553,7 @@ L_00_3696::
     and a, $3f
     add a, $90
     ld h, a
-    call L_00_01a9
+    call WaitVBlankCopy64
     pop de
     pop bc
     ret
@@ -8626,7 +8624,7 @@ L_00_36fc::
     jr .L_00_370d
 L_00_372b::
     ld hl, $d000
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_3736
     ld l, $10
@@ -8744,7 +8742,7 @@ L_00_37ab::
     ld b, a
     ret
 L_00_37c7::
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     inc a
     ret nz
     ld a, [$c537]
@@ -9269,7 +9267,7 @@ L_00_3b10::
     ld a, [$c514]
     ret
 L_00_3b27::
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_3b48
     ld a, [$c510]
@@ -9286,7 +9284,7 @@ L_00_3b27::
 .L_00_3b48:
     jp L_00_01b5
 L_00_3b4b::
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     ret z
     ld a, [$c510]
@@ -9315,7 +9313,7 @@ L_00_3b79::
     jr z, .L_00_3b8f
     dec a
     ld [$c7e5], a
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_3b8f
     ldh a, [$ff96]
@@ -9324,7 +9322,7 @@ L_00_3b79::
 .L_00_3b8f:
     ldh a, [$ff91]
     ld e, a
-    ld hl, $c560
+    ld hl, wWarps
     ld c, $10
 .L_00_3b97:
     ld a, [hl+]
@@ -9340,7 +9338,7 @@ L_00_3b79::
     or a, $ff
     ret
 .L_00_3ba5:
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_3bb5
     ld a, [$c524]
@@ -9366,7 +9364,7 @@ L_00_3bb7::
     ld a, e
     jp L_00_043d
 L_00_3bcc::
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     ret z
     push de
@@ -9437,9 +9435,9 @@ L_00_3c1e::
     swap a
     and a, $0f
     ld c, a
-    ld hl, $c600
+    ld hl, wAreaMap
     ld a, $ff
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
     ld d, a
 .L_00_3c39:
     ld a, l
@@ -9474,11 +9472,11 @@ L_00_3c1e::
     jr nc, .L_00_3c65
     ld d, a
     ld a, l
-    ldh [$ff8f], a
+    ldh [hBitBuffer], a
 .L_00_3c65:
     inc l
     jr nz, .L_00_3c39
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     ld c, a
     call L_01_51bf
     ret z
@@ -9620,7 +9618,7 @@ L_00_3d60::
     ld hl, $8680
     ld b, $06
 .L_00_3d65:
-    call L_00_01a9
+    call WaitVBlankCopy64
     dec b
     jr nz, .L_00_3d65
     ld a, $01
@@ -9660,7 +9658,7 @@ L_00_3d96::
     ld c, l
     call L_00_1786
 L_00_3dac::
-    ldh a, [$ff8f]
+    ldh a, [hBitBuffer]
     ld l, a
     ld h, $d1
     ld a, [hl]
@@ -9794,7 +9792,7 @@ L_00_3e6b::
     ld b, $00
     bit 2, [hl]
     jr nz, .L_00_3e81
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_3eb4
     inc l
@@ -9846,12 +9844,12 @@ L_00_3e6b::
     pop bc
     ret
 L_00_3eb6::
-    ld a, [$d12f]
+    ld a, [wAreaId]
     ld c, a
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr nz, .L_00_3ec8
-    ld a, [$d13e]
+    ld a, [wAreaSet]
     or a, a
     jr z, .L_00_3ec8
     set 7, c
@@ -9863,7 +9861,7 @@ L_00_3eb6::
     and a, $1f
     ld l, a
     ld h, $d1
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     ld a, l
     jr z, .L_00_3ede
@@ -9889,13 +9887,13 @@ L_00_3eb6::
     ld a, [de]
     or a, b
     ld [hl], a
-    ld de, $0100
+    ld de, Entry
     xor a, a
     call L_00_3e46
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     ret z
-    ld de, $0100
+    ld de, Entry
     jp L_00_3e46
 L_00_3f06::
     ld a, [$c510]
@@ -9906,7 +9904,7 @@ L_00_3f06::
     jp L_00_1106
 .L_00_3f15:
     call L_00_1106
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_3f31
     ld a, $36
@@ -9930,7 +9928,7 @@ L_00_3f06::
     ld a, $02
     ld [$d130], a
     xor a, a
-    ld [$d13e], a
+    ld [wAreaSet], a
     jp L_00_22a3
 L_00_3f56::
     push af
@@ -9954,7 +9952,7 @@ L_00_3f69::
     ld a, $08
     jp L_00_05c0
 L_00_3f79::
-    ld a, [$c511]
+    ld a, [wTwoPlayer]
     or a, a
     ret nz
     ld a, [$c509]
@@ -9981,7 +9979,7 @@ L_00_3f9c::
     ld a, $03
     ld [rROMB], a
     ld hl, D_03_5400
-    ld de, $0040
+    ld de, VBlankVector
 .L_00_3fa7:
     dec b
     jr z, .L_00_3fad
@@ -9991,7 +9989,7 @@ L_00_3f9c::
     ld d, h
     ld e, l
     ld hl, $8f80
-    call L_00_01a9
+    call WaitVBlankCopy64
     call L_00_1a11
     ld a, $07
     ld [rROMB], a
@@ -10019,9 +10017,9 @@ L_00_3fe7::
     ldh [$ff97], a
     ret
 L_00_3fef::
-    ld a, [$d12f]
+    ld a, [wAreaId]
     ld b, a
-    ld a, [$d13e]
+    ld a, [wAreaSet]
     or a, a
     jr z, .L_00_3ffb
     set 7, b

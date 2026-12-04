@@ -1,0 +1,28 @@
+bank,addr,name,comment
+0,0000,RstReset,jp Start
+0,0040,VBlankVector,jp VBlankHandler
+0,0048,StatVector,jp StatHandler
+0,0050,TimerVector,reti: the timer interrupt is not used
+0,0058,SerialVector,jp to code in WRAM ($c550)
+0,0060,JoypadVector,reti: the joypad interrupt is not used
+0,0100,Entry,nop; jp $0150 (then Start)
+0,01a0,CopyBytes,copy BC bytes from HL to DE
+0,01a9,WaitVBlankCopy64,wait for LY 145 then copy 64 bytes from DE to HL
+0,02dc,WaitLY145,return at once if LCDC is 0; else wait for LY 145 and clear hVBlankFlag
+0,066b,PutMetatile,write a 2x2 metatile at HL: tiles A A+2 / A+1 A+3 (column first); returns A+4
+0,1a9f,StatHandler,
+0,1acb,VBlankHandler,OAM DMA through $ff80 unless wDmaInhibit is 1; sets hVBlankFlag
+0,1ae2,Start,di; SP=$cfff; bank 3 init
+0,2438,SplitAreaPairs,copy A (cell; value) pairs from HL: bit 7 of the value clear -> warp list at DE; set -> object list at $c5(B)
+0,2454,EnterArea,load the area wAreaId of set wAreaSet (or the two-player set) and set up its map
+0,27fa,ReadMapBits,read B bits MSB first from the area data at HL (buffer hBitBuffer; bits left in wBitsLeft)
+1,4e5e,DrawAreaMap,draw wAreaMap into the BG map shadow $c100 and load the slot graphics into VRAM $9000
+1,689b,MetatileGfx,64 graphics of 4 tiles (2bpp; top-left bottom-left top-right bottom-right)
+1,789b,SurfaceMetatileGfx,graphics used instead of MetatileGfx in the surface areas (index = position in SurfaceGfxRemap)
+1,7e74,SurfaceGfxRemap,graphics drawn from SurfaceMetatileGfx in surface areas (0-terminated)
+1,7e8b,SurfaceAreas,areas that use SurfaceGfxRemap in set 0 ($ff-terminated)
+1,7e95,SurfaceAreasTwoPlayer,same for the two-player set
+1,7e98,SurfaceAreasSet1,same for set 1
+4,69a4,AreaLengthsSet0,length in bytes of each area of set 0 (areas packed from 4:$4000)
+5,7c4b,AreaLengthsSet1,length in bytes of each area of set 1 (areas packed from 5:$4000)
+6,7ad9,AreaLengthsTwoPlayer,length in bytes of each area of the two-player set (areas packed from 6:$4000)
