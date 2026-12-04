@@ -1,6 +1,6 @@
 # Third-party code
 
-`tools/sm83.py` is copied unchanged, and `tools/gb_dis.py` is adapted, from Painter Momopie
+`tools/sm83.py` is copied (changed only to accept `Label + $nnnn` operands), and `tools/gb_dis.py` is adapted, from Painter Momopie
 (https://github.com/Tenome/Painter-Momopi-Decompilation). Its license:
 
 ```

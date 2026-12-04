@@ -11,6 +11,8 @@ D_03_4300::
     INCBIN "assets/bank_03/4300.bin"
 D_03_49c0::
     INCBIN "assets/bank_03/49c0.bin"
+InventoryIcons::  ; 16x16 icons (64 bytes each) of the inventory items
+    INCBIN "assets/bank_03/4b00_InventoryIcons.bin"
 D_03_4bc0::
     INCBIN "assets/bank_03/4bc0.bin"
 D_03_4c00::

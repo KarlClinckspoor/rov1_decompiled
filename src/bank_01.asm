@@ -463,7 +463,7 @@ L_01_4000::
 .L_01_4397:
     cp a, $ce
     jr nz, .L_01_43a4
-    ld de, D_01_5cd7
+    ld de, $5cd7
     call L_00_0630
 .L_01_43a1:
     jp .L_01_4037
@@ -565,19 +565,19 @@ L_01_4000::
     ld a, b
     and a, $03
     ld bc, $1000
-    ld de, D_01_787a
+    ld de, $787a
     or a, a
     jr z, .L_01_4453
-    ld de, D_01_7a78
+    ld de, $7a78
     ld bc, $2020
     cp a, $01
     jr z, .L_01_4456
-    ld de, D_01_7072
+    ld de, $7072
     ld bc, $4000
     dec l
     cp a, $03
     jr z, .L_01_4456
-    ld de, D_01_686a
+    ld de, $686a
     ld b, $80
 .L_01_4453:
     inc [hl]
@@ -3121,7 +3121,7 @@ L_01_528b::
     ld a, $f0
     ld [$c000], a
     ld [$c004], a
-    ld de, D_01_7adb
+    ld de, SurfaceMetatileGfx + $0240
     ld hl, $8bc0
     call WaitVBlankCopy64
     ld a, $50
@@ -3420,7 +3420,7 @@ L_01_5472::
     ld de, $d800
     ld bc, $0400
     call CopyBytes
-    ld de, D_01_6b5b
+    ld de, MetatileGfx + $02c0
     ld hl, $9000
     call WaitVBlankCopy64
     ld de, SurfaceMetatileGfx
@@ -3503,25 +3503,18 @@ L_01_5503::
     ret
 D_01_550f::
     INCBIN "assets/bank_01/550f.bin"
-D_01_5880::
-    INCBIN "assets/bank_01/5880.bin"
-    dw L_00_383f
-    dw L_00_3d30
-    dw L_00_1f0d
-    dw L_00_1f0d
-    INCBIN "assets/bank_01/5c6b.bin"
-D_01_5cd7::
-    INCBIN "assets/bank_01/5cd7.bin"
-D_01_5ec0::
-    INCBIN "assets/bank_01/5ec0.bin"
-D_01_5f40::
-    INCBIN "assets/bank_01/5f40.bin"
-D_01_5fc0::
-    INCBIN "assets/bank_01/5fc0.bin"
-D_01_6040::
-    INCBIN "assets/bank_01/6040.bin"
-D_01_6440::
-    INCBIN "assets/bank_01/6440.bin"
+PlacedTileGfxA::  ; metatile graphic of each placed tile $48-$67
+    INCBIN "assets/bank_01/5533_PlacedTileGfxA.bin"
+PlacedTileGfxB::  ; metatile graphic of each placed tile $48-$67
+    INCBIN "assets/bank_01/5553_PlacedTileGfxB.bin"
+ShopPrices::  ; BCD price of each object $68-$74 (FORMATS.md 4)
+    INCBIN "assets/bank_01/55a1_ShopPrices.bin"
+CreatureTemplatesA::  ; 9-byte creature templates
+    INCBIN "assets/bank_01/55af_CreatureTemplatesA.bin"
+CreatureTemplatesB::  ; 9-byte creature templates
+    INCBIN "assets/bank_01/580a_CreatureTemplatesB.bin"
+PeopleGfx::  ; 16x16 sprite frames (64 bytes each) for sprite bytes with bit 6 set
+    INCBIN "assets/bank_01/5a92_PeopleGfx.bin"
 D_01_6812::
     INCBIN "assets/bank_01/6812.bin"
 D_01_681f::
@@ -3530,8 +3523,6 @@ D_01_6826::
     INCBIN "assets/bank_01/6826.bin"
 D_01_685f::
     INCBIN "assets/bank_01/685f.bin"
-D_01_686a::
-    INCBIN "assets/bank_01/686a.bin"
 D_01_6878::
     INCBIN "assets/bank_01/6878.bin"
 D_01_6880::
@@ -3540,20 +3531,8 @@ D_01_6888::
     INCBIN "assets/bank_01/6888.bin"
 MetatileGfx::  ; 64 graphics of 4 tiles (2bpp; top-left bottom-left top-right bottom-right)
     INCBIN "assets/bank_01/689b_MetatileGfx.bin"
-D_01_6b5b::
-    INCBIN "assets/bank_01/6b5b.bin"
-D_01_7001::
-    INCBIN "assets/bank_01/7001.bin"
-D_01_7072::
-    INCBIN "assets/bank_01/7072.bin"
-D_01_787a::
-    INCBIN "assets/bank_01/787a.bin"
 SurfaceMetatileGfx::  ; graphics used instead of MetatileGfx in the surface areas (index = position in SurfaceGfxRemap)
     INCBIN "assets/bank_01/789b_SurfaceMetatileGfx.bin"
-D_01_7a78::
-    INCBIN "assets/bank_01/7a78.bin"
-D_01_7adb::
-    INCBIN "assets/bank_01/7adb.bin"
 D_01_7e1b::
     INCBIN "assets/bank_01/7e1b.bin"
 D_01_7e22::

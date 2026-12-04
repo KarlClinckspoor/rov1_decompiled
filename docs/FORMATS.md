@@ -15,16 +15,22 @@ Each statement is marked **sure** (read in the code and confirmed by a check), *
   | 2 | `wTwoPlayer` (`$C511`) ≠ 0 | 6 | `AreaLengthsTwoPlayer` 6:`$7AD9` | `$00-$51` (82) |
 
   The ranges for sets 0 and 1 are from the RoV DX notes. Above them, the loader reads text as map data.
-  For set 2, 82 areas decode exactly to their table lengths, and the highest warp target is `$51`. Area `$51`'s map
-  ends exactly at 6:`$6AD9`, where the monster frames start (§4), but its table entry (18) is wrong. Nothing follows
-  it, so the wrong entry is never used. Set 2 area `$05` shares `$06`'s data (length 0).
+  For set 2, all 82 areas decode exactly, and the highest warp target is `$51`. Set 2 area `$05` shares `$06`'s
+  data (length 0).
+- **sure: each table has one entry fewer than the set has areas.** The last area's data runs to the end of the set's
+  maps: 4:`$69A4`, 5:`$744B` and 6:`$6AD9` (CreatureGfx). The byte where its entry would be is the first byte of
+  what follows the table:
+  - set 0 `$69F9`: the talk pointer table, so the "154" is a pointer's low byte;
+  - set 1 `$7CB0`;
+  - set 2 `$7B2A`: the first bank-6 talk record, whose portrait byte is the "18".
+  The loader never reads that byte, because nothing comes after the last area.
 - **sure.** Area *n* of a set starts at `$4000` plus the sum of the lengths of areas 0 to *n*−1 (one byte each)
   (0:`$262D`).
 - **sure.** A length of 0 makes an area share the next area's data. Set 0: `$22` = `$23`, `$32` = `$33`,
-  `$53` = `$54`. Set 1: `$08` = `$09`, and `$65` is the last entry.
-- **sure.** For the other 182 of the 188 areas, the decoded data is exactly as long as the table says. The exception
-  is set 0 area `$55`, the last one: 122 bytes decoded, 154 in the table. Its map ends exactly at 4:`$69A4`, so the
-  other 32 bytes are the start of the length table itself, not hidden data.
+  `$53` = `$54`. Set 1: `$08` = `$09`. Set 2: `$05` = `$06`.
+- **sure.** Every area's decoded data is exactly as long as its table entry; the last area of each set runs to the
+  end of the maps (see above). `tools/assets_build.py` re-encodes all 264 areas with data byte for byte: slot
+  indices 0-2 in 2 bits, others as `%11` + 4 bits, padded with zero bits.
 - **sure.** If `EnterArea` reloads the area that was just left (`$C500`), it restores the cells saved at
   `wSavedAreaMap` (`$CA00`) instead of decoding, so changes made in the area survive a quick return.
 
@@ -80,21 +86,28 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
 
 | Type | Kind | Data |
 |---|---|---|
-| `$00-$47` | creature (monster or person) | 9-byte template at 1:`$55AF` + 9·type (list A) or 1:`$580A` + 9·type (list B): byte 0 = how many to spawn, byte 1 = sprite graphic (rov-dx: bit 7 large, bit 6 person), byte 5 bit 7 set = **person**, bits 0-6 = talk id (§6). The rest open |
-| `$48-$67` | placed tile | a metatile graphic from 1:`$5533` + (type − `$48`) (A) or 1:`$5553` + … (B): chests, doors, gates, ladders, wells, chairs, webs, mushrooms, arrow floors. `EnterArea` puts the graphic into a free graphic slot (16 and up) and points the cell at it, keeping bit 6 (0:`$276B`). If the cell doesn't hold graphic `$00` or `$0A`, a random free cell is used instead. These are not inventory items: no item names are stored as text (searched), and the inventory icons are a separate 40-icon sheet at 3:`$4B00` |
+| `$00-$47` | creature (monster or person) | 9-byte template at 1:`$55AF` + 9·type (list A) or 1:`$580A` + 9·type (list B): byte 0 = how many to spawn, byte 1 = sprite graphic (frame = bits 0-5, bit 6 = which sheet, bit 7 open; see below), byte 5 bit 7 set = **person**, bits 0-6 = talk id (§6). The rest open |
+| `$48-$67` | placed tile | a metatile graphic from 1:`$5533` + (type − `$48`) (A) or 1:`$5553` + … (B): chests, doors, gates, ladders, wells, chairs, webs, mushrooms, arrow floors. `EnterArea` puts the graphic into a free graphic slot (16 and up) and points the cell at it, keeping bit 6 (0:`$276B`). If the cell doesn't hold graphic `$00` or `$0A`, a random free cell is used instead. These are not inventory items: no item names are stored as text (searched), and item pictures are separate graphics in bank 3 from 3:`$4B00` |
 | `$68-$74` | shop price | BCD byte at 1:`$55A1` + (type − `$68`), drawn as two digit tiles (`$E8` + digit) under the cell |
 
 - **Counts over all 188 areas:** 638 monsters, 131 people, 652 placed tiles, 24 prices.
 - **People and talk records:** 130 of 131 people stand on a cell that is a key of the talk record their byte 5 names,
   or the record has the key `$FF`. The exception is the Black Knight (talk `$1A`) in 0/`$36` at cell `$85`, whose
   record keys are `$56` and `$A9`. Talk `$18` (Eep Eep) is used by 16 people.
-- **Sprite frames** (from the emulator's VRAM: creature tiles are loaded to `$8800+`, tiles `$80-$9F` and up):
-  - **sure** for sprites `$08`, `$0A`, `$15`, `$9A`: 16×16 frames (64 bytes, same tile order as metatiles) at
-    6:`$6AD9` + 64·(sprite & `$7E`), two frames per creature. That sheet holds 84 frames, so this covers sprite
-    numbers below `$54` (bit 7 aside).
-  - **likely:** sprite `$E4` loads six frames from 1:`$6392` = 1:`$5A92` + 64·`$24`. People's frames also come from
-    the 1:`$5A92` sheet (towns 0/`$01` and 0/`$31`).
-  - **open:** the rule for people and large creatures (sprites `$3A`–`$F0`); the code is 2:`$5FE6`.
+- **sure: sprite frames.** The loader at 0:`$2945` takes 16×16 frames (64 bytes, same tile order as metatiles):
+  - from `PeopleGfx` 1:`$5A92` (54 frames, to `$6812`) when bit 6 of the sprite byte is set;
+  - otherwise from `CreatureGfx` 6:`$6AD9` (64 frames, to `$7AD9`);
+  - frame = sprite & `$3F`.
+
+  It switches to bank 1 only after loading the address, which is why the tracer first filed it under bank 6.
+  Checked against the emulator's VRAM (creature tiles go to `$8800+`):
+  - sprites `$08`, `$0A`, `$15`, `$9A` (frames from 6:`$6AD9`);
+  - town 0/`01`: `$40 $46 $56 $5C $6A` come from 1:`$5A92` + 64·(0, 6, `$16`, `$1C`, `$2A`), and `$3A` from
+    6:`$7959`;
+  - `$E4` (six frames from 1:`$6392`).
+
+  The low bit is the animation frame (`$15` showed frame `$14`). **open:** bit 7 (rov-dx: large) and how many
+  frames large creatures use.
   Monster names: none found as text.
 - **Creature slots** (seen in the emulator): 16 slots of 16 bytes at `$D000`. Byte 0 is `$FF` when free. Bytes 0/1
   are likely column/row. Bytes 7-13 are template bytes 2-8.
@@ -172,6 +185,11 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
 - **sure: linking people to texts.** A creature template's byte 5, if it's `$80` or more, is the talk id (rov-dx; it
   matches every linked record above).
 
+- **sure: layout.** In bank 4: the pointer table (30 words), the dictionary, then the records of ids below `$12`,
+  then `$FF` to the end of the bank. In bank 6 the records start at `$7B2A`, right after the two-player length
+  table. A record runs to the next record. Id `$19` points at 6:`$7A0D` (inside CreatureGfx) and id `$1B` into the
+  middle of the Black Knight's text, so neither is a record (both unused). `tools/assets_build.py` rebuilds both
+  banks' text from `assets/text/talk.txt` byte for byte.
 ## 7. Places
 
 `areas.csv` names all 188 areas, each with its evidence.

@@ -27,3 +27,11 @@ bank,addr,name,comment
 5,7c4b,AreaLengthsSet1,length in bytes of each area of set 1 (areas packed from 5:$4000)
 6,7ad9,AreaLengthsTwoPlayer,length in bytes of each area of the two-player set (areas packed from 6:$4000)
 3,735c,OamDmaRoutine,copied to HRAM and run there: starts the OAM DMA from $C000 (di; ld a,$c0; ldh [rDMA],a; wait)
+1,5533,PlacedTileGfxA,metatile graphic of each placed tile $48-$67, list A (FORMATS.md 4)
+1,5553,PlacedTileGfxB,metatile graphic of each placed tile $48-$67, list B
+1,55a1,ShopPrices,BCD price of each object $68-$74 (FORMATS.md 4)
+1,55af,CreatureTemplatesA,9-byte creature templates, list A (FORMATS.md 4)
+1,580a,CreatureTemplatesB,9-byte creature templates, list B; ends at PeopleGfx
+1,5a92,PeopleGfx,16x16 sprite frames (64 bytes each) for sprite bytes with bit 6 set, 54 frames to $6812 (FORMATS.md 4)
+6,6ad9,CreatureGfx,16x16 sprite frames (64 bytes each) for sprite bytes with bit 6 clear, 64 frames to $7ad9
+3,4b00,InventoryIcons,16x16 item pictures (64 bytes each): the first 3 of about 40 that run to $5500 in separately loaded pieces

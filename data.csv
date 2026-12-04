@@ -1,0 +1,6 @@
+bank,start,end,comment
+1,5a92,6812,PeopleGfx: 54 sprite frames (emulator VRAM shows frames copied from here)
+1,689b,789b,MetatileGfx: 64 metatile graphics
+1,789b,7e1b,SurfaceMetatileGfx: 22 graphics
+3,4b00,5500,item pictures (16x16, 64 bytes each), loaded piece by piece
+6,6ad9,7ad9,CreatureGfx: 64 sprite frames

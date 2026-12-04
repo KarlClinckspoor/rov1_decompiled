@@ -20,6 +20,10 @@ Inputs (all optional, '#' lines are comments):
   ptables.csv  bank,addr,count,target_bank,kind,comment   tables of 16-bit pointers (kind = code or data)
   nocode.csv   bank,addr,comment        addresses never to treat as code
   bcptrs.csv   bank,addr                `ld bc, imm16` values that are pointers (BC is usually a length)
+  data.csv     bank,start,end,comment     known data (graphics, tables): the table and orphan heuristics skip it
+  refs.csv     bank,addr,target_bank,base,comment   overrides for the `ld rr, imm16` at bank:addr: target_bank
+                                        '-' = a plain value, not a pointer; with base, the operand is written
+                                        `Label(base) + offset`, so it doesn't split the data at base
   coverage.csv bank,addr                instruction starts executed at run time (tools/coverage.py): traced first,
                                         and they settle which bank a bank-0 call into $4000+ reaches
 
@@ -72,6 +76,10 @@ class Rom:
         self.cov = {(int(r[0]), int(r[1], 16)) for r in read_csv("coverage.csv")}   # executed in tools/emu.py
         self.nocode = {(int(r[0]), int(r[1], 16)) for r in read_csv("nocode.csv")}
         self.bcptrs = {(int(r[0]), int(r[1], 16)) for r in read_csv("bcptrs.csv")}
+        self.refs = {(int(r[0]), int(r[1], 16)): (None if r[2] == "-" else int(r[2]),
+                                                   int(r[3], 16) if len(r) > 3 and r[3] else None)
+                     for r in read_csv("refs.csv")}
+        self.data_ranges = [(int(r[0]), int(r[1], 16), int(r[2], 16)) for r in read_csv("data.csv")]
         self.ptables = [(int(r[0]), int(r[1], 16), int(r[2]), int(r[3]), r[4]) for r in read_csv("ptables.csv")]
         self.consts = {}
         for inc in ("hardware.inc", "constants.inc"):
@@ -135,6 +143,8 @@ class Rom:
                 elif op in (0x01, 0x11, 0x21):
                     v = self.data[o + 1] | self.data[o + 2] << 8
                     tgt, tb = v, self.resolve(b, v, mapped)
+                    if key in self.refs:
+                        tb = self.refs[key][0]
                 self.insns[key] = (n, kind, tgt, tb)
                 self.code_bytes.update((b, pc + i) for i in range(n))
                 if op == 0xEA and self.data[o + 1] == 0x00 and self.data[o + 2] == 0x21:
@@ -247,11 +257,14 @@ class Rom:
                 cands.add((b, a + 2))
         found = 0
         for b, a in sorted(cands):
-            if b not in CODE_BANKS or not ((a < BANK) if b == 0 else (BANK <= a < 2 * BANK)):
+            if b not in CODE_BANKS or not ((a < BANK) if b == 0 else (BANK <= a < 2 * BANK)) or self.known_data(b, a):
                 continue
             if self.plausible(b, a) and self.try_run(b, a):
                 found += 1
         return found
+
+    def known_data(self, b, a):
+        return any(b == db and s <= a < e for db, s, e in self.data_ranges)
 
     def table_scan(self):
         """Runs of 3+ words that all point at code in the same bank: jump tables (dispatched through jp hl)."""
@@ -260,7 +273,7 @@ class Rom:
             lo, hi = (0x150, BANK) if b == 0 else (BANK, 2 * BANK)
             a = lo
             while a + 1 < hi:
-                if (b, a) in self.code_bytes or (b, a + 1) in self.code_bytes:
+                if (b, a) in self.code_bytes or (b, a + 1) in self.code_bytes or self.known_data(b, a):
                     a += 1
                     continue
                 chain, q = [], a
@@ -313,6 +326,8 @@ class Rom:
             if op not in (0x01, 0x11, 0x21) or tb is None or not (0x150 <= tgt < 0x8000):
                 continue
             if op == 0x01 and (tb, tgt) not in self.bcptrs:
+                continue
+            if (b, pc) in self.refs and self.refs[(b, pc)][1] is not None:
                 continue
             if (tb, tgt) in self.code_bytes or (tb, tgt) in self.targets:
                 continue
@@ -409,6 +424,9 @@ class Rom:
                 _, text, _, _ = sm83.decode(self.data, pc, o, (lambda t: self.ref(tb, t)) if kind in BRANCH else None)
                 if op in (0x01, 0x11, 0x21) and tgt is not None and tgt >= 0xC000 and tgt in self.by_value:
                     text = text.rsplit("$", 1)[0] + self.by_value[tgt]       # RAM address loaded as a pointer
+                elif op in (0x01, 0x11, 0x21) and key in self.refs and self.refs[key][1] is not None:
+                    bs = self.refs[key][1]
+                    text = text.rsplit("$", 1)[0] + f"{self.name(tb, bs)} + ${tgt - bs:04x}"
                 elif op in (0x01, 0x11, 0x21) and tb is not None:
                     if op != 0x01 or (tb, tgt) in self.bcptrs:
                         if self.targets.get((tb, tgt)) == "data" or (tb, tgt) in self.names:
@@ -452,6 +470,9 @@ def assemble(rom, sources):
         return re.sub(r", ([a-z]\w*)$", lambda m: f", ${consts[m[1]]:04x}" if m[1] in consts else m[0], s)
 
     def lookup(t):
+        if " + " in t:
+            a, b = t.split(" + ")
+            return lookup(a) + lookup(b)
         if t.startswith("$"):
             return int(t[1:], 16)
         return labels[t]

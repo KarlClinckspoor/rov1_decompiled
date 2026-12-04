@@ -1,0 +1,24 @@
+bank,addr,target_bank,base,comment
+# plain values: none of these lands on a graphic or table boundary, and their neighbours load values (hl/bc/de pairs)
+0,20d5,-,,edge scroll: value loaded with bc = $1000 (not a pointer)
+0,20e7,-,,edge scroll: value loaded with bc = $4000
+0,20fb,-,,edge scroll: value loaded with bc = $2020
+0,210d,-,,edge scroll: value
+1,4433,-,,edge scroll (bank 1 copy): value
+1,4439,-,,edge scroll (bank 1 copy): value
+1,4443,-,,edge scroll (bank 1 copy): value
+1,444e,-,,edge scroll (bank 1 copy): value
+0,2e43,-,,parameter with hl = $0800 and a = 5
+0,2e79,-,,parameter with de = $5000 and a = $18 (inside creature table B)
+0,0f5b,-,,parameter with de = $5400 and bc = $c008
+0,1721,-,,value (not frame-aligned in PeopleGfx)
+0,1729,-,,value
+0,1731,-,,value
+0,1744,-,,value
+# bank fixes
+0,294e,1,,the loader switches to bank 1 after this ld (0:$2952): people frames
+1,439b,2,,called through the RAM stub $c554 with bank 2 mapped (L_00_0630)
+# whole frames inside a graphics sheet
+0,3d3e,6,6ad9,CreatureGfx frame $22
+1,5296,1,789b,SurfaceMetatileGfx graphic 9
+1,5481,1,689b,MetatileGfx graphic 11

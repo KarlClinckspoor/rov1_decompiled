@@ -2381,11 +2381,11 @@ L_02_5a25::
     ld e, a
     ld a, [de]
     or a, a
-    jr nz, .L_02_5cfd
+    jr nz, L_02_5cfd
     push de
     call L_02_6127
     pop de
-    jr nz, .L_02_5d14
+    jr nz, L_02_5d14
     ld a, $01
     ld [de], a
     dec e
@@ -2397,10 +2397,10 @@ L_02_5a25::
     ld [de], a
     ld a, [wTwoPlayer]
     or a, a
-    jr z, .L_02_5cd7
+    jr z, L_02_5cd7
     ld a, $ce
     call L_00_064a
-.L_02_5cd7:
+L_02_5cd7::
     ld hl, $c580
     ld a, [$c539]
     ld b, a
@@ -2426,19 +2426,19 @@ L_02_5a25::
     ld a, $21
     ld de, $04d5
     jp L_00_060e
-.L_02_5cfd:
+L_02_5cfd::
     call L_00_030f
     and a, $30
-    jr nz, .L_02_5d14
+    jr nz, L_02_5d14
     call L_02_6127
     jr nz, .L_02_5d10
     ld a, [$c503]
     and a, $1f
-    jr z, .L_02_5d14
+    jr z, L_02_5d14
 .L_02_5d10:
     xor a, a
     jp L_02_6489
-.L_02_5d14:
+L_02_5d14::
     ret
     push af
     ld a, $02

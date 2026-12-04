@@ -2376,7 +2376,7 @@ L_00_0f3a::
     ld de, $8c00
     ld b, $04
     call L_00_2bc9
-    ld hl, D_01_6440
+    ld hl, $6440
     ld de, $5400
     ld bc, $c008
     ld a, [$d135]
@@ -3617,15 +3617,15 @@ L_00_1717::
     ld a, [$c503]
     cp a, $05
     jr z, .L_00_173c
-    ld de, D_01_5f40
+    ld de, $5f40
     inc l
     cp a, $0f
     jr z, .L_00_1747
-    ld de, D_01_5fc0
+    ld de, $5fc0
     inc l
     cp a, $14
     jr z, .L_00_1747
-    ld de, D_01_6040
+    ld de, $6040
     inc l
     cp a, $1e
     jr z, .L_00_1747
@@ -3636,7 +3636,7 @@ L_00_1717::
     ld a, [$c7d7]
     xor a, $01
     ld [$c7d7], a
-    ld de, D_01_5ec0
+    ld de, $5ec0
 .L_00_1747:
     ld a, [hl]
     ld c, a
@@ -4737,10 +4737,10 @@ L_00_1e6f::
 .L_00_1f03:
     ld a, [$c7d5]
     or a, a
-    jr z, L_00_1f0d
+    jr z, .L_00_1f0d
     dec a
     ld [$c7d5], a
-L_00_1f0d::
+.L_00_1f0d:
     ld a, [$d135]
     inc a
     jr nz, .L_00_1f5c
@@ -4991,7 +4991,7 @@ L_00_2039::
     jp z, .L_00_21d9
     inc a
     ldh [rSCY], a
-    ld de, D_01_686a
+    ld de, $686a
     jr .L_00_2136
 .L_00_20da:
     rla
@@ -5001,7 +5001,7 @@ L_00_2039::
     jp z, .L_00_21d9
     dec a
     ldh [rSCY], a
-    ld de, D_01_7072
+    ld de, $7072
     jr .L_00_2136
 .L_00_20ec:
     rla
@@ -5012,7 +5012,7 @@ L_00_2039::
     dec a
     ldh [rSCX], a
     ld c, $20
-    ld de, D_01_7a78
+    ld de, $7a78
     jr .L_00_2136
 .L_00_2100:
     rla
@@ -5022,7 +5022,7 @@ L_00_2039::
     jp z, .L_00_21d9
     inc a
     ldh [rSCX], a
-    ld de, D_01_787a
+    ld de, $787a
     jr .L_00_2136
 .L_00_2112:
     ld a, [$c002]
@@ -6321,10 +6321,10 @@ L_00_28e8::
     ld h, a
     ld a, $06
     ld [rROMB], a
-    ld de, D_06_6ad9
+    ld de, CreatureGfx
     bit 6, c
     jr z, .L_00_2956
-    ld de, D_06_5a92
+    ld de, PeopleGfx
     ld a, $01
     ld [rROMB], a
 .L_00_2956:
@@ -7131,7 +7131,7 @@ L_00_2dd8::
     cp a, $02
     jr nz, .L_00_2e4a
     ld hl, $0800
-    ld de, D_01_7001
+    ld de, $7001
     ld a, $05
     jr .L_00_2e65
 .L_00_2e4a:
@@ -7160,7 +7160,7 @@ L_00_2dd8::
 .L_00_2e75:
     cp a, $0f
     jr nz, .L_00_2e83
-    ld hl, D_01_5880
+    ld hl, $5880
     ld de, $5000
     ld a, $18
     jr .L_00_2ed8
@@ -8783,7 +8783,7 @@ L_00_3804::
     push af
     ld a, [$d17d]
     or a, a
-    jr z, L_00_383f
+    jr z, .L_00_383f
     call L_00_0965
     ldh a, [$ff96]
     push af
@@ -8804,7 +8804,7 @@ L_00_3804::
     ldh [$ff96], a
     call L_00_0965
     jp L_00_3a89
-L_00_383f::
+.L_00_383f:
     ld hl, $d000
     ld a, [hl+]
     ld e, a
@@ -9583,21 +9583,21 @@ L_00_3d0a::
 L_00_3d1f::
     ld a, [$c55e]
     or a, a
-    jr nz, L_00_3d30
+    jr nz, .L_00_3d30
     ld a, [$d129]
     ld c, a
     ld b, $20
     call L_01_51b1
-    jr nz, L_00_3d35
-L_00_3d30::
+    jr nz, .L_00_3d35
+.L_00_3d30:
     ld a, $04
     jp L_00_043d
-L_00_3d35::
+.L_00_3d35:
     ld a, c
     ld [$c55e], a
     ld a, $06
     ld [rROMB], a
-    ld de, D_06_7359
+    ld de, CreatureGfx + $0880
     call L_00_3d60
     call L_00_13e8
     ld a, $17
