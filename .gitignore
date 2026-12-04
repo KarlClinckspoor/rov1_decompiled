@@ -1,5 +1,6 @@
 *.gb
 *.sav
 *.o
-*.map
-/rov1.sym
+/build/
+/assets/
+__pycache__/

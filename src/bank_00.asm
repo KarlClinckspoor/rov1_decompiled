@@ -1,0 +1,10031 @@
+INCLUDE "src/hardware.inc"
+INCLUDE "src/constants.inc"
+
+SECTION "bank00", ROM0[$0000]
+
+L_00_0000::
+    jp L_00_1ae2
+    INCBIN "assets/bank_00/0003.bin"
+L_00_0040::
+    jp L_00_1acb
+    INCBIN "assets/bank_00/0043.bin"
+L_00_0048::
+    jp L_00_1a9f
+    INCBIN "assets/bank_00/004b.bin"
+L_00_0050::
+    reti
+    INCBIN "assets/bank_00/0051.bin"
+L_00_0058::
+    jp $c550
+    INCBIN "assets/bank_00/005b.bin"
+L_00_0060::
+    reti
+    INCBIN "assets/bank_00/0061.bin"
+L_00_0100::
+    nop
+    jp .L_00_0150
+    INCBIN "assets/bank_00/0104.bin"
+.L_00_0150:
+    jp L_00_1ae2
+L_00_0153::
+    ld a, $20
+    ldh [rP1], a
+    ldh a, [rP1]
+    ldh a, [rP1]
+    cpl
+    and a, $0f
+    swap a
+    ld b, a
+    ld a, $10
+    ldh [rP1], a
+    ldh a, [rP1]
+    ldh a, [rP1]
+    ldh a, [rP1]
+    ldh a, [rP1]
+    ldh a, [rP1]
+    ldh a, [rP1]
+    cpl
+    and a, $0f
+    or a, b
+    ld c, a
+    ldh a, [$ff8c]
+    xor a, c
+    and a, c
+    ldh [$ff8d], a
+    ld a, [$c525]
+    cpl
+    and a, c
+    ldh [$ff8c], a
+    or a, $08
+    ld b, a
+    ld a, [$c53e]
+    or a, a
+    jr z, .L_00_018e
+    ld b, $00
+.L_00_018e:
+    ld a, b
+    ld [$c53f], a
+    ld a, [$c525]
+    and a, c
+    jr nz, .L_00_019b
+    ld [$c525], a
+.L_00_019b:
+    ld a, $30
+    ldh [rP1], a
+    ret
+L_00_01a0::
+    ld a, [hl+]
+    ld [de], a
+    inc de
+    dec bc
+    ld a, b
+    or a, c
+    jr nz, L_00_01a0
+    ret
+L_00_01a9::
+    call L_00_02dc
+    ld c, $40
+.L_00_01ae:
+    ld a, [de]
+    ld [hl+], a
+    inc de
+    dec c
+    jr nz, .L_00_01ae
+    ret
+L_00_01b5::
+    xor a, a
+    ld [$c525], a
+    call L_00_0153
+    ldh a, [$ff8c]
+    or a, a
+    jr nz, L_00_01b5
+    ret
+L_00_01c2::
+    ld a, [hl+]
+    or a, a
+    jr nz, .L_00_01c7
+    ret
+.L_00_01c7:
+    call L_00_02cc
+    cp a, $02
+    jr nz, .L_00_01d3
+    call L_00_02dc
+    jr L_00_01c2
+.L_00_01d3:
+    cp a, $01
+    jr z, L_00_0255
+    ld b, a
+    and a, $f0
+    cp a, $90
+    jr nz, .L_00_01e6
+    call L_00_02dc
+    ld d, b
+    ld a, [hl+]
+    ld e, a
+    jr L_00_01c2
+.L_00_01e6:
+    cp a, $d0
+    jr nz, .L_00_01ff
+    ld a, [hl+]
+    ld c, a
+    ld a, [bc]
+    ld b, a
+    swap a
+    and a, $0f
+    add a, $e8
+    ld [de], a
+    inc de
+    ld a, b
+    and a, $0f
+    add a, $e8
+    ld [de], a
+    inc de
+    jr L_00_01c2
+.L_00_01ff:
+    ld a, b
+    call L_00_0205
+    jr L_00_01c2
+L_00_0205::
+    cp a, $20
+    jr nz, .L_00_020c
+    xor a, a
+    jr .L_00_0252
+.L_00_020c:
+    cp a, $30
+    jr c, .L_00_0218
+    cp a, $3a
+    jr nc, .L_00_0218
+    add a, $b8
+    jr .L_00_0252
+.L_00_0218:
+    cp a, $3a
+    jr nz, .L_00_0220
+    ld a, $f6
+    jr .L_00_0252
+.L_00_0220:
+    cp a, $41
+    jr nz, .L_00_0228
+    ld a, $f2
+    jr .L_00_0252
+.L_00_0228:
+    cp a, $42
+    jr nz, .L_00_0230
+    ld a, $f3
+    jr .L_00_0252
+.L_00_0230:
+    cp a, $2e
+    jr nz, .L_00_0236
+    ld a, $5b
+.L_00_0236:
+    cp a, $3f
+    jr nz, .L_00_023c
+    ld a, $5c
+.L_00_023c:
+    cp a, $21
+    jr nz, .L_00_0242
+    ld a, $5e
+.L_00_0242:
+    cp a, $2c
+    jr nz, .L_00_0248
+    ld a, $5d
+.L_00_0248:
+    cp a, $61
+    jr c, .L_00_0250
+    sub a, $21
+    jr .L_00_0252
+.L_00_0250:
+    add a, $5d
+.L_00_0252:
+    ld [de], a
+    inc de
+    ret
+L_00_0255::
+    push de
+    ld b, $01
+    inc hl
+.L_00_0259:
+    dec hl
+    push hl
+    ld a, e
+    and a, $1f
+    ld c, a
+    ld a, [$c50d]
+    sub a, c
+    ld c, a
+    jr c, .L_00_027d
+    jr z, .L_00_027d
+.L_00_0268:
+    ld a, [hl+]
+    call L_00_02b9
+    or a, a
+    jr z, .L_00_0290
+    cp a, $01
+    jr z, .L_00_0290
+    cp a, $20
+    jr nz, .L_00_027a
+    dec b
+    jr z, .L_00_0290
+.L_00_027a:
+    dec c
+    jr nz, .L_00_0268
+.L_00_027d:
+    pop hl
+    pop de
+    ld a, e
+    add a, $20
+    ld e, a
+    ld a, $00
+    adc a, d
+    ld d, a
+    push de
+.L_00_0288:
+    ld a, [hl]
+    cp a, $20
+    jr nz, .L_00_0291
+    inc hl
+    jr .L_00_0288
+.L_00_0290:
+    pop hl
+.L_00_0291:
+    call L_00_02dc
+    ld a, [hl]
+    cp a, $20
+    jr nz, .L_00_029d
+    call L_00_0205
+    inc hl
+.L_00_029d:
+    ld a, [hl+]
+    call L_00_02b9
+    or a, a
+    jr nz, .L_00_02a6
+    pop bc
+    ret
+.L_00_02a6:
+    cp a, $01
+    jr nz, .L_00_02ae
+    pop bc
+    jp L_00_01c2
+.L_00_02ae:
+    ld b, $02
+    cp a, $20
+    jr z, .L_00_0259
+    call L_00_0205
+    jr .L_00_029d
+L_00_02b9::
+    cp a, $03
+    ret nz
+    push bc
+    ldh a, [$ff8f]
+    ld b, a
+.L_00_02c0:
+    dec b
+    jr z, .L_00_02c9
+.L_00_02c3:
+    ld a, [hl+]
+    or a, a
+    jr nz, .L_00_02c3
+    jr .L_00_02c0
+.L_00_02c9:
+    pop bc
+    ld a, [hl+]
+    ret
+L_00_02cc::
+    cp a, $04
+    ret nz
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_02da
+.L_00_02d5:
+    ld a, [hl+]
+    cp a, $04
+    jr nz, .L_00_02d5
+.L_00_02da:
+    ld a, [hl+]
+    ret
+L_00_02dc::
+    ldh a, [rLCDC]
+    or a, a
+    ret z
+.L_00_02e0:
+    ldh a, [rLY]
+    cp a, $91
+    jr nz, .L_00_02e0
+    xor a, a
+    ldh [$ff8e], a
+    ret
+L_00_02ea::
+    ldh a, [rLCDC]
+    or a, a
+    ret z
+    xor a, a
+    ldh [$ff8e], a
+.L_00_02f1:
+    ldh a, [$ff8e]
+    or a, a
+    jr z, .L_00_02f1
+    xor a, a
+    ldh [$ff8e], a
+    ret
+L_00_02fa::
+    xor a, a
+    ld [$c525], a
+    call L_00_0153
+    ldh a, [$ff8c]
+    or a, a
+    jr nz, L_00_02fa
+.L_00_0306:
+    call L_00_0153
+    ldh a, [$ff8c]
+    or a, a
+    jr z, .L_00_0306
+    ret
+L_00_030f::
+    push hl
+    push bc
+    ld c, $92
+    ldh a, [c]
+    push af
+    ld l, a
+    inc c
+    ldh a, [c]
+    ld h, a
+    inc c
+    ldh a, [c]
+    ld b, a
+    inc c
+    ldh a, [c]
+    ld c, a
+    srl c
+    rr b
+    rr h
+    rr l
+    jr nc, .L_00_0339
+    ld a, l
+    add a, $b4
+    ld l, a
+    ld a, h
+    adc a, $8b
+    ld h, a
+    ld a, c
+    add a, $d4
+    ld c, a
+    ld a, b
+    adc a, $0d
+    ld b, a
+.L_00_0339:
+    ld a, c
+    ld c, $95
+    ldh [c], a
+    dec c
+    ld a, b
+    ldh [c], a
+    dec c
+    ld a, h
+    ldh [c], a
+    dec c
+    ld a, l
+    ldh [c], a
+    pop af
+    pop bc
+    pop hl
+    ret
+L_00_034a::
+    call L_00_2bd5
+    ld a, $03
+    ld [rROMB], a
+    ld hl, D_03_6280
+    ld de, $9400
+    ld bc, $01c0
+    jp L_00_01a0
+L_00_035e::
+    call L_00_078f
+    ld hl, $9000
+    ld de, $d800
+    call L_00_2bc7
+    ld hl, $8800
+    ld de, $d700
+    ld b, $04
+    call L_00_2bc9
+    ld hl, $8a00
+    ld de, $d500
+    ld b, $08
+    call L_00_2bc9
+    ld hl, $8d40
+    ld de, $d400
+    ld b, $04
+    call L_00_2bc9
+    ld hl, $d200
+    ld de, $c000
+    ld bc, $00a0
+    call L_00_01a0
+L_00_0397::
+    ld a, [$c521]
+    ldh [rSCX], a
+    ld a, [$c520]
+    ldh [rSCY], a
+    ld a, $e7
+    ldh [rLCDC], a
+    call L_00_02dc
+    jp $ff80
+L_00_03ab::
+    push hl
+    push de
+    push bc
+    push af
+.L_00_03af:
+    call L_00_0153
+    ldh a, [$ff8c]
+    or a, a
+    jr nz, .L_00_03af
+    ld a, $02
+    ld [rROMB], a
+    pop af
+    pop bc
+    pop de
+    pop hl
+    jp L_02_4000
+L_00_03c3::
+    ld a, l
+    and a, $f0
+    ld b, a
+    or a, $03
+    ld l, a
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_03da
+    ld a, b
+    and a, $f0
+    swap a
+    or a, $90
+    call L_00_064a
+.L_00_03da:
+    ld a, [hl]
+    ld l, b
+    push hl
+    or a, a
+    jr z, .L_00_0405
+    inc a
+    jr z, .L_00_0405
+    dec a
+    ld b, a
+    call L_00_30bd
+    jr z, .L_00_03f6
+    ld l, b
+    ld h, $c0
+    ld c, $08
+    xor a, a
+.L_00_03f0:
+    ld [hl+], a
+    dec c
+    jr nz, .L_00_03f0
+    jr .L_00_0405
+.L_00_03f6:
+    pop hl
+    push hl
+    ld a, [hl+]
+    ld c, a
+    ld a, [hl]
+    swap a
+    or a, c
+    ld h, $c0
+    ld l, b
+    ld b, a
+    call L_00_364e
+.L_00_0405:
+    pop hl
+    ld c, $10
+    ld a, $ff
+.L_00_040a:
+    ld [hl+], a
+    dec c
+    jr nz, .L_00_040a
+    ret
+L_00_040f::
+    call L_00_02dc
+    ld a, [$c51c]
+    or a, a
+    ret nz
+    ld a, [$d120]
+    ld b, a
+    swap a
+    and a, $0f
+    add a, $e8
+    ld [$9ce0], a
+    ld a, b
+    and a, $0f
+    add a, $e8
+    ld [$9ce1], a
+    ret
+L_00_042d::
+    push af
+L_00_042e::
+    ld a, $02
+    ld [rROMB], a
+    pop af
+    call L_02_4010
+    ld a, $01
+    ld [rROMB], a
+    ret
+L_00_043d::
+    push af
+    ld a, [$c511]
+    or a, a
+    jr z, L_00_042e
+    ld a, [$c510]
+    cp a, $80
+    jr z, .L_00_046d
+    ld a, [$c51c]
+    or a, a
+    jr nz, .L_00_045d
+    ld a, $80
+    call L_00_064a
+    pop af
+    push af
+    call L_00_064a
+    jr L_00_042e
+.L_00_045d:
+    ld a, $af
+    call L_00_064a
+    pop af
+    push af
+    call L_00_064a
+    ld a, [$d003]
+    or a, a
+    jr nz, L_00_042e
+.L_00_046d:
+    pop af
+    ret
+L_00_046f::
+    ld a, h
+    and a, $3f
+    ld h, a
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_048f
+    ld a, [$c510]
+    cp a, $80
+    jr z, .L_00_048f
+    ld a, $f9
+    call L_00_064a
+    ld a, l
+    call L_00_064a
+    ld a, h
+    or a, $80
+    call L_00_064a
+.L_00_048f:
+    ld bc, $10a0
+.L_00_0492:
+    ldh a, [c]
+    and a, $3f
+    cp a, h
+    jr z, .L_00_04a2
+    inc c
+    dec b
+    jr nz, .L_00_0492
+    push hl
+    ld d, h
+    call L_00_3696
+    pop hl
+.L_00_04a2:
+    ld a, c
+    and a, $0f
+L_00_04a5::
+    rlca
+    rlca
+    ld c, a
+    call L_00_0680
+    push hl
+    ld a, [hl]
+    ld b, a
+    ld a, c
+    call L_00_066b
+    pop hl
+    ld a, h
+    sub a, $29
+    ld h, a
+    call L_00_367b
+    ld a, [hl]
+    cp a, b
+    ret nz
+    ld a, c
+    jp L_00_066b
+L_00_04c1::
+    ld a, [$c51c]
+    or a, a
+    ret nz
+    ld hl, $8fc0
+    ld a, [$d125]
+    call L_00_04d5
+    ld hl, $8f80
+    ld a, [$d126]
+L_00_04d5::
+    cp a, $ff
+    jr nz, .L_00_04de
+    ld de, D_01_689b
+    jr .L_00_04e6
+.L_00_04de:
+    call L_00_2cfa
+    ld a, $03
+    ld [rROMB], a
+.L_00_04e6:
+    call L_00_01a9
+    ld a, $01
+    ld [rROMB], a
+    ret
+L_00_04ef::
+    and a, $bf
+    push hl
+    push bc
+    ld hl, $c536
+    cp a, [hl]
+    jr z, .L_00_0557
+    ld c, a
+    ld a, [$c50e]
+    or a, a
+    jr z, .L_00_0508
+    and a, $3f
+    cp a, c
+    jr z, .L_00_0557
+    xor a, a
+    jr .L_00_0559
+.L_00_0508:
+    ld hl, D_01_685f
+    ld a, c
+    cp a, $1c
+    jr z, .L_00_0518
+    cp a, $1f
+    jr z, .L_00_0518
+    cp a, $08
+    jr nz, .L_00_051f
+.L_00_0518:
+    ld a, [$c536]
+    cp a, $01
+    jr z, .L_00_0557
+.L_00_051f:
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_0528
+    cp a, c
+    jr z, .L_00_0559
+    jr .L_00_051f
+.L_00_0528:
+    ld a, [$c7d3]
+    or a, a
+    jr nz, .L_00_0557
+    ld a, c
+    cp a, $1c
+    jr z, .L_00_0559
+    cp a, $3a
+    jr z, .L_00_0559
+    cp a, $1f
+    jr z, .L_00_0559
+    cp a, $2b
+    jr z, .L_00_0559
+    cp a, $30
+    jr z, .L_00_0559
+    cp a, $13
+    jr z, .L_00_0559
+    cp a, $1a
+    jr z, .L_00_0559
+    cp a, $1b
+    jr z, .L_00_0559
+    cp a, $0f
+    jr z, .L_00_0559
+    cp a, $2a
+    jr z, .L_00_0559
+.L_00_0557:
+    or a, $ff
+.L_00_0559:
+    pop bc
+    pop hl
+    ret
+L_00_055c::
+    and a, $bf
+    cp a, $36
+    ret z
+    call L_00_04ef
+    ret z
+    ld a, [$c537]
+    rrca
+    jr c, .L_00_0575
+    ldh a, [$ff91]
+    cp a, e
+    jr z, .L_00_059a
+    ldh a, [$ff97]
+    cp a, e
+    jr z, .L_00_059a
+.L_00_0575:
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_0591
+    ld a, [$c537]
+    and a, $02
+    jr nz, .L_00_0591
+    push bc
+    ld a, [$d000]
+    ld b, a
+    ld a, [$d001]
+    swap a
+    or a, b
+    pop bc
+    cp a, e
+    jr z, .L_00_059a
+.L_00_0591:
+    push hl
+    push bc
+    push de
+    ld c, e
+    ld a, $01
+    jp L_00_2afd
+.L_00_059a:
+    ld a, [$c7d6]
+    or a, a
+    jr z, .L_00_05a6
+    ld a, $01
+    ld [$c7d6], a
+    ret
+.L_00_05a6:
+    ld a, [$c538]
+    or a, a
+    jr nz, .L_00_05be
+    ld a, [$c544]
+    or a, a
+    ret z
+    call L_00_030f
+    and a, $30
+    jr nz, .L_00_05be
+    or a, $ff
+    ld [$c538], a
+    ret
+.L_00_05be:
+    xor a, a
+    ret
+L_00_05c0::
+    ld c, a
+    ld a, [$c51f]
+    or a, a
+    jr z, .L_00_05e2
+    ld a, [$c7d5]
+    or a, a
+    ret nz
+    ld a, $24
+    ld [$c7d5], a
+    xor a, a
+    call L_00_3577
+    call L_00_3518
+    ld a, [$d003]
+    or a, a
+    ret z
+    add a, $03
+    jp L_00_07a4
+.L_00_05e2:
+    ld a, [$c7d4]
+    or a, a
+    ret nz
+    ld a, $24
+    ld [$c7d4], a
+    call L_00_3615
+    ld a, [$d127]
+    sub a, c
+    ld [$d127], a
+    push af
+    ld a, $03
+    call L_00_3577
+    call L_00_07a4
+    call L_00_138b
+    ld a, $0c
+    call L_00_042d
+    pop af
+    jr z, .L_00_060b
+    ret nc
+.L_00_060b:
+    jp L_00_342b
+L_00_060e::
+    push af
+    ld a, e
+    ld [$c555], a
+    ld a, d
+    ld [$c556], a
+    ld a, $01
+    ld [rROMB], a
+    ld a, [$c557]
+    ld e, a
+    ld a, [$c558]
+    ld d, a
+    pop af
+    call $c554
+    push af
+    ld a, $02
+    ld [rROMB], a
+    pop af
+    ret
+L_00_0630::
+    push af
+    ld a, e
+    ld [$c555], a
+    ld a, d
+    ld [$c556], a
+    ld a, $02
+    ld [rROMB], a
+    pop af
+    call $c554
+    push af
+    ld a, $01
+    ld [rROMB], a
+    pop af
+    ret
+L_00_064a::
+    push hl
+    push af
+.L_00_064c:
+    ld hl, $c51a
+    ld a, [hl-]
+    inc a
+    cp a, [hl]
+    jr z, .L_00_064c
+    di
+    ld a, [hl]
+    inc [hl]
+    ld l, a
+    ld h, $cc
+    pop af
+    ld [hl], a
+    ei
+    pop hl
+    ret
+L_00_065f::
+    ld e, a
+    xor a, a
+    ld [hl], a
+L_00_0662::
+    xor a, a
+    ld b, $08
+.L_00_0665:
+    ld [de], a
+    inc e
+    dec b
+    jr nz, .L_00_0665
+    ret
+L_00_066b::
+    ld [hl+], a
+    add a, $02
+    ld [hl], a
+    dec a
+    push af
+    ld a, l
+    add a, $1f
+    ld l, a
+    ld a, $00
+    adc a, h
+    ld h, a
+    pop af
+    ld [hl+], a
+    add a, $02
+    ld [hl], a
+    inc a
+    ret
+L_00_0680::
+    ld a, l
+    and a, $0f
+    rlca
+    ld e, a
+    ld a, l
+    and a, $f0
+    rlca
+    rlca
+    ld l, a
+    and a, $03
+    add a, $c1
+    ld h, a
+    ld a, l
+    and a, $c0
+    add a, e
+    ld l, a
+    ret
+L_00_0696::
+    ldh a, [rSCY]
+    ld b, a
+    add a, $40
+    cp a, $f0
+    jr nz, .L_00_06a1
+    ld b, $c0
+.L_00_06a1:
+    or a, a
+    jr nz, .L_00_06a6
+    ld b, $b0
+.L_00_06a6:
+    ld a, b
+    ldh [rSCY], a
+    ldh a, [rSCX]
+    ld b, a
+    add a, $40
+    cp a, $f0
+    jr nz, .L_00_06b4
+    ld b, $c0
+.L_00_06b4:
+    or a, a
+    jr nz, .L_00_06b9
+    ld b, $b0
+.L_00_06b9:
+    ld a, b
+    ldh [rSCX], a
+    ret
+L_00_06bd::
+    call L_00_02dc
+    ld c, $00
+    call L_00_06c8
+    call L_00_06c8
+L_00_06c8::
+    ld a, [hl+]
+    ld b, a
+    swap a
+    call L_00_06d0
+    ld a, b
+L_00_06d0::
+    and a, $0f
+    jr nz, .L_00_06d8
+    bit 7, c
+    jr z, .L_00_06dc
+.L_00_06d8:
+    add a, $e8
+    ld [de], a
+    dec c
+.L_00_06dc:
+    inc de
+    ret
+L_00_06de::
+    ld a, $0a
+    ld de, $0000
+    ld [de], a
+    ld c, e
+    ld hl, $a000
+.L_00_06e8:
+    ld b, $d1
+    ld a, [bc]
+    call L_00_242d
+    ld a, b
+    xor a, d
+    rlca
+    ld d, a
+    ld a, b
+    add a, e
+    ld e, a
+    inc c
+    ld a, c
+    cp a, $fe
+    jr nz, .L_00_06e8
+    ld a, d
+    call L_00_242d
+    ld a, e
+    call L_00_242d
+    xor a, a
+    ld [$0000], a
+    ret
+L_00_0708::
+    ld c, $10
+.L_00_070a:
+    call L_00_02ea
+    dec c
+    jr nz, .L_00_070a
+    ld a, $03
+    ld [rROMB], a
+    call L_03_6f09
+    jp L_00_1ae6
+L_00_071b::
+    ld a, $83
+    ld [$c88b], a
+L_00_0720::
+    ld a, [$c88b]
+    or a, a
+    ret z
+    ld a, $02
+    ld [rROMB], a
+    push hl
+    push de
+    push bc
+    call L_02_401a
+    pop bc
+    pop de
+    pop hl
+    ld a, $01
+    ld [rROMB], a
+    ret
+L_00_0739::
+    xor a, a
+.L_00_073a:
+    dec a
+    jr nz, .L_00_073a
+    ret
+L_00_073e::
+    call L_00_0766
+    ld a, $07
+    ld [rROMB], a
+    call L_07_4445
+    call L_00_1a11
+    ld a, $03
+    ld [rROMB], a
+    ret
+L_00_0752::
+    call L_00_071b
+    ld a, [$c511]
+    or a, a
+    jr nz, .L_00_0760
+    ld a, $23
+    call L_00_1a13
+.L_00_0760:
+    ld a, $07
+    ld [rROMB], a
+    ret
+L_00_0766::
+    ld a, $05
+    ld [rROMB], a
+    ld hl, D_05_744b
+    ld de, $9000
+    ld bc, $0800
+    call L_00_01a0
+    ld a, $07
+    ld [rROMB], a
+    ret
+L_00_077d::
+    ldh a, [rSCX]
+    ld [$c521], a
+    ldh a, [rSCY]
+    ld [$c520], a
+    ld a, $20
+    ldh [rSCX], a
+    xor a, a
+    ldh [rSCY], a
+    ret
+L_00_078f::
+    call L_00_02dc
+    xor a, a
+    ldh [rLCDC], a
+    ret
+L_00_0796::
+    xor a, a
+    ldh [rBGP], a
+    ldh [rOBP0], a
+    ldh [rOBP1], a
+    call L_00_02dc
+    xor a, a
+    ldh [rLCDC], a
+    ret
+L_00_07a4::
+    ld b, a
+    ld hl, $c590
+    ld c, $10
+.L_00_07aa:
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_07b1
+    ld a, [hl]
+    cp a, b
+    ret z
+.L_00_07b1:
+    inc l
+    dec c
+    jr nz, .L_00_07aa
+    ld hl, $c590
+    ld c, $10
+.L_00_07ba:
+    ld a, [hl]
+    or a, a
+    jr nz, .L_00_07c4
+    ld a, $0c
+    ld [hl+], a
+    ld a, b
+    ld [hl], a
+    ret
+.L_00_07c4:
+    inc l
+    inc l
+    dec c
+    jr nz, .L_00_07ba
+    ret
+L_00_07ca::
+    ld a, [$c503]
+    and a, $03
+    ret nz
+    ld hl, $c590
+    ld c, $10
+    ld d, $c0
+.L_00_07d7:
+    ld a, [hl]
+    or a, a
+    jr z, .L_00_07fc
+    dec a
+    ld [hl+], a
+    jr nz, .L_00_07ee
+    ld a, [hl-]
+    ld e, a
+    ld a, [de]
+    and a, $ef
+    ld [de], a
+    inc e
+    inc e
+    inc e
+    inc e
+    ld a, [de]
+    and a, $ef
+    jr .L_00_07fb
+.L_00_07ee:
+    ld a, [hl-]
+    ld e, a
+    ld a, [de]
+    xor a, $10
+    ld [de], a
+    inc e
+    inc e
+    inc e
+    inc e
+    ld a, [de]
+    xor a, $10
+.L_00_07fb:
+    ld [de], a
+.L_00_07fc:
+    inc l
+    inc l
+    dec c
+    jr nz, .L_00_07d7
+    ret
+L_00_0802::
+    ld a, $f0
+    ld [$c530], a
+    ld a, $f2
+L_00_0809::
+    ld [$c531], a
+    ldh a, [$ff91]
+    push af
+    ld a, [$c533]
+    push af
+    ld a, c
+    ldh [$ff91], a
+    ld hl, D_01_681f
+.L_00_0819:
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_0835
+    and a, $f0
+    push hl
+    ld [$c533], a
+    ld a, [$c530]
+    ld b, a
+    ld a, $f0
+    ld [$c504], a
+    ld a, [$c531]
+    call L_00_2dd8
+    pop hl
+    jr .L_00_0819
+.L_00_0835:
+    pop af
+    ld [$c533], a
+    pop af
+    ldh [$ff91], a
+    ret
+L_00_083d::
+    ld a, [$c503]
+    inc a
+    and a, $1f
+    ld [$c503], a
+    and a, $07
+    jr nz, .L_00_088a
+    ld hl, $c00a
+    ld de, $c701
+    ld b, $13
+.L_00_0852:
+    ld a, [hl]
+    cp a, $80
+    jr c, .L_00_0882
+    cp a, $c0
+    jr nc, .L_00_0882
+    cp a, $b8
+    jr c, .L_00_0865
+    ld a, [$c511]
+    or a, a
+    jr nz, .L_00_0882
+.L_00_0865:
+    ld a, [de]
+    ld c, a
+    and a, $0f
+    jr nz, .L_00_087f
+    ld a, c
+    swap a
+    or a, c
+    ld [de], a
+    push hl
+    ld a, [hl]
+    xor a, $04
+    ld [hl+], a
+    inc l
+    inc l
+    inc l
+    ld a, [hl]
+    xor a, $04
+    ld [hl], a
+    pop hl
+    jr .L_00_0882
+.L_00_087f:
+    ld a, c
+    dec a
+    ld [de], a
+.L_00_0882:
+    ld a, l
+    add a, $08
+    ld l, a
+    inc e
+    dec b
+    jr nz, .L_00_0852
+.L_00_088a:
+    ld a, [$c503]
+    cp a, $0a
+    jr z, .L_00_0895
+    cp a, $1a
+    jr nz, .L_00_0898
+.L_00_0895:
+    call L_00_167c
+.L_00_0898:
+    ld a, [$d139]
+    or a, a
+    jr z, .L_00_08a2
+    dec a
+    ld [$d139], a
+.L_00_08a2:
+    ld a, [$d138]
+    or a, a
+    jr z, .L_00_08ac
+    dec a
+    ld [$d138], a
+.L_00_08ac:
+    ld a, [$d179]
+    or a, a
+    jr z, .L_00_08b6
+    dec a
+    ld [$d179], a
+.L_00_08b6:
+    ld a, [$d178]
+    or a, a
+    jr z, .L_00_08c0
+    dec a
+    ld [$d178], a
+.L_00_08c0:
+    ret
+L_00_08c1::
+    ld a, [$c511]
+    or a, a
+    jr z, L_00_08d5
+    ld a, [$c51d]
+    and a, $f0
+    jr z, L_00_08d5
+    swap a
+    or a, $e0
+    call L_00_064a
+L_00_08d5::
+    ld a, [$c51d]
+    ld hl, $c008
+    ld bc, $2600
+    rla
+    jr nc, .L_00_08ef
+.L_00_08e1:
+    ld a, [hl]
+    or a, a
+    jr z, .L_00_08e7
+    dec a
+    inc c
+.L_00_08e7:
+    ld [hl+], a
+    inc l
+    inc l
+    inc l
+    dec b
+    jr nz, .L_00_08e1
+    ret
+.L_00_08ef:
+    rla
+    jr nc, .L_00_0900
+.L_00_08f2:
+    ld a, [hl]
+    or a, a
+    jr z, .L_00_08f8
+    inc a
+    inc c
+.L_00_08f8:
+    ld [hl+], a
+    inc l
+    inc l
+    inc l
+    dec b
+    jr nz, .L_00_08f2
+    ret
+.L_00_0900:
+    inc hl
+    rla
+    jr nc, .L_00_0912
+.L_00_0904:
+    ld a, [hl]
+    or a, a
+    jr z, .L_00_090a
+    inc a
+    inc c
+.L_00_090a:
+    ld [hl+], a
+    inc l
+    inc l
+    inc l
+    dec b
+    jr nz, .L_00_0904
+    ret
+.L_00_0912:
+    rla
+    ret nc
+.L_00_0914:
+    ld a, [hl]
+    or a, a
+    jr z, .L_00_091a
+    dec a
+    inc c
+.L_00_091a:
+    ld [hl+], a
+    inc l
+    inc l
+    inc l
+    dec b
+    jr nz, .L_00_0914
+    ret
+L_00_0922::
+    ld e, c
+    ld a, c
+    or a, $0c
+    ld b, a
+    push de
+    ld a, [de]
+    ld c, a
+    inc e
+    ld a, [de]
+    swap a
+    or a, c
+    ldh [$ff90], a
+    inc e
+    inc e
+    ld a, [de]
+    or a, a
+    jr z, .L_00_093b
+    cp a, $ff
+    jr nz, .L_00_093d
+.L_00_093b:
+    ld a, $a0
+.L_00_093d:
+    ld l, a
+    ld h, $c0
+    ld e, b
+    ld a, [de]
+    ldh [$ff8f], a
+    pop de
+    ld a, [de]
+    ld b, a
+    inc e
+    ld a, [de]
+    dec e
+    swap a
+    or a, b
+    ld b, a
+    ld a, $ff
+    ld c, $10
+.L_00_0952:
+    ld [de], a
+    inc e
+    dec c
+    jr nz, .L_00_0952
+    call L_00_30bd
+    jp z, L_00_364e
+    ld c, $08
+    xor a, a
+.L_00_0960:
+    ld [hl+], a
+    dec c
+    jr nz, .L_00_0960
+    ret
+L_00_0965::
+    ld hl, $d100
+    ld de, $d140
+    ld c, $40
+.L_00_096d:
+    ld a, [hl]
+    ld b, a
+    ld a, [de]
+    ld [hl+], a
+    ld a, b
+    ld [de], a
+    inc e
+    dec c
+    jr nz, .L_00_096d
+    ld a, [$c51c]
+    xor a, $ff
+    ld [$c51c], a
+    ret
+L_00_0980::
+    ld hl, $c002
+    ld a, [hl+]
+    and a, $f0
+    cp a, $e0
+    jr nz, .L_00_09af
+    ld a, [$d13c]
+    or a, a
+    jr z, .L_00_0996
+    dec a
+    ld [$d13c], a
+    jr nz, L_00_09b3
+.L_00_0996:
+    ld a, [$d13a]
+    and a, $ef
+    ld c, l
+    ld [hl+], a
+    inc l
+    inc l
+    inc l
+    ld [hl], a
+    ld l, c
+    dec l
+    ld a, [$d13b]
+    ld [hl+], a
+    inc l
+    inc l
+    inc l
+    xor a, $02
+    ld [hl], a
+    jr L_00_09b3
+.L_00_09af:
+    xor a, a
+    ld [$d13c], a
+L_00_09b3::
+    ld a, [$d003]
+    or a, a
+    jr z, .L_00_09e8
+    add a, $02
+    ld l, a
+    ld h, $c0
+    ld a, [hl+]
+    and a, $f0
+    cp a, $bc
+    jr nz, .L_00_09e8
+    ld a, [$d17c]
+    or a, a
+    jr z, .L_00_09d0
+    dec a
+    ld [$d17c], a
+    ret nz
+.L_00_09d0:
+    ld a, [$d17a]
+    and a, $ef
+    ld c, l
+    ld [hl+], a
+    inc l
+    inc l
+    inc l
+    ld [hl], a
+    ld l, c
+    dec l
+    ld a, [$d17b]
+    ld [hl+], a
+    inc l
+    inc l
+    inc l
+    xor a, $02
+    ld [hl], a
+    ret
+.L_00_09e8:
+    xor a, a
+    ld [$d17c], a
+    ret
+L_00_09ed::
+    ldh a, [rSCY]
+    add a, $40
+    and a, $f0
+    ld c, a
+    ldh a, [rSCX]
+    add a, $40
+    swap a
+    and a, $0f
+    or a, c
+    ldh [$ff91], a
+    ldh [$ff97], a
+    ret
+L_00_0a02::
+    push af
+    ld a, [$c510]
+    cp a, $80
+    jr nz, .L_00_0a13
+    pop af
+    ld [$c50b], a
+    ld a, $01
+    jp L_01_46c8
+.L_00_0a13:
+    pop af
+L_00_0a14::
+    sub a, $23
+    ld b, a
+    ld c, a
+    ld a, $01
+.L_00_0a1a:
+    rrca
+    dec c
+    jr nz, .L_00_0a1a
+    ld c, a
+    ld a, [$d135]
+    and a, c
+    jp nz, .L_00_0afa
+    push bc
+    ld a, [$c51c]
+    or a, a
+    jr z, .L_00_0a32
+    ld [$c51e], a
+    jr .L_00_0a4f
+.L_00_0a32:
+    push bc
+    call L_00_3b27
+    pop bc
+    call L_00_3f9c
+    ld d, $fe
+    call L_00_034a
+    ld a, $01
+    ld [rROMB], a
+    pop bc
+    push bc
+    ld a, b
+    ldh [$ff8f], a
+    ld hl, D_01_7ef1
+    call L_00_01c2
+.L_00_0a4f:
+    pop bc
+    push bc
+    ld de, $9d05
+    ld a, $2e
+    and a, c
+    jr z, .L_00_0a79
+    ld a, [$d128]
+    cp a, $4f
+    jr z, .L_00_0a79
+    add a, $08
+    cp a, $50
+    jr c, .L_00_0a68
+    ld a, $4f
+.L_00_0a68:
+    ld [$d128], a
+    ld a, $01
+    call L_00_0b02
+    ld a, [$d121]
+    add a, $03
+    daa
+    ld [$d121], a
+.L_00_0a79:
+    pop bc
+    push bc
+    ld a, $96
+    and a, c
+    jr z, .L_00_0aa0
+    ld a, [$d12a]
+    cp a, $4f
+    jr z, .L_00_0aa0
+    add a, $08
+    cp a, $50
+    jr c, .L_00_0a8f
+    ld a, $4f
+.L_00_0a8f:
+    ld [$d12a], a
+    ld a, $02
+    call L_00_0b02
+    ld a, [$d122]
+    add a, $03
+    daa
+    ld [$d122], a
+.L_00_0aa0:
+    pop bc
+    push bc
+    ld a, $5a
+    and a, c
+    jr z, .L_00_0ac5
+    ld a, [$d132]
+    cp a, $ff
+    jr z, .L_00_0ac5
+    add a, $33
+    jr nc, .L_00_0ab4
+    ld a, $ff
+.L_00_0ab4:
+    ld [$d132], a
+    ld a, $03
+    call L_00_0b02
+    ld a, [$d123]
+    add a, $03
+    daa
+    ld [$d123], a
+.L_00_0ac5:
+    ld a, [$d128]
+    ld [$d127], a
+    ld a, [$d12a]
+    ld [$d129], a
+    ld a, [$c51c]
+    ld de, $1000
+    call L_00_3e46
+    ld a, [$c51c]
+    or a, a
+    jr nz, .L_00_0af9
+    call L_00_138b
+    call L_00_13e8
+    call L_00_2b7e
+    ld a, $8f
+    ldh [rLCDC], a
+    call L_00_137c
+    call L_00_01b5
+    call L_00_3b4b
+    call L_00_035e
+.L_00_0af9:
+    pop bc
+.L_00_0afa:
+    ld a, [$d135]
+    or a, c
+    ld [$d135], a
+    ret
+L_00_0b02::
+    ldh [$ff8f], a
+    ld a, [$c51c]
+    or a, a
+    ret nz
+    push de
+    ld hl, D_01_7f63
+    call L_00_01c2
+    pop de
+    ld a, e
+    add a, $40
+    ld e, a
+    ret
+L_00_0b16::
+    ldh a, [$ff96]
+    bit 7, a
+    jr nz, .L_00_0b1d
+    ret
+.L_00_0b1d:
+    and a, $0f
+    ld hl, $c5b0
+    add a, l
+    ld l, a
+    ld a, [$d120]
+    ld [$c7df], a
+    ld a, [hl]
+    cp a, $24
+    jr c, .L_00_0b3d
+    cp a, $2c
+    jr nc, .L_00_0b3d
+    push hl
+    call L_00_0a02
+    pop hl
+    ld e, $00
+    jp L_00_0c76
+.L_00_0b3d:
+    ld a, [$c511]
+    or a, a
+    jr nz, .L_00_0b61
+    ld a, [hl]
+    bit 7, a
+    jr z, .L_00_0b61
+    and a, $7f
+    add a, $71
+    ld c, a
+    ld a, $55
+    adc a, $00
+    ld b, a
+    ld a, [bc]
+    ld c, a
+    ld a, [$d120]
+    cp a, c
+    ret c
+    sub a, c
+    daa
+    ld [$d120], a
+    call L_00_040f
+.L_00_0b61:
+    ld a, [$d124]
+    ld b, a
+    ld a, [$d134]
+    ld d, a
+    ld a, [hl]
+    and a, $7f
+    cp a, d
+    jp z, .L_00_0bf4
+    call L_00_35f6
+    ld a, d
+    or a, a
+    jr z, .L_00_0b83
+    ld a, [$d124]
+    cp a, b
+    jr z, .L_00_0bf4
+    ld de, $d134
+    jp .L_00_0c57
+.L_00_0b83:
+    ld a, [hl]
+    and a, $7f
+    cp a, $1d
+    jr z, .L_00_0b9d
+    cp a, $1e
+    jr z, .L_00_0b9d
+    cp a, $1f
+    jr z, .L_00_0b9d
+    cp a, $2e
+    jr nz, .L_00_0bb8
+    ld a, [$c53d]
+    or a, a
+    ret nz
+    ld a, $2e
+.L_00_0b9d:
+    ld e, $20
+    push hl
+    ld hl, $d100
+.L_00_0ba3:
+    cp a, [hl]
+    jr z, .L_00_0bb6
+    inc l
+    dec e
+    jr nz, .L_00_0ba3
+    ld hl, $d126
+    cp a, [hl]
+    jr z, .L_00_0bb6
+    dec l
+    cp a, [hl]
+    pop hl
+    jr nz, .L_00_0bb8
+    ret
+.L_00_0bb6:
+    pop hl
+    ret
+.L_00_0bb8:
+    ld e, $01
+    cp a, $35
+    ret z
+    cp a, $22
+    jr z, .L_00_0be7
+    cp a, $23
+    jr z, .L_00_0be7
+    cp a, $2f
+    jr z, .L_00_0be7
+    cp a, $09
+    jr z, .L_00_0c3d
+    ld e, $05
+    cp a, $15
+    jr z, .L_00_0c3d
+    cp a, $10
+    jr z, .L_00_0bfd
+    cp a, $14
+    jr z, .L_00_0c1d
+    ld de, $d126
+    ld a, [de]
+    inc a
+    jr z, .L_00_0c57
+    dec e
+    ld a, [de]
+    inc a
+    jr z, .L_00_0c57
+.L_00_0be7:
+    ld de, $d100
+    ld c, $20
+.L_00_0bec:
+    ld a, [de]
+    inc a
+    jr z, .L_00_0c57
+    inc e
+    dec c
+    jr nz, .L_00_0bec
+.L_00_0bf4:
+    ld a, [$c7df]
+    ld [$d120], a
+    jp L_00_040f
+.L_00_0bfd:
+    ld a, [$d128]
+    ld c, a
+    ld a, [$d127]
+    add a, $08
+    cp a, c
+    jr c, .L_00_0c0a
+    ld a, c
+.L_00_0c0a:
+    ld [$d127], a
+    push hl
+    call L_00_138b
+    ld e, $01
+    call L_00_3e41
+    pop hl
+    ld e, $00
+    ld a, $11
+    jr .L_00_0c73
+.L_00_0c1d:
+    ld a, [$d12a]
+    ld c, a
+    ld a, [$d129]
+    add a, $08
+    cp a, c
+    jr c, .L_00_0c2a
+    ld a, c
+.L_00_0c2a:
+    ld [$d129], a
+    push hl
+    call L_00_13e8
+    ld e, $01
+    call L_00_3e41
+    pop hl
+    ld e, $00
+    ld a, $17
+    jr .L_00_0c73
+.L_00_0c3d:
+    ld a, [$d120]
+    add a, e
+    daa
+    jr nc, .L_00_0c46
+    ld a, $99
+.L_00_0c46:
+    ld [$d120], a
+    push de
+    call L_00_040f
+    pop de
+    call L_00_3e41
+    ld e, $00
+    ld a, $10
+    jr .L_00_0c73
+.L_00_0c57:
+    ld a, [hl]
+    ld b, $0e
+    bit 7, a
+    jr z, .L_00_0c62
+    ld b, $0f
+    and a, $7f
+.L_00_0c62:
+    ld [de], a
+    push de
+    add a, $b1
+    ld e, a
+    ld a, $7e
+    adc a, $00
+    ld d, a
+    ld a, [de]
+    ld e, a
+    call L_00_3e41
+    pop de
+    ld a, b
+.L_00_0c73:
+    call L_00_043d
+L_00_0c76::
+    push de
+    ld a, $ff
+    ld [hl], a
+    ldh a, [$ff91]
+    ld d, a
+    ld b, $c6
+    ld hl, D_01_6812
+.L_00_0c82:
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_0c92
+    add a, d
+    ld c, a
+    ld a, [bc]
+    or a, a
+    jr z, .L_00_0c92
+    cp a, $0a
+    jr z, .L_00_0c92
+    jr .L_00_0c82
+.L_00_0c92:
+    ld d, a
+    ld bc, $10a0
+.L_00_0c96:
+    ldh a, [c]
+    cp a, d
+    jr z, .L_00_0cad
+    inc c
+    dec b
+    jr nz, .L_00_0c96
+    ld bc, $10a0
+.L_00_0ca1:
+    ldh a, [c]
+    or a, a
+    jr z, .L_00_0cad
+    cp a, $0a
+    jr z, .L_00_0cad
+    inc c
+    dec b
+    jr nz, .L_00_0ca1
+.L_00_0cad:
+    ld b, a
+    ld a, c
+    and a, $0f
+    rlca
+    rlca
+    ld d, a
+    ldh a, [$ff91]
+    ld l, a
+    ld h, $c6
+    ld a, [hl]
+    and a, $40
+    or a, b
+    ld [hl], a
+    ld b, a
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_0ce0
+    ld a, [$c51c]
+    or a, a
+    jr nz, .L_00_0ce0
+    ld a, [$c510]
+    cp a, $80
+    jr z, .L_00_0ce0
+    ldh a, [$ff96]
+    and a, $0f
+    or a, $d0
+    call L_00_064a
+    ldh a, [$ff91]
+    call L_00_064a
+.L_00_0ce0:
+    call L_00_0680
+    ld a, [hl]
+    ld e, a
+    ld a, d
+    push hl
+    call L_00_066b
+    push de
+    call L_00_35e9
+    pop de
+    pop hl
+    ld a, h
+    sub a, $29
+    ld h, a
+    call L_00_02dc
+    ld a, [hl]
+    cp a, e
+    jr nz, .L_00_0cff
+    ld a, d
+    call L_00_066b
+.L_00_0cff:
+    pop de
+    ld a, e
+    and a, $f0
+    cp a, $20
+    ret nz
+    jp L_00_04c1
+L_00_0d09::
+    ld d, a
+    ld a, b
+    or a, a
+    ret z
+    ld b, d
+    cp a, $ff
+    jr nz, .L_00_0d1f
+.L_00_0d12:
+    call L_00_030f
+    ld e, a
+    ld d, $c6
+    ld a, [de]
+    call L_00_055c
+    jr z, .L_00_0d12
+    ld a, e
+.L_00_0d1f:
+    ld e, a
+    ld a, b
+    and a, $7f
+    cp a, $7f
+    jp z, L_00_0e72
+    cp a, $68
+    jp nc, L_00_0db4
+    cp a, $48
+    jr c, L_00_0d6b
+    ld l, a
+    ld d, $c6
+    ld a, [de]
+    and a, $bf
+    jr z, .L_00_0d3d
+    cp a, $0a
+    jr nz, .L_00_0d12
+.L_00_0d3d:
+    ld bc, $5533
+    ld a, [$c55c]
+    or a, a
+    jr z, .L_00_0d49
+    ld bc, $5553
+.L_00_0d49:
+    ld a, l
+    sub a, $48
+    add a, c
+    ld c, a
+    ld a, b
+    adc a, $00
+    ld b, a
+    ld a, [bc]
+    ld b, a
+    ld l, e
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_0d68
+    ld a, $f6
+    call L_00_064a
+    ld a, l
+    call L_00_064a
+    ld a, b
+    call L_00_064a
+.L_00_0d68:
+    jp L_00_1445
+L_00_0d6b::
+    ld b, a
+    ld c, $00
+    ld hl, $d000
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_0d7a
+    ld l, $10
+    inc c
+.L_00_0d7a:
+    ld a, [hl]
+    inc a
+    jr z, .L_00_0d7f
+    inc c
+.L_00_0d7f:
+    ld a, l
+    add a, $10
+    ld l, a
+    jr nz, .L_00_0d7a
+    ld a, c
+    ld [$c526], a
+    ld a, [$c55c]
+    ld [$c509], a
+    ld a, b
+    push bc
+    push de
+    call L_00_2821
+    pop de
+    pop bc
+    ld a, [$c511]
+    or a, a
+    ret z
+    ld a, [$c510]
+    cp a, $81
+    ret nz
+    ld a, [$c526]
+    cp a, c
+    ret z
+    ld a, $ab
+    call L_00_064a
+    ld a, e
+    call L_00_064a
+    ld a, b
+    jp L_00_064a
+L_00_0db4::
+    ld l, a
+    ld bc, $7e23
+    ld a, [$c55c]
+    or a, a
+    jr z, .L_00_0dc1
+    ld bc, $7e3a
+.L_00_0dc1:
+    ld a, l
+    sub a, $68
+    add a, c
+    ld l, a
+    ld a, b
+    adc a, $00
+    ld h, a
+    ld a, [hl]
+    ld [$c535], a
+    rrca
+    and a, $06
+    add a, $5f
+    ld c, a
+    ld a, $7e
+    adc a, $00
+    ld b, a
+    ld a, [bc]
+    ld l, a
+    inc bc
+    ld a, [bc]
+    ld h, a
+    ld d, e
+.L_00_0ddf:
+    push hl
+    push de
+    ldh a, [$ff91]
+    push af
+    ld a, [$c533]
+    push af
+    ld a, e
+    ldh [$ff91], a
+    ld a, [$c535]
+    ld b, $f0
+    bit 5, a
+    jr z, .L_00_0df6
+    set 2, b
+.L_00_0df6:
+    ld c, a
+    rlca
+    rlca
+    and a, $03
+    ld d, a
+    inc d
+    ld a, $08
+.L_00_0dff:
+    rlca
+    dec d
+    jr nz, .L_00_0dff
+    ld [$c533], a
+    ld a, $f0
+    ld [$c504], a
+    ld a, c
+    and a, $13
+    ld c, $01
+    cp a, $01
+    jr nz, .L_00_0e15
+    inc c
+.L_00_0e15:
+    cp a, $02
+    jr nz, .L_00_0e1b
+    ld c, $06
+.L_00_0e1b:
+    cp a, $03
+    jr nz, .L_00_0e21
+    ld c, $07
+.L_00_0e21:
+    cp a, $10
+    jr nz, .L_00_0e27
+    ld c, $13
+.L_00_0e27:
+    cp a, $11
+    jr nz, .L_00_0e2d
+    ld c, $78
+.L_00_0e2d:
+    cp a, $12
+    jr nz, .L_00_0e33
+    ld c, $17
+.L_00_0e33:
+    cp a, $13
+    jr nz, .L_00_0e39
+    ld c, $7b
+.L_00_0e39:
+    ld a, c
+    call L_00_2dd8
+    pop af
+    ld [$c533], a
+    pop af
+    ldh [$ff91], a
+    pop de
+    pop hl
+    ld a, [$c535]
+    ld c, a
+    and a, $80
+    rrca
+    xor a, c
+    ld c, a
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_0e71
+    bit 6, c
+    jr z, .L_00_0e59
+    cpl
+    inc a
+.L_00_0e59:
+    bit 7, c
+    jr z, .L_00_0e6c
+    ld c, a
+    bit 7, c
+    jr z, .L_00_0e64
+    cpl
+    inc a
+.L_00_0e64:
+    swap a
+    bit 7, c
+    jr z, .L_00_0e6c
+    cpl
+    inc a
+.L_00_0e6c:
+    add a, d
+    ld e, a
+    jp .L_00_0ddf
+.L_00_0e71:
+    ret
+L_00_0e72::
+    bit 3, e
+    jp nz, .L_00_0eff
+    ld a, e
+    and a, $07
+    add a, $51
+    ld c, a
+    ld a, $7e
+    adc a, $00
+    ld b, a
+    ld a, [bc]
+    ld c, a
+    ld hl, $d009
+.L_00_0e87:
+    ld a, [hl]
+    cp a, c
+    jr z, .L_00_0e8f
+    bit 7, c
+    jr z, .L_00_0eaf
+.L_00_0e8f:
+    dec l
+    ld a, [hl+]
+    inc a
+    jr z, .L_00_0eaf
+    push hl
+    ld a, l
+    sub a, $06
+    ld l, a
+    ld a, [hl]
+    pop hl
+    inc a
+    jr z, .L_00_0eaf
+    dec a
+    jr nz, .L_00_0eb8
+    push hl
+    ld a, l
+    and a, $f0
+    ld l, a
+    ld b, $10
+    ld a, $ff
+.L_00_0eaa:
+    ld [hl+], a
+    dec b
+    jr nz, .L_00_0eaa
+    pop hl
+.L_00_0eaf:
+    ld a, l
+    add a, $10
+    ld l, a
+    cp a, $09
+    jr nz, .L_00_0e87
+    ret
+.L_00_0eb8:
+    ld b, a
+    call L_00_30bd
+    jr nz, .L_00_0eaf
+    push hl
+    push de
+    ld d, $c0
+    ld a, [hl]
+    ld e, b
+    call L_00_1705
+    ld b, l
+    ld a, [de]
+    ld [hl+], a
+    inc e
+    ld a, [de]
+    ld [hl+], a
+    ld a, $08
+    ld [hl+], a
+    inc l
+    inc e
+    inc e
+    inc e
+    ld a, [de]
+    ld [hl+], a
+    inc e
+    ld a, [de]
+    ld [hl+], a
+    ld a, $0a
+    ld [hl+], a
+    ld a, b
+    pop de
+    ld [de], a
+    inc e
+    pop hl
+    push hl
+    ld a, l
+    and a, $f0
+    ld l, a
+    ld a, [hl+]
+    ld [de], a
+    inc e
+    ld a, [hl+]
+    ld [de], a
+    inc e
+    xor a, a
+    ld [de], a
+    inc e
+    ld [de], a
+    inc e
+    ld a, $04
+    ld [de], a
+    inc e
+    ld a, $16
+    ld [de], a
+    inc e
+    ld a, $07
+    ld [de], a
+    pop hl
+    jr .L_00_0eaf
+.L_00_0eff:
+    ld a, e
+    and a, $07
+    add a, a
+    add a, $55
+    ld c, a
+    ld a, $7e
+    adc a, $00
+    ld b, a
+    ld a, [bc]
+    ld l, a
+    inc bc
+    ld a, [bc]
+    ld b, a
+    ld c, l
+    ld hl, $d00a
+.L_00_0f14:
+    ld a, [hl-]
+    rlca
+    jr c, .L_00_0f31
+    ld a, [hl]
+    cp a, c
+    jr z, .L_00_0f20
+    bit 7, c
+    jr z, .L_00_0f24
+.L_00_0f20:
+    ld a, b
+    ld [hl], a
+    jr .L_00_0f29
+.L_00_0f24:
+    cp a, b
+    jr nz, .L_00_0f31
+    ld a, c
+    ld [hl], a
+.L_00_0f29:
+    push hl
+    ld a, l
+    add a, $05
+    ld l, a
+    xor a, a
+    ld [hl], a
+    pop hl
+.L_00_0f31:
+    ld a, l
+    add a, $11
+    ld l, a
+    cp a, $0a
+    jr nz, .L_00_0f14
+    ret
+L_00_0f3a::
+    call L_00_01b5
+    ld a, $ff
+    ld [$c547], a
+    ld hl, $9d46
+    ld e, $33
+    ld a, [$d133]
+    add a, $68
+    ld d, a
+    call L_00_2bd5
+    ld hl, $c900
+    ld de, $8c00
+    ld b, $04
+    call L_00_2bc9
+    ld hl, D_01_6440
+    ld de, $5400
+    ld bc, $c008
+    ld a, [$d135]
+    ldh [$ff8f], a
+.L_00_0f69:
+    ld a, $03
+    ld [rROMB], a
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_0fdb
+    push hl
+    push bc
+    push af
+    swap a
+    ld h, a
+    and a, $f0
+    ld l, a
+    ld a, h
+    and a, $0f
+    or a, $80
+    ld h, a
+    push de
+    ldh a, [$ff8f]
+    rlca
+    ldh [$ff8f], a
+    jr c, .L_00_0f91
+    ld a, $01
+    ld [rROMB], a
+    ld de, D_01_689b
+.L_00_0f91:
+    call L_00_01a9
+    pop de
+    ld a, e
+    add a, $40
+    ld e, a
+    ld a, $00
+    adc a, d
+    ld d, a
+    pop af
+    pop hl
+    ld c, a
+    ld a, l
+    sub a, $08
+    rrca
+    rrca
+    rrca
+    cp a, $05
+    jr c, .L_00_0fbc
+    rlca
+    add a, $e5
+    push hl
+    ld l, a
+    ld h, $9d
+    ld a, c
+    call L_00_066b
+    pop hl
+    ld a, l
+    add a, $08
+    ld l, a
+    jr .L_00_0fd6
+.L_00_0fbc:
+    inc a
+    swap a
+    ld b, a
+    ld a, $88
+    ld [hl+], a
+    ld a, b
+    ld [hl+], a
+    ld a, c
+    ld [hl+], a
+    xor a, a
+    ld [hl+], a
+    ld a, $88
+    ld [hl+], a
+    ld a, b
+    add a, $08
+    ld [hl+], a
+    ld a, c
+    add a, $02
+    ld [hl+], a
+    xor a, a
+    ld [hl+], a
+.L_00_0fd6:
+    ld b, h
+    ld c, l
+    pop hl
+    jr .L_00_0f69
+.L_00_0fdb:
+    ld de, D_03_4e00
+    ld hl, $8000
+    call L_00_01a9
+    ld a, $01
+    ld [rROMB], a
+    ld hl, $9d24
+    ld de, $9dc4
+    ld c, $10
+    ld a, $02
+    ld [hl+], a
+    ld [de], a
+    inc e
+    inc a
+    ld [$9d35], a
+    ld [$9dd5], a
+    ld a, $08
+.L_00_0fff:
+    ld [hl+], a
+    ld [de], a
+    inc e
+    dec c
+    jr nz, .L_00_0fff
+    ld a, [$d134]
+    cp a, $ff
+    jr z, .L_00_1027
+    call L_00_2cfa
+    ld a, $03
+    ld [rROMB], a
+    ld hl, $8bc0
+    call L_00_01a9
+    ld a, $01
+    ld [rROMB], a
+    ld a, $bc
+    ld hl, $9d6b
+    call L_00_066b
+.L_00_1027:
+    ld l, $03
+    ld bc, $d100
+.L_00_102c:
+    ld a, [bc]
+    push bc
+    ld de, D_01_689b
+    cp a, $ff
+    jr z, .L_00_103d
+    call L_00_2cfa
+    ld a, $03
+    ld [rROMB], a
+.L_00_103d:
+    push hl
+    ld h, $88
+    bit 5, l
+    jr nz, .L_00_1046
+    ld h, $90
+.L_00_1046:
+    ld a, l
+    rrca
+    rrca
+    ld l, a
+    and a, $07
+    add a, h
+    ld h, a
+    ld a, l
+    and a, $c0
+    ld l, a
+    ld b, $40
+.L_00_1054:
+    ld a, [de]
+    ld [hl+], a
+    inc de
+    dec b
+    jr nz, .L_00_1054
+    ld a, $01
+    ld [rROMB], a
+    ld a, c
+    and a, $07
+    rlca
+    add a, $25
+    ld l, a
+    ld a, $9c
+    adc a, $00
+    ld h, a
+    ld a, c
+    and a, $f8
+    rlca
+    rlca
+    rlca
+    ld b, a
+    and a, $03
+    ld c, a
+    ld a, b
+    and a, $c0
+    add a, l
+    ld l, a
+    ld a, h
+    adc a, c
+    ld h, a
+    pop de
+    push de
+    ld a, e
+    rlca
+    rlca
+    call L_00_066b
+    pop hl
+    inc l
+    pop bc
+    inc c
+    ld a, $20
+    cp a, c
+    jr nz, .L_00_102c
+    ld hl, D_01_7fdc
+    call L_00_01c2
+    ld de, $9dae
+    ld hl, $d180
+    call L_00_06bd
+    xor a, a
+    ld [$c002], a
+    ld a, $02
+    ld [$c006], a
+    ld a, $8f
+    ldh [rLCDC], a
+    xor a, a
+L_00_10ab::
+    and a, $1f
+    ldh [$ff8f], a
+    ldh a, [$ff8f]
+    ld b, a
+    and a, $07
+    rlca
+    rlca
+    rlca
+    rlca
+    add a, $10
+    ld [$c001], a
+    add a, $08
+    ld [$c005], a
+    ld a, b
+    and a, $f8
+    rrca
+    rlca
+    rlca
+    add a, $18
+    ld [$c000], a
+    ld [$c004], a
+    call L_00_02dc
+    call $ff80
+L_00_10d6::
+    call L_00_02dc
+    call L_00_0720
+    call L_00_0153
+    ldh a, [$ff8d]
+    ld b, a
+    ldh a, [$ff8f]
+    rl b
+    jr nc, .L_00_10ec
+    add a, $08
+    jr L_00_10ab
+.L_00_10ec:
+    rl b
+    jr nc, .L_00_10f4
+    sub a, $08
+    jr L_00_10ab
+.L_00_10f4:
+    rl b
+    jr nc, .L_00_10fb
+    dec a
+    jr L_00_10ab
+.L_00_10fb:
+    rl b
+    jr nc, .L_00_1102
+    inc a
+    jr L_00_10ab
+.L_00_1102:
+    rl b
+    jr nc, L_00_1124
+L_00_1106::
+    call L_00_078f
+    ld a, $03
+    ld [rROMB], a
+    call L_03_7368
+    ld a, $01
+    ld [rROMB], a
+    ld de, $c900
+    ld hl, $8c00
+    ld b, $04
+    call L_00_2bc9
+    jp L_00_035e
+L_00_1124::
+    rl b
+    jp nc, .L_00_11b4
+    ld e, a
+    ld d, $d1
+.L_00_112c:
+    ldh a, [$ff91]
+    ld l, a
+    ld h, $c6
+    ld a, [hl]
+    and a, $bf
+    cp a, $0a
+    jr z, .L_00_113b
+    or a, a
+    jr nz, .L_00_1149
+.L_00_113b:
+    ld bc, $c5b0
+.L_00_113e:
+    ld a, [bc]
+    cp a, $ff
+    jr z, .L_00_114c
+    inc c
+    ld a, c
+    cp a, $bf
+    jr nz, .L_00_113e
+.L_00_1149:
+    jp L_00_10d6
+.L_00_114c:
+    ld a, [de]
+    cp a, $ff
+    jr z, .L_00_1149
+    cp a, $36
+    jr z, .L_00_1149
+    push de
+    cp a, $2f
+    jr nz, .L_00_115c
+    ld a, $35
+.L_00_115c:
+    ld [bc], a
+    ld [$c547], a
+    push af
+    ld a, $ff
+    ld [de], a
+    ld a, c
+    sub a, $b0
+    ld b, a
+    ld c, a
+    ld a, [hl]
+    and a, $40
+    or a, c
+    or a, $80
+    ld [hl], a
+    call L_00_0680
+    ld a, b
+    add a, $10
+    rlca
+    rlca
+    ld c, a
+    push hl
+    call L_00_066b
+    pop hl
+    ld a, h
+    sub a, $29
+    ld h, a
+    call L_00_02dc
+    ld a, c
+    call L_00_066b
+    pop af
+    call L_00_2cfa
+    ld a, b
+    rrca
+    rrca
+    ld l, a
+    and a, $3f
+    ld h, a
+    ld a, l
+    and a, $c0
+    ld l, a
+    ld a, h
+    add a, $dc
+    ld h, a
+    ld c, $40
+    call L_00_02dc
+    ld a, $03
+    ld [rROMB], a
+.L_00_11a6:
+    ld a, [de]
+    ld [hl+], a
+    inc de
+    dec c
+    jr nz, .L_00_11a6
+    ld a, $01
+    ld [rROMB], a
+    jp .L_00_1201
+.L_00_11b4:
+    ld hl, $d125
+    rl b
+    jr nc, .L_00_121e
+.L_00_11bb:
+    ld e, a
+    ld d, $d1
+    ld a, [de]
+    cp a, $36
+    jp z, L_00_3f06
+    cp a, $2f
+    jp z, .L_00_112c
+    cp a, $22
+    jr nz, .L_00_11db
+    push de
+    ld a, [$d128]
+    ld [$d127], a
+    call L_00_138b
+    ld a, $1d
+    jr .L_00_11eb
+.L_00_11db:
+    cp a, $23
+    jr nz, .L_00_11f7
+    push de
+    ld a, [$d12a]
+    ld [$d129], a
+    call L_00_13e8
+    ld a, $1e
+.L_00_11eb:
+    call L_00_042d
+    call L_00_2b7e
+    pop de
+    ld a, $ff
+    ld [de], a
+    jr .L_00_1202
+.L_00_11f7:
+    ld a, [hl]
+    ld c, a
+    ld a, [de]
+    ld [hl], a
+    ld a, c
+    ld [de], a
+    push de
+    call L_00_04c1
+.L_00_1201:
+    pop de
+.L_00_1202:
+    ld a, e
+    add a, $03
+    rrca
+    rrca
+    ld h, a
+    and a, $c0
+    ld l, a
+    ld a, h
+    and a, $3f
+    add a, $90
+    cp a, $98
+    jr c, .L_00_1216
+    sub a, $10
+.L_00_1216:
+    ld h, a
+    ld a, [de]
+    call L_00_04d5
+.L_00_121b:
+    jp L_00_10d6
+.L_00_121e:
+    ld hl, $d126
+    rl b
+    jr nc, .L_00_121b
+    jr .L_00_11bb
+L_00_1227::
+    ld a, [$c528]
+    or a, a
+    ret z
+    ld d, a
+    add a, $09
+    ld l, a
+    xor a, a
+    ld [$c528], a
+    ld h, $d0
+    ld a, [hl]
+    cp a, $ff
+    ret z
+    bit 7, a
+    ret z
+    ld b, a
+    ld l, d
+    ld a, [hl-]
+    swap a
+    ld c, a
+    ld a, [hl]
+    or a, c
+    ldh [$ff8f], a
+    ld a, b
+    push af
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_126d
+    ld a, [$c51c]
+    or a, a
+    jr z, .L_00_1263
+    ld a, $cf
+    call L_00_064a
+    pop af
+    call L_00_064a
+    ldh a, [$ff8f]
+    jp L_00_064a
+.L_00_1263:
+    call L_00_3b27
+    pop af
+    call L_00_126e
+    jp L_00_3b4b
+.L_00_126d:
+    pop af
+L_00_126e::
+    and a, $7f
+    ld [$c535], a
+    ld b, a
+    rlca
+    add a, $f9
+    ld e, a
+    ld a, $69
+    adc a, $00
+    ld d, a
+    ld c, $04
+    ld a, b
+    cp a, $12
+    jr c, .L_00_1286
+    ld c, $06
+.L_00_1286:
+    ld a, c
+    ld [$c7e7], a
+    ld a, $04
+    ld [rROMB], a
+    ld a, [de]
+    ld l, a
+    inc de
+    ld a, [de]
+    ld h, a
+    ld a, [$c7e7]
+    ld [rROMB], a
+    ld a, [hl+]
+    ld d, a
+    push hl
+.L_00_129d:
+    ld a, [hl+]
+    or a, a
+    jr nz, .L_00_129d
+    ldh a, [$ff8f]
+    ld c, a
+.L_00_12a4:
+    ld a, [hl+]
+    cp a, $ff
+    jr z, .L_00_12b2
+    cp a, c
+    jr z, .L_00_12b2
+.L_00_12ac:
+    ld a, [hl+]
+    or a, a
+    jr nz, .L_00_12ac
+    jr .L_00_12a4
+.L_00_12b2:
+    ld a, $01
+    ld [rROMB], a
+    pop bc
+    push de
+    push hl
+    push bc
+    ld e, $33
+    ld a, d
+    add a, $66
+    ld d, a
+    ld hl, $9c46
+    call L_00_034a
+    ld a, $01
+    ld [rROMB], a
+    ld c, $08
+    ld hl, D_01_7e1b
+    ld a, [$d135]
+    ld b, a
+.L_00_12d5:
+    ld a, [hl+]
+    and a, b
+    jr nz, .L_00_12dc
+    dec c
+    jr nz, .L_00_12d5
+.L_00_12dc:
+    ld a, c
+    cp a, $08
+    jr nz, .L_00_12f2
+    ld a, b
+    cp a, $ff
+    jr z, .L_00_12f2
+    ld hl, D_01_7e22
+    ld c, $00
+.L_00_12eb:
+    ld a, [hl-]
+    and a, b
+    jr z, .L_00_12f2
+    inc c
+    jr nz, .L_00_12eb
+.L_00_12f2:
+    ld a, c
+    inc a
+    ldh [$ff8f], a
+    ld a, [$c7e7]
+    ld [rROMB], a
+    pop hl
+    ld bc, $6a35
+    ld de, $c000
+    call L_00_18db
+    ld de, $9c6c
+    call L_00_01c2
+    pop hl
+    ld bc, $6a35
+    ld de, $c000
+    call L_00_18db
+    ld de, $9d05
+    call L_00_01c2
+    ld a, $01
+    ld [rROMB], a
+    ld a, $8f
+    ldh [rLCDC], a
+    call L_00_01b5
+    ld a, [$c535]
+    or a, a
+    jr nz, .L_00_1369
+    ld a, [$c511]
+    or a, a
+    jr nz, .L_00_1369
+    ld hl, $d208
+.L_00_1337:
+    ld [hl], a
+    inc l
+    jr nz, .L_00_1337
+.L_00_133b:
+    ld hl, $9de5
+.L_00_133e:
+    call L_00_02dc
+    ld a, $0a
+    ld [hl], a
+    push hl
+    call L_00_137c
+    pop hl
+    and a, $08
+    jr nz, .L_00_135f
+    call L_00_01b5
+    call L_00_02dc
+    xor a, a
+    ld [hl], a
+    ld a, l
+    cp a, $e5
+    jr nz, .L_00_133b
+    ld hl, $9e05
+    jr .L_00_133e
+.L_00_135f:
+    ld a, l
+    cp a, $e5
+    jr z, .L_00_136c
+    ld [$c7e0], a
+    jr .L_00_136c
+.L_00_1369:
+    call L_00_137c
+.L_00_136c:
+    call L_00_01b5
+    call L_00_035e
+    pop de
+    ld a, d
+    cp a, $09
+    ret nz
+    ld a, $22
+    jp L_00_15c3
+L_00_137c::
+    call L_00_02dc
+    call L_00_0720
+    call L_00_0153
+    ldh a, [$ff8c]
+    or a, a
+    ret nz
+    jr L_00_137c
+L_00_138b::
+    call L_00_02dc
+L_00_138e::
+    ld a, [$c51c]
+    or a, a
+    jr z, .L_00_139f
+    ld a, $f0
+    call L_00_064a
+    ld a, [$d127]
+    jp L_00_064a
+.L_00_139f:
+    ld hl, $9d00
+    ld a, [$d128]
+    add a, $07
+    rrca
+    rrca
+    rrca
+    and a, $0f
+    ld b, a
+    inc b
+    ld c, $0a
+    ld d, a
+    ld a, $0a
+    sub a, d
+    jr z, .L_00_13c6
+    ld d, a
+.L_00_13b7:
+    ld a, $e6
+    ld [hl], a
+    ld a, l
+    add a, $20
+    ld l, a
+    ld a, $00
+    adc a, h
+    ld h, a
+    dec c
+    dec d
+    jr nz, .L_00_13b7
+.L_00_13c6:
+    ld a, [$d127]
+    add a, $07
+    rrca
+    rrca
+    rrca
+    and a, $0f
+    ld d, a
+    ld e, $e5
+.L_00_13d3:
+    inc d
+    ld a, d
+    cp a, b
+    jr c, .L_00_13da
+    ld e, $f4
+.L_00_13da:
+    ld a, e
+    ld [hl], a
+    ld a, l
+    add a, $20
+    ld l, a
+    ld a, $00
+    adc a, h
+    ld h, a
+    dec c
+    jr nz, .L_00_13d3
+    ret
+L_00_13e8::
+    call L_00_02dc
+L_00_13eb::
+    ld a, [$c51c]
+    or a, a
+    jr z, .L_00_13fc
+    ld a, $f2
+    call L_00_064a
+    ld a, [$d129]
+    jp L_00_064a
+.L_00_13fc:
+    ld hl, $9d01
+    ld a, [$d12a]
+    add a, $07
+    rrca
+    rrca
+    rrca
+    and a, $0f
+    ld b, a
+    inc b
+    ld c, $0a
+    ld d, a
+    ld a, $0a
+    sub a, d
+    jr z, .L_00_1423
+    ld d, a
+.L_00_1414:
+    ld a, $e6
+    ld [hl], a
+    ld a, l
+    add a, $20
+    ld l, a
+    ld a, $00
+    adc a, h
+    ld h, a
+    dec c
+    dec d
+    jr nz, .L_00_1414
+.L_00_1423:
+    ld a, [$d129]
+    add a, $07
+    rrca
+    rrca
+    rrca
+    and a, $0f
+    ld d, a
+    ld e, $e7
+.L_00_1430:
+    inc d
+    ld a, d
+    cp a, b
+    jr c, .L_00_1437
+    ld e, $e4
+.L_00_1437:
+    ld a, e
+    ld [hl], a
+    ld a, l
+    add a, $20
+    ld l, a
+    ld a, $00
+    adc a, h
+    ld h, a
+    dec c
+    jr nz, .L_00_1430
+    ret
+L_00_1445::
+    ld h, $c6
+    ld a, [hl]
+    and a, $bf
+    cp a, $0a
+    jr z, .L_00_1450
+    or a, a
+    ret nz
+.L_00_1450:
+    ld de, $c5b0
+.L_00_1453:
+    ld a, [de]
+    inc a
+    jr z, .L_00_145e
+    inc e
+    ld a, e
+    cp a, $bf
+    jr nz, .L_00_1453
+    ret
+.L_00_145e:
+    ld a, b
+    ld [de], a
+    push af
+    cp a, $35
+    jr nz, .L_00_1469
+    ld a, l
+    ld [$c55d], a
+.L_00_1469:
+    ld a, e
+    sub a, $b0
+    ld b, a
+    ld c, a
+    ld a, [hl]
+    and a, $40
+    or a, c
+    or a, $80
+    ld [hl], a
+    call L_00_0680
+    ld a, [hl]
+    push af
+    ld a, b
+    add a, $10
+    rlca
+    rlca
+    ld c, a
+    push hl
+    call L_00_066b
+    pop hl
+    ld a, h
+    sub a, $29
+    ld h, a
+    call L_00_02dc
+    pop af
+    cp a, [hl]
+    jr nz, .L_00_1494
+    ld a, c
+    call L_00_066b
+.L_00_1494:
+    pop af
+    call L_00_2cfa
+    ld a, b
+    rrca
+    rrca
+    ld l, a
+    and a, $3f
+    ld h, a
+    ld a, l
+    and a, $c0
+    ld l, a
+    ld a, h
+    add a, $94
+    ld h, a
+    ld c, $40
+    call L_00_02dc
+    ld a, $03
+    ld [rROMB], a
+.L_00_14b1:
+    ld a, [de]
+    ld [hl+], a
+    inc de
+    dec c
+    jr nz, .L_00_14b1
+    ld a, $01
+    ld [rROMB], a
+    ret
+L_00_14bd::
+    ld d, $fe
+    call L_00_034a
+    ld a, $01
+    ld [rROMB], a
+    ld a, [$d173]
+    inc a
+    ldh [$ff8f], a
+    ld hl, D_01_7f98
+    call L_00_01c2
+    ld a, [$c510]
+    cp a, $80
+    jr z, .L_00_14e9
+    ld a, [$c537]
+    and a, $02
+    jr z, .L_00_14ef
+.L_00_14e1:
+    ld hl, D_01_7fca
+    call L_00_01c2
+    jr .L_00_14f4
+.L_00_14e9:
+    ld a, [$c7e6]
+    or a, a
+    jr nz, .L_00_14e1
+.L_00_14ef:
+    ld a, $2e
+    call L_00_0205
+.L_00_14f4:
+    ld de, $9d25
+    ld hl, $d189
+    call L_00_1777
+    ld a, $8f
+    ldh [rLCDC], a
+    jp .L_00_1504
+.L_00_1504:
+    ld c, $10
+.L_00_1506:
+    call L_00_02dc
+    push bc
+    call L_00_0720
+    pop bc
+    dec c
+    jr nz, .L_00_1506
+    ret
+L_00_1512::
+    ldh a, [rLCDC]
+    or a, a
+    jr nz, .L_00_1523
+    ld hl, $c100
+    ld de, $9800
+    ld bc, $0400
+    call L_00_01a0
+.L_00_1523:
+    ld a, $02
+    ld [$c50c], a
+    ld [$c506], a
+    ld [$c513], a
+    ld [$c516], a
+    call L_01_4956
+    jp L_00_167c
+L_00_1537::
+    xor a, a
+    ld [$c539], a
+    ld a, [$c71f]
+    ld b, a
+    ld hl, $c580
+    or a, a
+    ret z
+.L_00_1544:
+    ld a, [hl+]
+    cp a, $ff
+    jr z, .L_00_1553
+    push hl
+    push bc
+    ld hl, $ff8f
+    call L_00_28e8
+    pop bc
+    pop hl
+.L_00_1553:
+    dec b
+    jr nz, .L_00_1544
+    ret
+L_00_1557::
+    ld hl, $c5b0
+    ld c, $0f
+.L_00_155c:
+    push bc
+    ld a, [hl]
+    cp a, $ff
+    jr z, .L_00_158f
+    and a, $7f
+    call L_00_2cfa
+    push hl
+    ld a, l
+    sub a, $b0
+    rrca
+    rrca
+    ld l, a
+    and a, $3f
+    ld h, a
+    ld a, l
+    and a, $c0
+    ld l, a
+    ld a, h
+    add a, $94
+    ld h, a
+    ld c, $40
+    call L_00_02dc
+    ld a, $03
+    ld [rROMB], a
+.L_00_1583:
+    ld a, [de]
+    ld [hl+], a
+    inc de
+    dec c
+    jr nz, .L_00_1583
+    ld a, $01
+    ld [rROMB], a
+    pop hl
+.L_00_158f:
+    inc l
+    pop bc
+    dec c
+    jr nz, .L_00_155c
+    ret
+L_00_1595::
+    ld hl, $c008
+    xor a, a
+    ld c, $98
+.L_00_159b:
+    ld [hl+], a
+    dec c
+    jr nz, .L_00_159b
+    ld hl, $d003
+    ld c, $10
+.L_00_15a4:
+    ld a, [hl]
+    cp a, $ff
+    jr z, .L_00_15ab
+    xor a, a
+    ld [hl], a
+.L_00_15ab:
+    ld a, l
+    add a, $10
+    ld l, a
+    dec c
+    jr nz, .L_00_15a4
+    ret
+L_00_15b3::
+    ld a, $02
+    ld [rROMB], a
+    call L_02_6562
+    ld a, $01
+    ld [rROMB], a
+    ret
+L_00_15c1::
+    ldh a, [$ff96]
+L_00_15c3::
+    ld hl, $c750
+    ld c, $0f
+    bit 7, a
+    jr z, .L_00_15ce
+    and a, $40
+.L_00_15ce:
+    ld b, a
+.L_00_15cf:
+    ld e, $02
+    ld a, [hl+]
+    cp a, b
+    jr z, .L_00_15dd
+    inc l
+    inc l
+    inc l
+    inc l
+    dec c
+    jr nz, .L_00_15cf
+    ret
+.L_00_15dd:
+    push bc
+    ld a, $0d
+    call L_00_043d
+    xor a, a
+    ld [$c525], a
+    ld [$c52c], a
+.L_00_15ea:
+    push de
+    ld a, [hl+]
+    ld b, a
+    ld a, [hl+]
+    push hl
+    cp a, $7f
+    jr z, .L_00_15fa
+    bit 7, a
+    jr z, .L_00_15fd
+    call L_00_0d09
+.L_00_15fa:
+    jp .L_00_1672
+.L_00_15fd:
+    ldh [$ff90], a
+    and a, $3f
+    ld d, a
+    ld c, $a0
+    ld e, $10
+.L_00_1606:
+    ldh a, [c]
+    and a, $3f
+    cp a, d
+    jr z, .L_00_1613
+    inc c
+    dec e
+    jr nz, .L_00_1606
+    call L_00_3696
+.L_00_1613:
+    ld a, c
+    and a, $0f
+    rlca
+    rlca
+    ldh [$ff8f], a
+    ld c, d
+    ld hl, $c600
+    ld d, $00
+.L_00_1620:
+    ld a, [hl+]
+    bit 7, a
+    jr z, .L_00_1627
+    and a, $40
+.L_00_1627:
+    cp a, b
+    jr nz, .L_00_166c
+    ldh a, [$ff90]
+    push hl
+    dec l
+    ld [hl], a
+    ld e, a
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_1645
+    ld a, $f9
+    call L_00_064a
+    ld a, l
+    call L_00_064a
+    ld a, e
+    or a, $80
+    call L_00_064a
+.L_00_1645:
+    call L_00_0680
+    ld a, [hl]
+    ld e, a
+    ldh a, [$ff8f]
+    push hl
+    call L_00_066b
+    pop hl
+    ld a, h
+    sub a, $29
+    ld h, a
+    ldh a, [rLY]
+    cp a, $90
+    jr c, .L_00_165f
+    cp a, $98
+    jr c, .L_00_1662
+.L_00_165f:
+    call L_00_02dc
+.L_00_1662:
+    ld a, [hl]
+    cp a, e
+    jr nz, .L_00_166b
+    ldh a, [$ff8f]
+    call L_00_066b
+.L_00_166b:
+    pop hl
+.L_00_166c:
+    dec d
+    jr nz, .L_00_1620
+    call L_01_5187
+.L_00_1672:
+    pop hl
+    pop de
+    dec e
+    jp nz, .L_00_15ea
+    pop bc
+    jp .L_00_15cf
+L_00_167c::
+    ld a, $03
+    ld [rROMB], a
+    ld a, [$c53a]
+    ld c, a
+    inc a
+    jr z, .L_00_169a
+    ld a, [$c52f]
+    inc a
+    and a, $03
+    ld [$c52f], a
+    ld de, D_03_5b00
+    call L_00_16ef
+    call L_00_01a9
+.L_00_169a:
+    ld a, [$c54a]
+    ld c, a
+    inc a
+    jr z, .L_00_16b3
+    ld a, [$c549]
+    inc a
+    and a, $03
+    ld [$c549], a
+    ld de, D_03_5c00
+    call L_00_16ef
+    call L_00_01a9
+.L_00_16b3:
+    ld a, [$c54c]
+    ld c, a
+    inc a
+    jr z, .L_00_16cc
+    ld a, [$c54b]
+    inc a
+    and a, $03
+    ld [$c54b], a
+    ld de, D_03_5d00
+    call L_00_16ef
+    call L_00_01a9
+.L_00_16cc:
+    ld a, [$c55b]
+    ld c, a
+    inc a
+    jr z, .L_00_16e9
+    ld a, [$c55a]
+.L_00_16d6:
+    inc a
+    and a, $03
+    ld [$c55a], a
+    cp a, $03
+    jr z, .L_00_16d6
+    ld de, D_03_5e00
+    call L_00_16ef
+    call L_00_01a9
+.L_00_16e9:
+    ld a, $01
+    ld [rROMB], a
+    ret
+L_00_16ef::
+    rrca
+    rrca
+    add a, e
+    ld e, a
+    ld a, d
+    adc a, $00
+    ld d, a
+    ld a, c
+    rrca
+    rrca
+    ld h, a
+    and a, $c0
+    ld l, a
+    ld a, h
+    and a, $03
+    add a, $90
+    ld h, a
+    ret
+L_00_1705::
+    ld hl, $c008
+.L_00_1708:
+    ld a, [hl]
+    or a, a
+    jr z, .L_00_1716
+    ld a, l
+    add a, $08
+    ld l, a
+    cp a, $a0
+    jr nz, .L_00_1708
+    or a, $ff
+.L_00_1716:
+    ret
+L_00_1717::
+    ld hl, $c7d8
+    ld a, [$c503]
+    cp a, $05
+    jr z, .L_00_173c
+    ld de, D_01_5f40
+    inc l
+    cp a, $0f
+    jr z, .L_00_1747
+    ld de, D_01_5fc0
+    inc l
+    cp a, $14
+    jr z, .L_00_1747
+    ld de, D_01_6040
+    inc l
+    cp a, $1e
+    jr z, .L_00_1747
+.L_00_1739:
+    or a, $ff
+    ret
+.L_00_173c:
+    ld a, [$c7d7]
+    xor a, $01
+    ld [$c7d7], a
+    ld de, D_01_5ec0
+.L_00_1747:
+    ld a, [hl]
+    ld c, a
+    inc a
+    jr z, .L_00_1739
+    ld a, [$c7d7]
+    call L_00_16ef
+    ld a, d
+    ld d, h
+    ld h, a
+    ld a, e
+    ld e, l
+    ld l, a
+    ld c, $40
+    call L_00_02dc
+    ld a, [$c510]
+    cp a, $81
+    call z, $ff80
+    ld a, $03
+    ld [rROMB], a
+.L_00_176a:
+    ld a, [hl+]
+    ld [de], a
+    inc e
+    dec c
+    jr nz, .L_00_176a
+    ld a, $01
+    ld [rROMB], a
+    xor a, a
+    ret
+L_00_1777::
+    ld c, $03
+.L_00_1779:
+    ld a, [hl+]
+    or a, a
+    jr nz, .L_00_177f
+    ld a, $41
+.L_00_177f:
+    call L_00_0205
+    dec c
+    jr nz, .L_00_1779
+    ret
+L_00_1786::
+    xor a, a
+    ld [$c525], a
+    ld [$c52c], a
+    push hl
+    push bc
+    ld a, [bc]
+    and a, $40
+    ld [bc], a
+    ld l, c
+    ld h, $00
+    ld a, [$c7d3]
+    or a, a
+    jr z, .L_00_17a0
+    ld a, $0a
+    ld [bc], a
+    ld h, a
+.L_00_17a0:
+    call L_00_046f
+    call L_00_30bd
+    pop bc
+    jr nz, .L_00_17c9
+    ld h, d
+    ld l, e
+    ld a, $31
+    ld [hl+], a
+    ld a, c
+    and a, $0f
+    ld [hl+], a
+    ld a, c
+    swap a
+    and a, $0f
+    ld [hl+], a
+    xor a, a
+    ld [hl+], a
+    ld [hl+], a
+    ld a, $04
+    ld [hl+], a
+    xor a, a
+    ld a, $17
+    ld [hl+], a
+    xor a, a
+    ld [hl+], a
+    push bc
+    call L_00_3bcc
+    pop bc
+.L_00_17c9:
+    pop hl
+    ret
+L_00_17cb::
+    ld a, $01
+    push af
+    push de
+    call L_00_1802
+    pop de
+    call L_01_4602
+    jr L_00_17e7
+L_00_17d8::
+    push af
+    ld a, $07
+    ld [rROMB], a
+    call L_07_4276
+    ld a, $e4
+    ldh [rBGP], a
+    ldh [rOBP0], a
+L_00_17e7::
+    ld a, $01
+    ld [rROMB], a
+    call L_00_04c1
+    ld a, $03
+    ld [rROMB], a
+    ld de, D_03_5700
+    ld hl, $97c0
+    call L_00_01a9
+    pop af
+    ld [rROMB], a
+    ret
+L_00_1802::
+    ld a, $8f
+    ldh [rLCDC], a
+    ld d, $fe
+    call L_00_034a
+    ld a, $07
+    ld [rROMB], a
+    ret
+L_00_1811::
+    push af
+    ld [rROMB], a
+    call L_00_01a9
+    call L_00_0720
+    pop af
+    ld [rROMB], a
+    call L_00_01a9
+    call L_00_0720
+    ld a, $07
+    ld [rROMB], a
+    ret
+L_00_182b::
+    push af
+    ld a, $03
+    ld [rROMB], a
+    call L_00_078f
+    ld hl, D_03_49c0
+    ld de, $8e40
+    ld bc, $0140
+    call L_00_01a0
+    pop af
+    call z, L_03_6e89
+    ld a, $07
+    ld [rROMB], a
+    ret
+L_00_184a::
+    push bc
+    push hl
+    push de
+    call L_00_19f5
+    call L_00_0153
+    pop de
+    pop hl
+    pop bc
+    ldh a, [$ff8c]
+    or a, a
+    ret nz
+    dec c
+    jr nz, L_00_184a
+    ret
+L_00_185e::
+    push bc
+    ld a, $02
+    ld [rROMB], a
+    call L_00_0720
+    call L_00_02dc
+    ld a, $03
+    ld [rROMB], a
+    call L_00_0153
+    pop bc
+    ldh a, [$ff8c]
+    or a, a
+    ret nz
+    dec c
+    jr nz, L_00_185e
+    ret
+L_00_187b::
+    ld hl, D_03_4e00
+    ld de, $d000
+    ld bc, $0040
+    call L_00_01a0
+    ld a, $02
+    ld [rROMB], a
+    ld hl, D_02_6833
+    ld de, $9100
+    ld bc, $0300
+    call L_00_01a0
+    ld hl, D_02_6b33
+    ld de, $8800
+    ld bc, $0100
+    call L_00_01a0
+    ld a, $07
+    ld [rROMB], a
+    ld hl, $8900
+    ld de, $d000
+    call L_07_4761
+    ld a, $03
+    ld [rROMB], a
+    ret
+L_00_18b8::
+    ld a, $03
+    ld [rROMB], a
+    ld hl, D_03_64c9
+    ld de, $9000
+    ld bc, $0800
+    call L_00_01a0
+    ld hl, D_03_6cc9
+    ld de, $8800
+    ld bc, $0400
+    call L_00_01a0
+    ld a, $07
+    ld [rROMB], a
+    ret
+L_00_18db::
+    push de
+    push bc
+    dec e
+.L_00_18de:
+    inc e
+.L_00_18df:
+    ld a, [hl+]
+    call L_00_02cc
+    call L_00_02b9
+    ld [de], a
+    or a, a
+    jr nz, .L_00_18ed
+    pop bc
+    pop hl
+    ret
+.L_00_18ed:
+    bit 7, a
+    jr z, .L_00_18f6
+    inc e
+    ld a, [hl+]
+    ld [de], a
+    jr .L_00_18de
+.L_00_18f6:
+    cp a, $20
+    jr nc, .L_00_18de
+    cp a, $05
+    jr c, .L_00_18de
+    sub a, $04
+    pop bc
+    push bc
+    push hl
+    ld h, b
+    ld l, c
+    ld c, a
+    ld a, [$c7e8]
+    ld [rROMB], a
+.L_00_190c:
+    dec c
+    jr z, .L_00_1915
+.L_00_190f:
+    ld a, [hl+]
+    or a, a
+    jr nz, .L_00_190f
+    jr .L_00_190c
+.L_00_1915:
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_191d
+    ld [de], a
+    inc e
+    jr .L_00_1915
+.L_00_191d:
+    pop hl
+    ld a, [$c7e7]
+    ld [rROMB], a
+    jr .L_00_18df
+L_00_1926::
+    ld hl, $c002
+    ld de, $8e00
+    ld a, [$c51c]
+    or a, a
+    jr z, .L_00_193d
+    ld a, [$d003]
+    or a, a
+    ret z
+    add a, $02
+    ld l, a
+    ld de, $8bc0
+.L_00_193d:
+    ld a, [hl+]
+    ld b, a
+    and a, $f0
+    cp a, $e0
+    jr z, .L_00_1951
+    cp a, $b0
+    jr z, .L_00_1951
+    ld a, b
+    ld [$d13b], a
+    ld a, [hl]
+    ld [$d13a], a
+.L_00_1951:
+    push hl
+    ld l, e
+    ld h, d
+    ld de, $4000
+    ld a, [$d133]
+    ld b, a
+    inc b
+.L_00_195c:
+    dec b
+    jr z, .L_00_1969
+    ld a, e
+    add a, $c0
+    ld e, a
+    ld a, $00
+    adc a, d
+    ld d, a
+    jr .L_00_195c
+.L_00_1969:
+    ld a, [$c533]
+    rlca
+    jr nc, .L_00_1979
+    ld a, e
+    add a, $40
+    ld e, a
+    ld a, $00
+    adc a, d
+    ld d, a
+    jr .L_00_1984
+.L_00_1979:
+    rlca
+    jr nc, .L_00_1984
+    ld a, e
+    add a, $80
+    ld e, a
+    ld a, $00
+    adc a, d
+    ld d, a
+.L_00_1984:
+    ld a, $03
+    ld [rROMB], a
+    call L_00_01a9
+    ld a, $01
+    ld [rROMB], a
+    ld de, $e0e2
+    ld a, [$c51c]
+    or a, a
+    jr z, .L_00_199d
+    ld de, $bcbe
+.L_00_199d:
+    ld a, [$c533]
+    and a, $20
+    ld b, a
+    jr z, .L_00_19a8
+    ld a, d
+    ld d, e
+    ld e, a
+.L_00_19a8:
+    ld a, b
+    pop hl
+    ld c, l
+    ld [hl+], a
+    inc l
+    inc l
+    inc l
+    ld [hl], a
+    ld l, c
+    dec l
+    ld a, d
+    ld [hl+], a
+    inc l
+    inc l
+    inc l
+    ld a, e
+    ld [hl], a
+    ld a, $20
+    ld [$d13c], a
+    ld a, [$c51c]
+    or a, a
+    jr nz, .L_00_19c8
+    ld [$c525], a
+    ret
+.L_00_19c8:
+    xor a, a
+    ld [$c52c], a
+    ret
+L_00_19cd::
+    ld a, $23
+    call L_00_1a13
+    ld a, $07
+    ld [rROMB], a
+    call L_07_4a2a
+    ld a, $01
+    ld [rROMB], a
+    call L_00_04c1
+    ld a, $03
+    ld [rROMB], a
+    ret
+L_00_19e8::
+    ld a, [$d12a]
+    ld [$d129], a
+    ld a, [$d128]
+    ld [$d127], a
+    ret
+L_00_19f5::
+    ld a, $02
+    ld [rROMB], a
+    call L_00_0720
+    call L_00_02dc
+    ld a, $07
+    ld [rROMB], a
+    ret
+L_00_1a06::
+    ld a, [$d1f5]
+    or a, a
+    ret z
+    jr L_00_1a13
+L_00_1a0d::
+    ld a, $20
+    jr L_00_1a13
+L_00_1a11::
+    ld a, $25
+L_00_1a13::
+    push bc
+    push af
+    ld a, $02
+    ld [rROMB], a
+    pop af
+    call L_02_40d3
+    ld a, $01
+    ld [rROMB], a
+    pop bc
+    ret
+L_00_1a25::
+    ld b, $ff
+.L_00_1a27:
+    call L_00_0739
+    dec b
+    jr nz, .L_00_1a27
+    ret
+L_00_1a2e::
+    push af
+    ldh a, [rSB]
+    ld [$c514], a
+    ld a, $01
+    ld [$c512], a
+    ld a, [$c515]
+    or a, a
+    jr nz, .L_00_1a45
+    ldh [rSB], a
+    ld a, $80
+    ldh [rSC], a
+.L_00_1a45:
+    pop af
+    reti
+L_00_1a47::
+    push af
+    xor a, a
+    ldh [rSC], a
+    ldh a, [rSB]
+    ld [$c514], a
+    or a, a
+    jr z, .L_00_1a5a
+    cp a, $cf
+    jr z, .L_00_1a66
+    ld [$c518], a
+.L_00_1a5a:
+    ldh a, [rLYC]
+    add a, $10
+    cp a, $99
+    jr c, .L_00_1a64
+    sub a, $99
+.L_00_1a64:
+    ldh [rLYC], a
+.L_00_1a66:
+    pop af
+    reti
+L_00_1a68::
+    push af
+    push hl
+    ld a, [$c53e]
+    or a, a
+    jr nz, .L_00_1a8f
+    ld a, [$c553]
+    or a, a
+    jr nz, .L_00_1a81
+    ldh a, [rSB]
+    or a, a
+    jr nz, .L_00_1a81
+    ld a, [$c514]
+    or a, a
+    jr z, .L_00_1a8f
+.L_00_1a81:
+    ld hl, $c519
+    ld a, [hl]
+    inc [hl]
+    ld l, a
+    ld h, $cc
+    ldh a, [rSB]
+    ld [hl], a
+    ld [$c514], a
+.L_00_1a8f:
+    ld a, [$c53f]
+    ldh [rSB], a
+    ld a, $80
+    ldh [rSC], a
+    xor a, a
+    ld [$c53f], a
+    pop hl
+    pop af
+    reti
+L_00_1a9f::
+    push af
+    push hl
+    ld a, [$c53e]
+    or a, a
+    jr nz, .L_00_1ac1
+    ld hl, $c51a
+    ld a, [hl-]
+    cp a, [hl]
+    jr z, .L_00_1ab6
+    inc l
+    inc [hl]
+    ld l, a
+    ld h, $cc
+    ld a, [hl]
+    jr .L_00_1ac2
+.L_00_1ab6:
+    ld a, [$c7ec]
+    inc a
+    ld [$c7ec], a
+    ld a, $f7
+    jr z, .L_00_1ac2
+.L_00_1ac1:
+    xor a, a
+.L_00_1ac2:
+    ldh [rSB], a
+    ld a, $81
+    ldh [rSC], a
+    pop hl
+    pop af
+    reti
+L_00_1acb::
+    push af
+    ld a, [$c522]
+    cp a, $01
+    jr z, .L_00_1ad8
+    call $ff80
+    ld a, $01
+.L_00_1ad8:
+    ldh [$ff8e], a
+    pop af
+    reti
+D_00_1adc::
+    INCBIN "assets/bank_00/1adc.bin"
+L_00_1adf::
+    jp L_00_2454
+L_00_1ae2::
+    xor a, a
+    ld [$c511], a
+L_00_1ae6::
+    di
+    ld sp, $cfff
+    ld a, $03
+    ld [rROMB], a
+    call L_03_7008
+    ld a, $01
+    ld [rROMB], a
+    call L_00_071b
+    call L_00_04c1
+    call L_00_2454
+    call L_00_1512
+    call L_00_09ed
+    call L_00_040f
+    call L_00_35e9
+    call L_00_138e
+    call L_00_13eb
+    call L_01_482c
+    ld a, $e7
+    ldh [rLCDC], a
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_1b78
+    di
+    ld a, $ff
+    ld [$c511], a
+    ld a, [$c510]
+    cp a, $80
+    jr z, .L_00_1b3f
+    xor a, a
+    ldh [rLYC], a
+    ld a, $40
+    ldh [rSTAT], a
+    ld a, $0b
+    ldh [rIE], a
+    ld de, $1a47
+    call L_00_1a25
+    jr .L_00_1b47
+.L_00_1b3f:
+    ldh [rSC], a
+    xor a, a
+    ldh [rSB], a
+    ld de, $1a68
+.L_00_1b47:
+    ld hl, $c551
+    ld a, e
+    ld [hl+], a
+    ld a, d
+    ld [hl], a
+    ei
+    call L_01_4ffa
+    xor a, a
+    ld [$c518], a
+    ldh [$ff8c], a
+    ld [$c53f], a
+    ld a, $03
+    ld [rROMB], a
+    call L_03_6fdb
+    ld a, $01
+    ld [rROMB], a
+    ld a, [$c510]
+    cp a, $81
+    jr z, L_00_1b7b
+    ld [$c522], a
+    ld [$c514], a
+    jp L_01_4000
+.L_00_1b78:
+    call L_00_1a06
+L_00_1b7b::
+    call L_00_0153
+    ldh a, [$ff8c]
+    ld c, a
+    ld hl, $ff42
+    ld a, [hl+]
+    or a, [hl]
+    and a, $0f
+    jr nz, .L_00_1b94
+    ld a, [$c52b]
+    and a, $03
+    or a, c
+    ld c, a
+    xor a, a
+    jr .L_00_1b9c
+.L_00_1b94:
+    ld a, c
+    and a, $fc
+    ld c, a
+    ld a, [$c52b]
+    or a, c
+.L_00_1b9c:
+    ld [$c52b], a
+    ld a, c
+    ldh [$ff8c], a
+    ld a, [$c537]
+    rrca
+    jr nc, .L_00_1bcc
+    xor a, a
+    ldh [$ff8c], a
+    ldh [$ff8d], a
+    ld a, [$d003]
+    or a, a
+    jr nz, .L_00_1bcc
+    ld a, [$d000]
+    ld b, a
+    ld a, [$d001]
+    swap a
+    or a, b
+    call L_00_363d
+    call L_01_506a
+    call L_01_482c
+    call L_01_46f9
+    call L_01_4956
+.L_00_1bcc:
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_1bec
+    ld a, [$c518]
+    cp a, $ce
+    jr nz, .L_00_1bef
+    xor a, a
+    ldh [rSTAT], a
+    call L_00_02ea
+    call L_00_02ea
+    call L_00_02ea
+    call L_00_02ea
+    ld a, $40
+    ldh [rSTAT], a
+.L_00_1bec:
+    jp .L_00_1dde
+.L_00_1bef:
+    cp a, $cc
+    jp nz, .L_00_1c97
+    ld a, [$c50a]
+    rrca
+    jr nc, .L_00_1bff
+    ld a, $02
+    ld [$c50a], a
+.L_00_1bff:
+    ld a, $ad
+    call L_00_064a
+    ld hl, $d186
+    ld c, $03
+.L_00_1c09:
+    ld a, [hl+]
+    cpl
+    call L_00_064a
+    dec c
+    jr nz, .L_00_1c09
+    call L_00_14bd
+    ld a, $a9
+    call L_00_064a
+    call L_00_3af0
+    ld a, $01
+    ld [$c53e], a
+    xor a, a
+    ld [$c518], a
+.L_00_1c25:
+    ld a, [$c518]
+    cp a, $cc
+    jr nz, .L_00_1c25
+    call L_00_035e
+    xor a, a
+    ld [$c53e], a
+.L_00_1c33:
+    call L_00_3b10
+    cp a, $aa
+    jr nz, .L_00_1c33
+    call L_00_3b0a
+    ld [$d166], a
+    call L_00_3b0a
+    ld [$d165], a
+    ld hl, $d140
+    ld c, $20
+.L_00_1c4b:
+    call L_00_3b0a
+    ld [hl+], a
+    dec c
+    jr nz, .L_00_1c4b
+    call L_00_3b0a
+    ld [$d169], a
+    call L_00_3b0a
+    ld [$d167], a
+    call L_00_3b0a
+    cp a, $ff
+    jr z, .L_00_1c85
+    cp a, $36
+    jr nz, .L_00_1c77
+    ld [$c7e3], a
+    call L_00_1a11
+    ld a, $03
+    ld [rROMB], a
+    jp L_03_6ef1
+.L_00_1c77:
+    ld b, a
+    ld hl, $d000
+    ld a, [hl+]
+    ld c, a
+    ld a, [hl]
+    swap a
+    or a, c
+    ld l, a
+    call L_00_1445
+.L_00_1c85:
+    ld b, $07
+    call L_00_3b72
+    call L_00_02dc
+    xor a, a
+    ld [$c518], a
+    ld [$c51e], a
+    jp .L_00_1dde
+.L_00_1c97:
+    ld a, [$c517]
+    or a, a
+    jp z, .L_00_1dde
+    xor a, a
+    ld [$c517], a
+    ldh [rBGP], a
+    ldh [rOBP0], a
+    ld a, [$c537]
+    cp a, $06
+    jr nz, .L_00_1d15
+    ld a, [$d000]
+    ld b, a
+    ld a, [$d001]
+    swap a
+    or a, b
+    ld b, a
+    ld hl, D_01_6812
+.L_00_1cbb:
+    ld d, $c6
+    ld a, [hl+]
+    cp a, $ef
+    jr z, .L_00_1d15
+    add a, b
+    ld e, a
+    ld a, [de]
+    call L_00_055c
+    jr z, .L_00_1cbb
+    ld a, e
+    and a, $0f
+    ld d, a
+    ld a, e
+    swap a
+    and a, $0f
+    ld e, a
+    ld a, b
+    and a, $0f
+    xor a, $0f
+    cp a, d
+    jr z, .L_00_1cbb
+    ld a, b
+    swap a
+    and a, $0f
+    xor a, $0f
+    cp a, e
+    jr z, .L_00_1cbb
+    ld a, [$c7e1]
+    or a, a
+    jr z, .L_00_1d04
+    ldh a, [$ff91]
+    push af
+    ld a, e
+    swap a
+    or a, d
+    call L_00_363b
+    call L_01_4956
+    pop af
+    ld b, a
+    and a, $0f
+    ld d, a
+    ld a, b
+    and a, $f0
+    swap a
+    ld e, a
+.L_00_1d04:
+    ld a, d
+    ld [$d000], a
+    ld a, e
+    ld [$d001], a
+    xor a, a
+    ld [$c537], a
+    ld a, $cd
+    call L_00_064a
+.L_00_1d15:
+    ld c, $0a
+.L_00_1d17:
+    call L_00_02ea
+    push bc
+    call L_00_0720
+    pop bc
+    dec c
+    jr nz, .L_00_1d17
+.L_00_1d22:
+    call L_01_4ffa
+    ld a, $fb
+    call L_00_064a
+    call L_00_3af0
+    ld hl, $d000
+    ld a, [hl]
+    push af
+    ldh a, [$ff91]
+    ld b, a
+    and a, $0f
+    ld [hl+], a
+    ld a, [hl]
+    push af
+    ld a, b
+    swap a
+    and a, $0f
+    ld [hl-], a
+    ld c, $00
+    ld d, $00
+    call L_00_3afe
+    call L_00_3af0
+    ld hl, $d001
+    pop af
+    ld [hl-], a
+    swap a
+    ld b, a
+    pop af
+    ld [hl], a
+    or a, b
+    ldh [$ff8f], a
+    ld h, $c6
+    call L_00_3afe
+    call L_00_3af0
+    ld hl, $c5b0
+    ld c, $10
+    call L_00_3afe
+    ld hl, $ffa0
+    ld c, $10
+    call L_00_3afe
+    ld hl, $c53b
+    ld c, $01
+    call L_00_3afe
+    ld hl, $c580
+    ld c, $10
+    call L_00_3afe
+    ld hl, $c539
+    ld c, $01
+    call L_00_3afe
+    ld hl, $ff8f
+    ld c, $01
+    call L_00_3afe
+    ld hl, $d12f
+    ld c, $01
+    call L_00_3afe
+    ld hl, $c55c
+    ld c, $01
+    call L_00_3afe
+    call L_00_3af0
+    ld a, d
+    call L_00_064a
+.L_00_1da6:
+    call L_00_3b10
+    ld b, a
+    and a, $f0
+    cp a, $f0
+    jr nz, .L_00_1da6
+    ld a, b
+    cp a, $f0
+    jp z, .L_00_1d22
+    xor a, a
+    ldh [rSTAT], a
+    ld c, $20
+.L_00_1dbb:
+    call L_00_02ea
+    dec c
+    jr nz, .L_00_1dbb
+    ld hl, $cc00
+    xor a, a
+.L_00_1dc5:
+    ld [hl], a
+    inc l
+    jr nz, .L_00_1dc5
+    ld a, $40
+    ldh [rSTAT], a
+    xor a, a
+    ld [$c518], a
+.L_00_1dd1:
+    ld a, [$c518]
+    cp a, $08
+    jr nz, .L_00_1dd1
+    ld a, $e4
+    ldh [rBGP], a
+    ldh [rOBP0], a
+.L_00_1dde:
+    ld a, [$c50a]
+    and a, $02
+    jr z, .L_00_1df0
+    xor a, a
+    ld [$c50a], a
+    ld d, a
+    ld a, [$c524]
+    jp L_00_22a3
+.L_00_1df0:
+    ldh a, [$ff8c]
+    bit 0, a
+    jr z, .L_00_1dfe
+    ld hl, $d126
+    ld b, $04
+    call L_00_2d37
+.L_00_1dfe:
+    ldh a, [$ff8d]
+    bit 3, a
+    jr z, .L_00_1e3b
+    call L_00_3b27
+    ld a, $ff
+    ld [$c547], a
+    call L_00_0f3a
+    call L_00_3b4b
+    ld a, [$c547]
+    cp a, $35
+    jr nz, .L_00_1e1e
+    ldh a, [$ff91]
+    ld [$c55d], a
+.L_00_1e1e:
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_1e39
+    ld a, [$c547]
+    ld b, a
+    inc a
+    jr z, .L_00_1e39
+    ld a, $f6
+    call L_00_064a
+    ldh a, [$ff91]
+    call L_00_064a
+    ld a, b
+    call L_00_064a
+.L_00_1e39:
+    jr L_00_1e6f
+.L_00_1e3b:
+    bit 2, a
+    jr L_00_1e61
+L_00_1e3f::
+    jr z, L_00_1e61
+    ld a, [$c511]
+    or a, a
+    jr nz, L_00_1e61
+    ld a, [$c7ea]
+    xor a, $01
+    push af
+    ld a, $25
+    jr nz, .L_00_1e54
+    ld a, [$d1f5]
+.L_00_1e54:
+    push af
+    xor a, a
+    ld [$c7ea], a
+    pop af
+    call L_00_1a13
+    pop af
+    ld [$c7ea], a
+L_00_1e61::
+    ldh a, [$ff8c]
+    bit 1, a
+    jr z, L_00_1e6f
+    ld hl, $d125
+    ld b, $04
+    call L_00_2d37
+L_00_1e6f::
+    ld a, [$c538]
+    or a, a
+    jr nz, .L_00_1e7b
+    ldh a, [$ff96]
+    cp a, $0d
+    jr nz, .L_00_1e86
+.L_00_1e7b:
+    ld a, [$c532]
+    inc a
+    ld [$c532], a
+    and a, $01
+    jr nz, .L_00_1e89
+.L_00_1e86:
+    call L_00_2039
+.L_00_1e89:
+    call L_00_1227
+    call L_00_37c7
+    ld a, [$c51c]
+    or a, a
+    call nz, L_00_0965
+    call L_01_4bab
+    call L_00_30cc
+    xor a, a
+    ld [$c0a0], a
+    call L_00_3589
+    ld a, $02
+    ld [rROMB], a
+    call L_02_580b
+    ld a, $01
+    ld [rROMB], a
+    call L_01_482c
+    call L_01_46f9
+    call L_00_3589
+    call L_00_3d0a
+    call L_00_07ca
+    call L_00_0720
+    ld a, [$c55f]
+    ld h, a
+    ld l, a
+.L_00_1ec7:
+    dec l
+    jr nz, .L_00_1ec7
+    dec h
+    jr nz, .L_00_1ec7
+    ld a, [$c7d2]
+    or a, a
+    jr z, .L_00_1ee2
+    ld c, a
+    ld a, [$c7d1]
+    dec a
+    ld [$c7d1], a
+    jr nz, .L_00_1ee2
+    dec c
+    ld a, c
+    ld [$c7d2], a
+.L_00_1ee2:
+    call L_00_1717
+    jr z, .L_00_1ef6
+    xor a, a
+    ldh [$ff8e], a
+.L_00_1eea:
+    halt
+    ldh a, [$ff8e]
+    or a, a
+    jr z, .L_00_1eea
+    xor a, a
+    ldh [$ff8e], a
+    call $ff80
+.L_00_1ef6:
+    call L_00_083d
+    ld a, [$c7d4]
+    or a, a
+    jr z, .L_00_1f03
+    dec a
+    ld [$c7d4], a
+.L_00_1f03:
+    ld a, [$c7d5]
+    or a, a
+    jr z, L_00_1f0d
+    dec a
+    ld [$c7d5], a
+L_00_1f0d::
+    ld a, [$d135]
+    inc a
+    jr nz, .L_00_1f5c
+    ld a, [$c511]
+    or a, a
+    jr nz, .L_00_1f4a
+    ld a, [$d1f4]
+    or a, a
+    jr nz, .L_00_1f5c
+    ld [$d12f], a
+    inc a
+    ld [$d1f4], a
+    call L_01_519d
+    ld a, $30
+    ld [$d12d], a
+    ld [$d12e], a
+    call L_00_2425
+    ld a, [$d133]
+    ld [$c7eb], a
+    ld a, $23
+    call L_00_1a13
+    ld a, $07
+    ld [rROMB], a
+    call L_07_4a2a
+    jp L_00_1ae6
+.L_00_1f4a:
+    ld a, [$d175]
+    inc a
+    jr nz, .L_00_1f5c
+    dec a
+    ld [$c7e3], a
+    ld a, $03
+    ld [rROMB], a
+    jp L_03_6ef1
+.L_00_1f5c:
+    jp L_00_1b7b
+L_00_1f5f::
+    ld a, [$d13d]
+    or a, a
+    jr z, .L_00_1f79
+    dec a
+    ld [$d13d], a
+    ret nz
+    call L_00_372b
+    call L_00_3c8e
+    call L_00_15c1
+    call L_00_0b16
+    call L_00_3c1e
+.L_00_1f79:
+    ldh a, [$ff96]
+    and a, $bf
+    cp a, $25
+    ret c
+    cp a, $29
+    ret nc
+    ld hl, $00e0
+    sub a, $25
+    jr z, .L_00_1f97
+    ld l, $20
+    dec a
+    jr z, .L_00_1f97
+    ld hl, $e000
+    dec a
+    jr z, .L_00_1f97
+    ld h, $20
+.L_00_1f97:
+    ld a, l
+    sra a
+    sra a
+    sra a
+    sra a
+    ld c, a
+    ldh a, [$ff91]
+    ld b, a
+    and a, $0f
+    add a, c
+    ld c, a
+    cp a, $10
+    ret nc
+    ld a, b
+    swap a
+    and a, $0f
+    ld b, a
+    ld a, h
+    sra a
+    sra a
+    sra a
+    sra a
+    add a, b
+    cp a, $10
+    ret nc
+    swap a
+    or a, c
+    ld c, a
+    call L_01_51bf
+    ret z
+    ld b, $c6
+    ld a, [bc]
+    call L_00_04ef
+    ret z
+    ld a, $10
+    ld [$d13d], a
+    ld a, [$c51c]
+    or a, a
+    jr nz, L_00_2012
+    ldh a, [rSCX]
+    add a, l
+    ldh [rSCX], a
+    ldh a, [rSCY]
+    add a, h
+    ldh [rSCY], a
+    ld a, $1c
+    call L_00_043d
+L_00_1fe7::
+    xor a, a
+    ldh [rBGP], a
+    ldh [rOBP0], a
+    call L_00_09ed
+    ldh a, [$ff91]
+    ld l, a
+    ld h, $c6
+    ld a, [hl]
+    ldh [$ff96], a
+    call L_01_4956
+    call L_01_506a
+    ld a, $e4
+    ldh [rBGP], a
+    ldh [rOBP0], a
+    ld a, [$c511]
+    or a, a
+    ret z
+    ld a, $40
+    call L_00_064a
+    ldh a, [$ff91]
+    jp L_00_064a
+L_00_2012::
+    ld a, $1c
+    call L_00_043d
+L_00_2017::
+    ld a, c
+    and a, $0f
+    ld [$d000], a
+    ld a, c
+    swap a
+    and a, $0f
+    ld [$d001], a
+    ld a, $fa
+    call L_00_064a
+    ld a, c
+    call L_00_064a
+    ld hl, $d003
+    ld a, [hl]
+    or a, a
+    ret z
+    ld d, $c0
+    jp L_00_065f
+L_00_2039::
+    ld a, [$d13d]
+    or a, a
+    jp nz, L_00_1f5f
+    ld a, [$c537]
+    rrca
+    ret c
+    ld b, $00
+    ld a, [$d132]
+    ld c, a
+    ld a, [$c546]
+    add a, c
+    ld [$c546], a
+    jr nc, .L_00_2056
+    ld b, $01
+.L_00_2056:
+    ld a, b
+    ld [$c548], a
+    ldh a, [$ff8c]
+    and a, $f0
+    jr z, .L_00_2063
+    ld [$c533], a
+.L_00_2063:
+    ldh a, [$ff91]
+    ld [$c523], a
+    ld hl, $ff42
+    ld d, [hl]
+    inc l
+    ld e, [hl]
+    dec l
+    ld a, [$c505]
+    ld c, a
+    ldh a, [$ff8c]
+    and a, $f0
+    ld b, a
+    ld a, [hl+]
+    and a, $0f
+    jr z, .L_00_208a
+    ld a, b
+    and a, $cf
+    ld b, a
+    and a, $c0
+    jr nz, .L_00_208a
+    ld a, c
+    and a, $c0
+    or a, b
+    ld b, a
+.L_00_208a:
+    ld a, [hl-]
+    and a, $0f
+    jr z, .L_00_209c
+    ld a, b
+    and a, $3f
+    ld b, a
+    and a, $30
+    jr nz, .L_00_209c
+    ld a, c
+    and a, $30
+    or a, b
+    ld b, a
+.L_00_209c:
+    ld a, b
+    ld [$c505], a
+    and a, $c0
+    jr z, .L_00_20a8
+    ld a, b
+    and a, $cf
+    ld b, a
+.L_00_20a8:
+    ld a, [$d136]
+    call L_00_36db
+    jr z, .L_00_20b8
+    ld a, [$d137]
+    call L_00_36db
+    jr nz, .L_00_20be
+.L_00_20b8:
+    ld a, $01
+    ld [$d13c], a
+    ret
+.L_00_20be:
+    push de
+    set 0, b
+.L_00_20c1:
+    ld a, b
+    ld c, $00
+    ld d, c
+    ld [$c51d], a
+    rla
+    jr nc, .L_00_20da
+    ldh a, [rSCY]
+    cp a, $b0
+    jp z, .L_00_21d9
+    inc a
+    ldh [rSCY], a
+    ld de, D_01_686a
+    jr .L_00_2136
+.L_00_20da:
+    rla
+    jr nc, .L_00_20ec
+    ldh a, [rSCY]
+    cp a, $c0
+    jp z, .L_00_21d9
+    dec a
+    ldh [rSCY], a
+    ld de, D_01_7072
+    jr .L_00_2136
+.L_00_20ec:
+    rla
+    jr nc, .L_00_2100
+    ldh a, [rSCX]
+    cp a, $c0
+    jp z, .L_00_21d9
+    dec a
+    ldh [rSCX], a
+    ld c, $20
+    ld de, D_01_7a78
+    jr .L_00_2136
+.L_00_2100:
+    rla
+    jr nc, .L_00_2112
+    ldh a, [rSCX]
+    cp a, $b0
+    jp z, .L_00_21d9
+    inc a
+    ldh [rSCX], a
+    ld de, D_01_787a
+    jr .L_00_2136
+.L_00_2112:
+    ld a, [$c002]
+    and a, $f0
+    cp a, $e0
+    jr nz, .L_00_218c
+    ld a, [$d13c]
+    or a, a
+    jr z, .L_00_218c
+    dec a
+    ld [$d13c], a
+    jr nz, .L_00_218c
+    ld a, [$d13a]
+    and a, $ef
+    ld c, a
+    ld a, [$d13b]
+    ld d, a
+    xor a, $02
+    ld e, a
+    jr .L_00_217d
+.L_00_2136:
+    xor a, a
+    ld [$d13c], a
+    bit 0, b
+    jr z, .L_00_2157
+    res 0, b
+    ldh a, [rSCX]
+    and a, $0f
+    jr nz, .L_00_214c
+    ldh a, [rSCY]
+    and a, $0f
+    jr z, .L_00_2153
+.L_00_214c:
+    ld a, [$c548]
+    or a, a
+    jp nz, .L_00_20c1
+.L_00_2153:
+    xor a, a
+    ld [$c548], a
+.L_00_2157:
+    ld a, d
+    or a, a
+    jr z, .L_00_218c
+    ld a, [$c002]
+    cp a, d
+    jr z, .L_00_216e
+    xor a, $04
+    cp a, d
+    jr nz, .L_00_216e
+    ld a, [$c002]
+    ld d, a
+    ld a, [$c006]
+    ld e, a
+.L_00_216e:
+    ld a, [$c503]
+    and a, $07
+    jr nz, .L_00_217d
+    ld a, d
+    xor a, $04
+    ld d, a
+    ld a, e
+    xor a, $04
+    ld e, a
+.L_00_217d:
+    ld a, d
+    ld [$c002], a
+    ld a, e
+    ld [$c006], a
+    ld a, c
+    ld [$c003], a
+    ld [$c007], a
+.L_00_218c:
+    pop de
+    ld a, d
+    or a, e
+    and a, $0f
+    jr nz, .L_00_21a3
+    ldh a, [$ff8c]
+    and a, $03
+    jr z, .L_00_21a3
+    ld a, d
+    ldh [rSCY], a
+    ld a, e
+    ldh [rSCX], a
+    xor a, a
+    ld [$c51d], a
+.L_00_21a3:
+    call L_00_09ed
+    ld c, a
+    xor a, a
+    ld [$c538], a
+    ld b, $c6
+    ld a, [bc]
+    call L_00_2996
+    jr nz, .L_00_21f6
+.L_00_21b3:
+    call L_00_3fe7
+    ld a, [bc]
+    push de
+    push af
+    push bc
+    call L_00_3c93
+    pop bc
+    pop af
+    call L_00_15c3
+    pop de
+    ld a, d
+    ldh [rSCY], a
+    ld a, e
+    ldh [rSCX], a
+    call L_00_3fe7
+.L_00_21cc:
+    ld a, $04
+    call L_00_042d
+    ldh a, [$ff8c]
+    and a, $f0
+    ld [$c525], a
+.L_00_21d8:
+    ret
+.L_00_21d9:
+    pop de
+    ld a, [$d130]
+    inc a
+    jr z, .L_00_21cc
+    dec a
+    ld c, a
+    ld a, $ff
+    ld [$d130], a
+    ld a, [$d131]
+    call L_00_363b
+    call L_00_1a0d
+    ld a, c
+    ld d, $01
+    jp L_00_22a3
+.L_00_21f6:
+    ldh a, [rSCY]
+    add a, $4f
+    and a, $f0
+    ld c, a
+    ldh a, [rSCX]
+    add a, $4f
+    swap a
+    and a, $0f
+    or a, c
+    ld c, a
+    ldh [$ff97], a
+    ld b, $c6
+    ld a, [bc]
+    ldh [$ff96], a
+    call L_00_2996
+    jr z, .L_00_21b3
+    call L_00_08c1
+    ld a, [$c548]
+    or a, a
+    jr z, .L_00_221f
+    call L_00_08c1
+.L_00_221f:
+    ld a, [$c505]
+    and a, $f0
+    jr z, .L_00_21d8
+    ldh a, [rSCX]
+    and a, $0f
+    jr nz, .L_00_21d8
+    ldh a, [rSCY]
+    and a, $0f
+    jr nz, .L_00_21d8
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_2242
+    ld a, $40
+    call L_00_064a
+    ldh a, [$ff91]
+    call L_00_064a
+.L_00_2242:
+    call L_01_4956
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_225b
+    ld a, [$c537]
+    cp a, $06
+    jr nz, .L_00_225b
+    xor a, a
+    ld [$c537], a
+    ld a, $f3
+    call L_00_064a
+.L_00_225b:
+    call L_00_3b79
+    jr z, .L_00_2278
+    call L_00_3f69
+.L_00_2263:
+    call L_00_3e29
+    call L_00_3d4c
+    call L_00_3c1e
+    call L_00_3c8e
+    call L_00_15c1
+    call L_00_0b16
+    jp L_00_1f5f
+.L_00_2278:
+    ld l, a
+    ld d, $00
+    ld a, [$c511]
+    or a, a
+    ld a, l
+    jr z, .L_00_229e
+    ld a, [$c524]
+    cp a, l
+    jr z, .L_00_229e
+    ld a, [$c537]
+    cp a, $82
+    ld a, l
+    jr z, .L_00_229e
+    ld a, l
+    ld [$c524], a
+    ld a, $01
+    call L_00_3aa8
+    call L_00_3bb7
+    jr .L_00_2263
+.L_00_229e:
+    push af
+    call L_00_3bb7
+    pop af
+L_00_22a3::
+    push de
+    ld c, a
+    call L_00_3fef
+    ld [$c50f], a
+    push bc
+    call L_00_09ed
+    ld h, $c6
+    ldh a, [$ff91]
+    ld l, a
+    ld a, [hl]
+    ldh [$ff96], a
+    pop bc
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_22ca
+    ld a, [$c537]
+    rrca
+    jr nc, .L_00_22c7
+    call L_00_3fdc
+.L_00_22c7:
+    jp .L_00_2354
+.L_00_22ca:
+    ld a, [$c7e0]
+    or a, a
+    jp nz, .L_00_2387
+    ldh a, [$ff96]
+    cp a, $3a
+    jr z, .L_00_22db
+    cp a, $18
+    jr nz, .L_00_2331
+.L_00_22db:
+    ld a, $24
+    call L_00_1a13
+    ld a, [$d12f]
+    ld [$d12b], a
+    ldh a, [rSCX]
+    and a, $f0
+    swap a
+    ld e, a
+    ldh a, [rSCY]
+    and a, $f0
+    or a, e
+    ld [$d12c], a
+    ld a, [$d13e]
+    ld [$d13f], a
+    ld hl, $d18c
+    ld de, $d180
+    ld b, $06
+.L_00_2303:
+    ld a, [de]
+    ld [hl+], a
+    inc e
+    dec b
+    jr nz, .L_00_2303
+    ld hl, D_01_6888
+    ld a, [$d12f]
+    ld b, a
+    ld d, $00
+    ld a, [$d13e]
+    or a, a
+    jr z, .L_00_231a
+    set 7, b
+.L_00_231a:
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_2331
+    cp a, b
+    jr nz, .L_00_232d
+    ldh a, [$ff91]
+    cp a, [hl]
+    jr nz, .L_00_232d
+    push bc
+    call L_00_17cb
+    pop bc
+    jr .L_00_2331
+.L_00_232d:
+    inc l
+    inc d
+    jr .L_00_231a
+.L_00_2331:
+    ldh a, [$ff96]
+    cp a, $2e
+    jr z, .L_00_233b
+    cp a, $13
+    jr nz, .L_00_2354
+.L_00_233b:
+    ld a, $22
+    call L_00_1a13
+    ldh a, [$ff91]
+    ld [$d131], a
+    ld a, $f7
+    call L_00_363b
+    pop de
+    ld d, $01
+    push de
+    ld a, [$d12f]
+    ld [$d130], a
+.L_00_2354:
+    push bc
+    ld a, [$c511]
+    or a, a
+    jr nz, .L_00_2386
+    ld hl, D_01_6878
+    ld de, D_01_6880
+    ld c, $00
+    ldh a, [$ff91]
+    ld b, a
+.L_00_2366:
+    ld a, [$d12f]
+    cp a, [hl]
+    jr nz, .L_00_237e
+    ld a, [de]
+    cp a, b
+    jr nz, .L_00_237e
+    ld b, $01
+    ld a, c
+    cp a, $04
+    jr c, .L_00_2378
+    dec b
+.L_00_2378:
+    ld a, b
+    ld [$d13e], a
+    jr .L_00_2386
+.L_00_237e:
+    inc hl
+    inc de
+    inc c
+    ld a, c
+    cp a, $08
+    jr nz, .L_00_2366
+.L_00_2386:
+    pop bc
+.L_00_2387:
+    ld a, c
+    ld [$d12f], a
+    ld a, [$c7d3]
+    or a, a
+    jr z, .L_00_23a2
+    ldh a, [$ff96]
+    cp a, $2b
+    jr nz, .L_00_23a2
+    ld a, [$c7e0]
+    or a, a
+    jr nz, .L_00_23a2
+    call L_01_528b
+    jr .L_00_23d7
+.L_00_23a2:
+    call L_00_0796
+    pop de
+    ld a, d
+    or a, a
+    jr nz, .L_00_23ad
+    call L_00_0696
+.L_00_23ad:
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_23d1
+    ld a, [$d16d]
+    or a, a
+    jr z, .L_00_23bd
+    cp a, $0f
+    jr nz, .L_00_23c2
+.L_00_23bd:
+    xor a, $0f
+    ld [$d16d], a
+.L_00_23c2:
+    ld a, [$d16e]
+    or a, a
+    jr z, .L_00_23cc
+    cp a, $0f
+    jr nz, .L_00_23d1
+.L_00_23cc:
+    xor a, $0f
+    ld [$d16e], a
+.L_00_23d1:
+    call L_00_1595
+    call L_00_2454
+.L_00_23d7:
+    call L_00_1512
+    ld a, $e4
+    ldh [rBGP], a
+    ldh [rOBP0], a
+    ld a, $e7
+    ldh [rLCDC], a
+    ld a, $06
+    ld [$c7e5], a
+    ldh a, [rSCX]
+    ld [$d12d], a
+    ldh a, [rSCY]
+    ld [$d12e], a
+    call L_00_2425
+    call L_00_372b
+    ld a, [$c7e0]
+    or a, a
+    jr z, .L_00_2411
+    ld b, a
+    xor a, a
+    ld [$c7e0], a
+    dec a
+    ld [$c500], a
+    ld [$c50f], a
+    dec b
+    jr z, .L_00_2411
+    jp L_00_1ae6
+.L_00_2411:
+    ld a, [$c7d3]
+    or a, a
+    jr z, .L_00_241f
+    ld a, [$d1f5]
+    cp a, $24
+    call z, L_00_1a0d
+.L_00_241f:
+    ld sp, $cfff
+    jp L_00_1b7b
+L_00_2425::
+    ld a, [$c511]
+    or a, a
+    call z, L_00_06de
+    ret
+L_00_242d::
+    ld b, a
+    and a, $0f
+    ld [hl+], a
+    ld a, b
+    swap a
+    and a, $0f
+    ld [hl+], a
+    ret
+L_00_2438::
+    ld c, a
+.L_00_2439:
+    inc hl
+    ld a, [hl-]
+    bit 7, a
+    ld a, [hl+]
+    jr nz, .L_00_2447
+    ld [de], a
+    inc e
+    ld a, [hl+]
+    ld [de], a
+    inc e
+    jr .L_00_2450
+.L_00_2447:
+    push de
+    ld e, b
+    ld [de], a
+    inc e
+    ld a, [hl+]
+    ld [de], a
+    inc e
+    ld b, e
+    pop de
+.L_00_2450:
+    dec c
+    jr nz, .L_00_2439
+    ret
+L_00_2454::
+    call L_00_3eb6
+    call L_00_09ed
+    call L_00_030f
+    ld [$c7e2], a
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_246b
+    xor a, a
+    ldh [rBGP], a
+    ldh [rOBP0], a
+.L_00_246b:
+    ld a, $ff
+    ld [$c524], a
+    ld [$c517], a
+    ld hl, $d300
+    xor a, a
+    ld c, a
+.L_00_2478:
+    ld [hl+], a
+    dec c
+    jr nz, .L_00_2478
+    ld a, $04
+    ld [$c53b], a
+    xor a, a
+    ld [$c526], a
+    ld [$c501], a
+    ld [$c53d], a
+    ld [$c55d], a
+    ld [$c7d6], a
+    ld [$c50e], a
+    ld [$c536], a
+    ld [$c7dc], a
+    dec a
+    ld c, $50
+    ld hl, $c750
+.L_00_24a0:
+    ld [hl+], a
+    dec c
+    jr nz, .L_00_24a0
+    call L_00_3e29
+    call L_00_3fef
+    ld a, [$c500]
+    cp a, b
+    jp nz, .L_00_2515
+    ld a, $ff
+    ld [$c501], a
+    ld hl, $c600
+    ld de, $ca00
+.L_00_24bc:
+    ld a, [hl]
+    ld b, a
+    ld a, [de]
+    ld [hl+], a
+    ld a, b
+    ld [de], a
+    inc e
+    jr nz, .L_00_24bc
+    ld bc, $10a0
+    ld hl, $c720
+.L_00_24cb:
+    ldh a, [c]
+    ld d, a
+    ld a, [hl]
+    ldh [c], a
+    ld a, d
+    ld [hl+], a
+    inc c
+    dec b
+    jr nz, .L_00_24cb
+    ld hl, $c5b0
+    ld de, $c730
+    ld c, $10
+.L_00_24dd:
+    ld a, [hl]
+    ld b, a
+    ld a, [de]
+    ld [hl+], a
+    ld a, b
+    ld [de], a
+    inc e
+    dec c
+    jr nz, .L_00_24dd
+    ld hl, $d000
+    ld de, $cb00
+.L_00_24ed:
+    ld a, [hl]
+    ld b, a
+    ld a, [de]
+    ld [hl+], a
+    ld a, b
+    ld [de], a
+    inc e
+    jr nz, .L_00_24ed
+    ld hl, $c580
+    ld de, $c740
+    ld c, $10
+.L_00_24fe:
+    ld a, [hl]
+    ld b, a
+    ld a, [de]
+    ld [hl+], a
+    ld a, b
+    ld [de], a
+    inc e
+    dec c
+    jr nz, .L_00_24fe
+    ld a, [$c539]
+    push af
+    call L_00_1537
+    pop af
+    ld [$c71f], a
+    jr .L_00_2563
+.L_00_2515:
+    ld hl, $c600
+    ld de, $ca00
+.L_00_251b:
+    ld a, [hl+]
+    ld [de], a
+    inc e
+    jr nz, .L_00_251b
+    ld bc, $10a0
+    ld hl, $c720
+.L_00_2526:
+    ldh a, [c]
+    ld [hl+], a
+    inc c
+    dec b
+    jr nz, .L_00_2526
+    ld hl, $c5b0
+    ld de, $c730
+    ld c, $10
+.L_00_2534:
+    ld a, [hl]
+    ld [de], a
+    ld a, $ff
+    ld [hl+], a
+    inc e
+    dec c
+    jr nz, .L_00_2534
+    ld hl, $d000
+    ld de, $cb00
+.L_00_2543:
+    ld a, [hl]
+    ld [de], a
+    ld a, $ff
+    ld [hl+], a
+    inc e
+    jr nz, .L_00_2543
+    ld hl, $c580
+    ld de, $c740
+    ld c, $10
+.L_00_2553:
+    ld a, [hl+]
+    ld [de], a
+    inc e
+    dec c
+    jr nz, .L_00_2553
+    ld a, [$c539]
+    ld [$c71f], a
+    xor a, a
+    ld [$c539], a
+.L_00_2563:
+    ld a, [$c50f]
+    ld [$c500], a
+    ld hl, $c560
+    ld c, $20
+    xor a, a
+.L_00_256f:
+    ld [hl+], a
+    dec c
+    jr nz, .L_00_256f
+    ld a, [$c511]
+    or a, a
+    jp z, .L_00_2607
+    ld a, $01
+    ld [$c526], a
+    xor a, a
+    ld [$c7e1], a
+    ld hl, $d000
+    ld a, [$d16d]
+    ld d, a
+    ld a, [$d16e]
+    ld e, a
+    ld a, [$c537]
+    or a, a
+    jr z, .L_00_25e6
+    cp a, $82
+    jr nz, .L_00_25ac
+    ld [$c7e1], a
+    call L_00_09ed
+    ldh a, [$ff91]
+    ld e, a
+    and a, $0f
+    ld d, a
+    ld a, e
+    swap a
+    and a, $0f
+    ld e, a
+    jr .L_00_25be
+.L_00_25ac:
+    cp a, $81
+    jr nz, .L_00_25be
+    ld a, d
+    swap a
+    sub a, $40
+    ldh [rSCX], a
+    ld a, e
+    swap a
+    sub a, $40
+    ldh [rSCY], a
+.L_00_25be:
+    ld a, [$c537]
+    cp a, $01
+    jr nz, .L_00_25c8
+    ld [$c7e1], a
+.L_00_25c8:
+    ld a, e
+    swap a
+    or a, d
+    ld b, a
+    ld a, $06
+    ld [$c537], a
+    call L_00_09ed
+    ldh a, [$ff91]
+    cp a, b
+    jr z, .L_00_25e6
+    xor a, a
+    ld [$c537], a
+    ld [$c7e1], a
+    ld a, $f3
+    call L_00_064a
+.L_00_25e6:
+    ld a, d
+    ld [hl+], a
+    ld a, e
+    ld [hl+], a
+    ld a, $c0
+    ld [hl+], a
+    xor a, a
+    ld [hl+], a
+    ld [hl+], a
+    ld [hl+], a
+    ld [hl+], a
+    dec a
+    ld [hl+], a
+    ld [hl+], a
+    ld [hl+], a
+    ld [hl+], a
+    ld [hl+], a
+    ld a, $80
+    ld [hl+], a
+    xor a, a
+    ld [hl+], a
+    ld [hl+], a
+    ld [hl+], a
+    ld a, $50
+    ld [$c000], a
+    ld [$c004], a
+.L_00_2607:
+    ld a, $04
+    ld [rROMB], a
+    ld hl, D_04_69a4
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_261f
+    ld a, $06
+    ld [rROMB], a
+    ld hl, D_06_7ad9
+    jr .L_00_262d
+.L_00_261f:
+    ld a, [$d13e]
+    or a, a
+    jr z, .L_00_262d
+    ld a, $05
+    ld [rROMB], a
+    ld hl, D_05_7c4b
+.L_00_262d:
+    ld a, [$d12f]
+    ld d, a
+    inc d
+    ld bc, $4000
+.L_00_2635:
+    ld a, [hl+]
+    dec d
+    jr z, .L_00_2641
+    add a, c
+    ld c, a
+    ld a, b
+    adc a, $00
+    ld b, a
+    jr .L_00_2635
+.L_00_2641:
+    ld h, b
+    ld l, c
+    ld d, $a0
+    ld a, [$c501]
+    or a, a
+    jr z, .L_00_264d
+    ld d, $b0
+.L_00_264d:
+    ld b, $10
+    ld c, d
+    ld a, $ff
+.L_00_2652:
+    ldh [c], a
+    inc c
+    dec b
+    jr nz, .L_00_2652
+    ld c, d
+    ld a, [hl+]
+    ld b, a
+    and a, $08
+    ld [$c55c], a
+    ld a, [hl+]
+    push af
+    ld a, b
+    push af
+    and a, $07
+    add a, $09
+    ld b, a
+.L_00_2668:
+    ld a, [hl+]
+    bit 7, a
+    jr z, .L_00_2679
+    and a, $7f
+    ld d, a
+    ld a, c
+    and a, $0f
+    rlca
+    rlca
+    ld [$c53b], a
+    ld a, d
+.L_00_2679:
+    ldh [c], a
+    inc c
+    dec b
+    jr nz, .L_00_2668
+    pop af
+    swap a
+    and a, $0f
+    ld b, a
+    ld de, $c750
+    inc b
+.L_00_2688:
+    dec b
+    jr z, .L_00_269c
+    ld a, [hl+]
+    ld [de], a
+    inc e
+    ld a, [hl+]
+    ld [de], a
+    inc e
+    ld a, [hl+]
+    ld [de], a
+    inc e
+    ld a, [hl+]
+    ld [de], a
+    inc e
+    ld a, [hl+]
+    ld [de], a
+    inc e
+    jr .L_00_2688
+.L_00_269c:
+    pop af
+    push af
+    and a, $0f
+    inc a
+    ld de, $c560
+    ld b, $c0
+    call L_00_2438
+    ld a, b
+    ld [$c508], a
+    pop af
+    swap a
+    and a, $0f
+    jr z, .L_00_26b7
+    call L_00_2438
+.L_00_26b7:
+    ld e, b
+    xor a, a
+    ld [de], a
+    ld a, [$c501]
+    or a, a
+    jr nz, .L_00_2719
+    ld a, $08
+    ld [$c502], a
+    ld a, [hl+]
+    ldh [$ff8f], a
+    ld de, $c600
+.L_00_26cb:
+    ld b, $02
+    call L_00_27fa
+    cp a, $03
+    jr nz, .L_00_26d9
+    ld b, $04
+    call L_00_27fa
+.L_00_26d9:
+    or a, $a0
+    ld c, a
+    ldh a, [c]
+    ld [de], a
+    inc e
+    jr nz, .L_00_26cb
+    ld a, [$c511]
+    or a, a
+    jr nz, .L_00_2719
+    ld a, [$d13e]
+    or a, a
+    jr nz, .L_00_2702
+    ld a, [$d12f]
+    cp a, $04
+    jr nz, .L_00_2719
+    ld a, [$d158]
+    rrca
+    rrca
+    jr nc, .L_00_2719
+    ld a, $2b
+    ld [$c64f], a
+    jr .L_00_2719
+.L_00_2702:
+    ld a, [$d12f]
+    cp a, $46
+    jr nz, .L_00_2719
+    ld a, $0b
+    ld [$c6ff], a
+    ld a, [$d158]
+    rrca
+    jr nc, .L_00_2719
+    ld a, $3a
+    ld [$c62b], a
+.L_00_2719:
+    ld a, $01
+    ld [rROMB], a
+    call L_01_4e5e
+    ld hl, $c5b0
+    push hl
+    ld hl, $c5c0
+    xor a, a
+    ld [$c509], a
+.L_00_272c:
+    ld a, [$c508]
+    cp a, l
+    jr nz, .L_00_2735
+    ld [$c509], a
+.L_00_2735:
+    ld a, [hl+]
+    or a, a
+    jp z, .L_00_27dd
+    cp a, $ff
+    jr nz, .L_00_274b
+.L_00_273e:
+    call L_00_030f
+    ld e, a
+    ld d, $c6
+    ld a, [de]
+    call L_00_055c
+    jr z, .L_00_273e
+    ld a, e
+.L_00_274b:
+    ld e, a
+    ld a, [$c501]
+    ld d, a
+    ld a, [hl+]
+    and a, $7f
+    cp a, $68
+    jr nc, .L_00_27b4
+    bit 7, d
+    jr nz, .L_00_272c
+    cp a, $48
+    jr c, .L_00_27ac
+    dec l
+    ld d, $c6
+    ld a, [de]
+    and a, $bf
+    jr z, .L_00_276b
+    cp a, $0a
+    jr nz, .L_00_273e
+.L_00_276b:
+    ld bc, $5533
+    ld a, [$c509]
+    or a, a
+    jr z, .L_00_2777
+    ld bc, $5553
+.L_00_2777:
+    ld a, [hl+]
+    and a, $7f
+    sub a, $48
+    ld d, a
+    add a, c
+    ld c, a
+    ld a, b
+    adc a, $00
+    ld b, a
+    call L_00_3f79
+    jr z, .L_00_272c
+    ld a, [bc]
+    pop bc
+    ld [bc], a
+    ld a, c
+    inc c
+    push bc
+    ld d, $c6
+    sub a, $b0
+    ld c, a
+    ld a, [de]
+    and a, $40
+    or a, c
+    or a, $80
+    ld [de], a
+    and a, $0f
+    add a, $10
+    ld d, a
+    push hl
+    call L_00_27e4
+    ld a, d
+    rlca
+    rlca
+    call L_00_066b
+    pop hl
+    jr .L_00_272c
+.L_00_27ac:
+    push hl
+    call L_00_2821
+    pop hl
+.L_00_27b1:
+    jp .L_00_272c
+.L_00_27b4:
+    push hl
+    sub a, $68
+    add a, $a1
+    ld l, a
+    ld a, $55
+    adc a, $00
+    ld h, a
+    ld a, [hl]
+    ld d, a
+    call L_00_27e4
+    ld a, l
+    add a, $20
+    ld l, a
+    ld a, $00
+    adc a, h
+    ld h, a
+    ld a, d
+    swap a
+    and a, $0f
+    add a, $e8
+    ld [hl+], a
+    ld a, d
+    and a, $0f
+    add a, $e8
+    ld [hl], a
+    pop hl
+    jr .L_00_27b1
+.L_00_27dd:
+    pop hl
+    call L_00_1557
+    jp L_01_5187
+L_00_27e4::
+    ld a, e
+    and a, $0f
+    rlca
+    ld c, a
+    ld a, e
+    and a, $f0
+    rlca
+    rlca
+    ld l, a
+    and a, $03
+    add a, $c1
+    ld h, a
+    ld a, l
+    and a, $c0
+    add a, c
+    ld l, a
+    ret
+L_00_27fa::
+    push hl
+    ld a, [$c502]
+    ld h, a
+    ldh a, [$ff8f]
+    ld l, a
+    xor a, a
+.L_00_2803:
+    rl l
+    rla
+    dec h
+    jr nz, .L_00_2813
+    pop hl
+    ldh [$ff8f], a
+    ld a, [hl+]
+    push hl
+    ld l, a
+    ld h, $08
+    ldh a, [$ff8f]
+.L_00_2813:
+    dec b
+    jr nz, .L_00_2803
+    ld b, a
+    ld a, h
+    ld [$c502], a
+    ld a, l
+    ldh [$ff8f], a
+    pop hl
+    ld a, b
+    ret
+L_00_2821::
+    ld c, e
+    ld e, a
+    rlca
+    rlca
+    rlca
+    push af
+    and a, $07
+    ld d, a
+    pop af
+    and a, $f8
+    add a, e
+    ld e, a
+    ld a, d
+    adc a, $00
+    ld d, a
+    ld a, [$c509]
+    or a, a
+    jr z, .L_00_2842
+    ld a, e
+    add a, $0a
+    ld e, a
+    ld a, $58
+    adc a, d
+    jr .L_00_2849
+.L_00_2842:
+    ld a, e
+    add a, $af
+    ld e, a
+    ld a, $55
+    adc a, d
+.L_00_2849:
+    ld d, a
+    ld a, [$c526]
+    cp a, $10
+    ret z
+    ld a, [de]
+    inc de
+    push af
+    ld a, [de]
+    ld [$c502], a
+    pop af
+.L_00_2858:
+    ldh [$ff8f], a
+    push de
+    push bc
+    ld hl, D_01_6812
+.L_00_285f:
+    ld e, c
+    ld d, $c6
+    ld a, [$c502]
+    cp a, $29
+    jr z, .L_00_2871
+    cp a, $2f
+    jr z, .L_00_2871
+    cp a, $2a
+    jr nz, .L_00_287c
+.L_00_2871:
+    ld a, [de]
+    cp a, $0b
+    ld a, $00
+    jr z, .L_00_287d
+    ld a, $0b
+    jr .L_00_287d
+.L_00_287c:
+    ld a, [de]
+.L_00_287d:
+    call L_00_055c
+    jr nz, .L_00_288f
+    ld a, [hl+]
+    or a, a
+    jr nz, .L_00_2889
+    pop bc
+    pop de
+    ret
+.L_00_2889:
+    pop bc
+    push bc
+    add a, c
+    ld c, a
+    jr .L_00_285f
+.L_00_288f:
+    push bc
+    ld a, $02
+    ld [rROMB], a
+    call L_02_5fe6
+    ld a, $01
+    ld [rROMB], a
+    ld l, c
+    ld h, b
+    pop bc
+    ld a, c
+    ld b, a
+    and a, $0f
+    ld [hl+], a
+    ld a, b
+    swap a
+    and a, $0f
+    ld [hl+], a
+    pop bc
+    pop de
+    push bc
+    push de
+    ld a, [de]
+    inc de
+    ld [hl+], a
+    xor a, a
+    ld [hl+], a
+    ld [hl+], a
+    ld [hl+], a
+    ld a, [$c7e2]
+    ld [hl+], a
+    ld c, a
+    ld a, [de]
+    add a, c
+    ld [$c7e2], a
+    ld c, $07
+.L_00_28c2:
+    ld a, [de]
+    inc de
+    ld [hl+], a
+    dec c
+    jr nz, .L_00_28c2
+    xor a, a
+    ld [hl+], a
+    ld [hl], a
+    call L_00_28e1
+    pop de
+    pop bc
+    ld a, [$c526]
+    inc a
+    ld [$c526], a
+    cp a, $10
+    ret z
+    ldh a, [$ff8f]
+    dec a
+    jp nz, .L_00_2858
+    ret
+L_00_28e1::
+    ld a, l
+    and a, $f0
+    or a, $02
+    ld l, a
+    ld a, [hl]
+L_00_28e8::
+    ld c, a
+    push hl
+    and a, $81
+    ld d, a
+    res 0, c
+    ld a, [$c539]
+    or a, a
+    jr z, .L_00_291b
+    ld b, a
+    ld hl, $c580
+    cp a, $10
+    jr z, .L_00_290c
+    cp a, $0e
+    jr nz, .L_00_2907
+    ld a, [$c511]
+    or a, a
+    jr nz, .L_00_290c
+.L_00_2907:
+    ld a, [hl+]
+    cp a, c
+    jr nz, .L_00_2918
+    dec l
+.L_00_290c:
+    ld a, l
+    and a, $0f
+    rlca
+    add a, $20
+    rlca
+    rlca
+    pop hl
+    xor a, d
+    ld [hl], a
+    ret
+.L_00_2918:
+    dec b
+    jr nz, .L_00_2907
+.L_00_291b:
+    ld a, [$c539]
+    ld b, a
+    inc a
+    ld [$c539], a
+    dec a
+    add a, $80
+    ld l, a
+    ld h, $c5
+    ld a, c
+    ld [hl], a
+    ld a, b
+    rlca
+    add a, $20
+    rlca
+    rlca
+    ld e, l
+    pop hl
+    push de
+    xor a, d
+    ld [hl], a
+    ld a, b
+    rrca
+    ld b, a
+    and a, $80
+    ld l, a
+    ld a, b
+    and a, $07
+    add a, $88
+    ld h, a
+    ld a, $06
+    ld [rROMB], a
+    ld de, D_06_6ad9
+    bit 6, c
+    jr z, .L_00_2956
+    ld de, D_06_5a92
+    ld a, $01
+    ld [rROMB], a
+.L_00_2956:
+    ld a, c
+    and a, $3f
+    rrca
+    rrca
+    ld c, a
+    and a, $0f
+    add a, d
+    ld d, a
+    ld a, c
+    and a, $c0
+    add a, e
+    ld e, a
+    ld a, d
+    adc a, $00
+    ld d, a
+    call L_00_01a9
+    call L_00_01a9
+    pop bc
+    bit 7, b
+    jr z, .L_00_2990
+    ld b, $c5
+    ld a, $ff
+    inc c
+    ld [bc], a
+    inc c
+    ld [bc], a
+    ld a, [$c539]
+    inc a
+    inc a
+    ld [$c539], a
+    call L_00_01a9
+    call L_00_01a9
+    call L_00_01a9
+    call L_00_01a9
+.L_00_2990:
+    ld a, $01
+    ld [rROMB], a
+    ret
+L_00_2996::
+    and a, $bf
+    cp a, $3f
+    jr nz, .L_00_29c3
+    push af
+    ld a, [$c7d3]
+    or a, a
+    jr z, .L_00_29c2
+    push bc
+    push hl
+    push de
+    ld a, $03
+    ld [rROMB], a
+    ld de, D_03_5900
+    ld hl, $dc00
+    call L_00_01a9
+    ld a, $01
+    ld [rROMB], a
+    call L_01_5472
+    pop de
+    pop hl
+    pop bc
+    pop af
+    xor a, a
+    ret
+.L_00_29c2:
+    pop af
+.L_00_29c3:
+    cp a, $14
+    jr z, .L_00_29f9
+    cp a, $03
+    jr z, .L_00_29db
+    cp a, $10
+    jr z, .L_00_29d7
+    cp a, $11
+    jr nz, .L_00_2a1e
+    ld a, $1f
+    jr .L_00_29dd
+.L_00_29d7:
+    ld a, $1e
+    jr .L_00_29dd
+.L_00_29db:
+    ld a, $1d
+.L_00_29dd:
+    push hl
+    push de
+    ld e, $20
+    ld hl, $d100
+.L_00_29e4:
+    cp a, [hl]
+    jr z, .L_00_2a00
+    inc l
+    dec e
+    jr nz, .L_00_29e4
+    ld hl, $d125
+    cp a, [hl]
+    jr z, .L_00_2a00
+    inc l
+    cp a, [hl]
+    jr z, .L_00_2a00
+    xor a, a
+.L_00_29f6:
+    pop de
+    pop hl
+    ret
+.L_00_29f9:
+    push hl
+    push de
+    push bc
+    ld a, $1b
+    jr .L_00_2a0d
+.L_00_2a00:
+    ld a, [hl]
+    call L_00_3f56
+    ld a, $ff
+    ld [hl], a
+    push bc
+    call L_00_04c1
+    ld a, $1a
+.L_00_2a0d:
+    call L_00_043d
+    pop bc
+    push bc
+    ld l, c
+    ld h, $02
+    call L_00_046f
+    pop bc
+    ld a, $02
+    ld [bc], a
+    jr .L_00_29f6
+.L_00_2a1e:
+    cp a, $1e
+    jp z, .L_00_2af9
+    cp a, $33
+    jp z, .L_00_2af9
+    cp a, $12
+    jr z, .L_00_2a31
+    cp a, $05
+    jp nz, .L_00_2ae8
+.L_00_2a31:
+    ld [$c7d0], a
+    ld a, [$c540]
+    cp a, $01
+    ret z
+    push bc
+    ld a, [bc]
+    and a, $bf
+    ldh [$ff8f], a
+    ldh a, [$ff91]
+    ld c, a
+.L_00_2a43:
+    ld a, [$c523]
+    sub a, c
+    jp z, .L_00_2ad1
+    cpl
+    inc a
+    add a, c
+    ld b, c
+    ld c, a
+    ld a, $01
+    ld [$c540], a
+    ld a, b
+    and a, $f0
+    jr nz, .L_00_2a62
+    ld a, c
+    and a, $f0
+    cp a, $f0
+    jr z, .L_00_2a89
+    jr .L_00_2a6b
+.L_00_2a62:
+    cp a, $f0
+    jr nz, .L_00_2a6b
+    ld a, c
+    and a, $f0
+    jr z, .L_00_2a89
+.L_00_2a6b:
+    ld a, c
+    and a, $0f
+    jr nz, .L_00_2a79
+    ld a, b
+    and a, $0f
+    cp a, $0f
+    jr z, .L_00_2a89
+    jr .L_00_2a82
+.L_00_2a79:
+    cp a, $0f
+    jr nz, .L_00_2a82
+    ld a, b
+    and a, $0f
+    jr z, .L_00_2a89
+.L_00_2a82:
+    ld b, $c6
+    ld a, [bc]
+    and a, $bf
+    jr z, .L_00_2a8e
+.L_00_2a89:
+    ld b, $c6
+    xor a, a
+    jr .L_00_2a91
+.L_00_2a8e:
+    call L_00_2996
+.L_00_2a91:
+    push af
+    xor a, a
+    ld [$c538], a
+    ld [$c540], a
+    pop af
+    jr z, .L_00_2ae6
+    ld a, $12
+    call L_00_043d
+    ld a, c
+    ld [$c541], a
+    ld a, [bc]
+    and a, $40
+    ld b, a
+    ldh a, [$ff8f]
+    or a, b
+    ld b, $c6
+    ld [bc], a
+    pop bc
+    ld a, [bc]
+    and a, $40
+    ld [bc], a
+    push hl
+    push bc
+    push de
+    ld h, $00
+    ld l, c
+    call L_00_046f
+    ld a, [$c541]
+    ld l, a
+    ld a, [$c7d0]
+    ld h, a
+    call L_00_046f
+    call L_00_3778
+    pop de
+    pop bc
+    pop hl
+    or a, $ff
+    ret
+.L_00_2ad1:
+    ldh a, [$ff97]
+    ld b, a
+    ldh a, [$ff91]
+    cp a, b
+    jr nz, .L_00_2add
+    pop bc
+    or a, $ff
+    ret
+.L_00_2add:
+    cp a, c
+    jr nz, .L_00_2ae6
+    ld c, b
+    ld b, $c6
+    jp .L_00_2a43
+.L_00_2ae6:
+    pop bc
+    ret
+.L_00_2ae8:
+    push af
+    call L_00_04ef
+    jr nz, .L_00_2af8
+    pop af
+    cp a, $0b
+    ret z
+    ld a, [$c53d]
+    or a, a
+    ret z
+    push af
+.L_00_2af8:
+    pop af
+.L_00_2af9:
+    push hl
+    push bc
+    push de
+    xor a, a
+L_00_2afd::
+    push af
+    ld a, [$c51c]
+    or a, a
+    jr z, .L_00_2b16
+    ld a, [$c537]
+    rrca
+    jr c, .L_00_2b16
+    ld a, [$c529]
+    cp a, c
+    jr z, .L_00_2b78
+    ld a, [$c52a]
+    cp a, c
+    jr z, .L_00_2b78
+.L_00_2b16:
+    ld hl, $d001
+    ld a, [$c537]
+    bit 1, a
+    jr z, .L_00_2b22
+    ld l, $11
+.L_00_2b22:
+    ld d, l
+    ld a, [hl-]
+    cp a, $ff
+    jr z, .L_00_2b55
+    swap a
+    or a, [hl]
+    cp a, c
+    jr z, .L_00_2b62
+    ld e, a
+    inc l
+    inc l
+    inc l
+    inc l
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_2b3f
+    bit 7, a
+    jr nz, .L_00_2b3e
+    inc e
+    jr .L_00_2b3f
+.L_00_2b3e:
+    dec e
+.L_00_2b3f:
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_2b51
+    bit 7, a
+    jr nz, .L_00_2b4d
+    ld a, e
+    add a, $10
+    ld e, a
+    jr .L_00_2b51
+.L_00_2b4d:
+    ld a, e
+    sub a, $10
+    ld e, a
+.L_00_2b51:
+    ld a, e
+    cp a, c
+    jr z, .L_00_2b62
+.L_00_2b55:
+    ld a, d
+    add a, $10
+    ld l, a
+    jr nc, .L_00_2b22
+    pop af
+    pop de
+    pop bc
+    pop hl
+    or a, $ff
+    ret
+.L_00_2b62:
+    pop af
+    push af
+    or a, a
+    jr nz, .L_00_2b78
+    ld a, d
+    ld [$c528], a
+    ld l, d
+    set 3, l
+    ld a, [hl]
+    cp a, $06
+    jr nz, .L_00_2b78
+    ld [$c538], a
+    jr .L_00_2b55
+.L_00_2b78:
+    pop af
+    pop de
+    pop bc
+    pop hl
+    xor a, a
+    ret
+L_00_2b7e::
+    ld hl, $9c00
+    ld de, $9c16
+    ld c, $12
+    call L_00_02dc
+.L_00_2b89:
+    ld a, [hl+]
+    ld [de], a
+    ld a, [hl]
+    inc de
+    ld [de], a
+    ld a, l
+    add a, $1f
+    ld l, a
+    ld a, $00
+    adc a, h
+    ld h, a
+    ld a, e
+    add a, $1f
+    ld e, a
+    ld a, $00
+    adc a, d
+    ld d, a
+    dec c
+    jr nz, .L_00_2b89
+    ret
+L_00_2ba2::
+    ld d, $12
+    jr nz, .L_00_2ba8
+    ld d, $14
+.L_00_2ba8:
+    ld hl, $9c04
+    ld c, $09
+.L_00_2bad:
+    ld b, $02
+.L_00_2baf:
+    ld a, $e6
+    ld e, d
+    push hl
+.L_00_2bb3:
+    ld [hl+], a
+    dec e
+    jr nz, .L_00_2bb3
+    pop hl
+    ld a, l
+    add a, $20
+    ld l, a
+    ld a, $00
+    adc a, h
+    ld h, a
+    dec b
+    jr nz, .L_00_2baf
+    dec c
+    jr nz, .L_00_2bad
+    ret
+L_00_2bc7::
+    ld b, $20
+L_00_2bc9::
+    ld c, $40
+.L_00_2bcb:
+    ld a, [de]
+    ld [hl+], a
+    inc de
+    dec c
+    jr nz, .L_00_2bcb
+    dec b
+    jr nz, L_00_2bc9
+    ret
+L_00_2bd5::
+    push hl
+    push de
+    ld a, d
+    ldh [$ff8f], a
+    call L_00_35d8
+    xor a, a
+    ldh [rBGP], a
+    ldh [rOBP0], a
+    call L_00_02dc
+    call $ff80
+    call L_00_1a25
+    call L_00_078f
+    ld a, $e4
+    ldh [rBGP], a
+    ldh [rOBP0], a
+    ldh a, [$ff8f]
+    inc a
+    push af
+    call nz, L_00_2b7e
+    pop af
+    call L_00_2ba2
+    call L_00_077d
+    ld hl, $d800
+    ld de, $9000
+    call L_00_2bc7
+    ld hl, $d700
+    ld de, $8800
+    ld b, $04
+    call L_00_2bc9
+    ld hl, $d500
+    ld de, $8a00
+    ld b, $08
+    call L_00_2bc9
+    ld hl, $d400
+    ld de, $8d40
+    ld b, $04
+    call L_00_2bc9
+    ld hl, $9000
+    ld de, $4900
+    ld b, $03
+    ld a, $03
+    ld [rROMB], a
+    call L_00_2bc9
+    ld a, $01
+    ld [rROMB], a
+    ld hl, $9c15
+    ldh a, [$ff8f]
+    ld b, a
+    inc a
+    jr nz, .L_00_2c4c
+    inc l
+    inc l
+.L_00_2c4c:
+    ld a, $04
+    ld [$9c04], a
+    inc a
+    ld [$9e24], a
+    inc a
+    ld [hl], a
+    ld hl, $9e35
+    inc b
+    jr nz, .L_00_2c5f
+    inc l
+    inc l
+.L_00_2c5f:
+    dec b
+    inc a
+    ld [hl], a
+    ld hl, $9c05
+    ld de, $9e25
+    ld c, $10
+    inc b
+    jr nz, .L_00_2c6f
+    inc c
+    inc c
+.L_00_2c6f:
+    dec b
+    ld a, $08
+.L_00_2c72:
+    ld [hl+], a
+    ld [de], a
+    inc e
+    dec c
+    jr nz, .L_00_2c72
+    ld hl, $9c24
+    ld de, $9c35
+    ld c, $10
+    inc b
+    jr nz, .L_00_2c85
+    inc e
+    inc e
+.L_00_2c85:
+    ld a, $09
+    ld [hl], a
+    ld [de], a
+    ld a, l
+    add a, $20
+    ld l, a
+    ld a, $00
+    adc a, h
+    ld h, a
+    ld a, e
+    add a, $20
+    ld e, a
+    ld a, $00
+    adc a, d
+    ld d, a
+    dec c
+    jr nz, .L_00_2c85
+    ld a, $02
+    ld [rROMB], a
+    ld de, $8d40
+    pop hl
+    ld a, h
+    inc a
+    jr z, .L_00_2ce2
+    inc a
+    jr z, .L_00_2ce2
+    ld c, $04
+.L_00_2cae:
+    ld b, $40
+.L_00_2cb0:
+    ld a, [hl+]
+    ld [de], a
+    inc de
+    dec b
+    jr nz, .L_00_2cb0
+    dec c
+    jr nz, .L_00_2cae
+    ld a, $d4
+    pop hl
+    push hl
+    ld [hl+], a
+    inc a
+    ld [hl+], a
+    inc a
+    ld [hl+], a
+    inc a
+    ld [hl], a
+    inc a
+    ld l, $66
+    ld [hl+], a
+    inc a
+    ld [hl+], a
+    inc a
+    ld [hl+], a
+    inc a
+    ld [hl], a
+    inc a
+    ld l, $86
+    ld [hl+], a
+    inc a
+    ld [hl+], a
+    inc a
+    ld [hl+], a
+    inc a
+    ld [hl], a
+    inc a
+    ld l, $a6
+    ld [hl+], a
+    inc a
+    ld [hl+], a
+    inc a
+    ld [hl+], a
+    inc a
+    ld [hl], a
+.L_00_2ce2:
+    pop hl
+    ld a, $03
+    ld [rROMB], a
+    ld hl, D_03_60c0
+    ld de, $8a00
+    ld bc, $01c0
+    call L_00_01a0
+    ld a, $01
+    ld [rROMB], a
+    ret
+L_00_2cfa::
+    rrca
+    rrca
+    ld d, a
+    and a, $c0
+    add a, $00
+    ld e, a
+    ld a, d
+    adc a, $00
+    and a, $1f
+    add a, $4b
+    ld d, a
+    ret
+L_00_2d0b::
+    push de
+    ld hl, $d000
+    ld a, [hl+]
+    ld c, a
+    ld a, [hl]
+    swap a
+    or a, c
+    ldh [$ff97], a
+    ldh [$ff91], a
+    call L_00_0965
+    pop hl
+    call L_00_2d23
+    jp L_00_0965
+L_00_2d23::
+    ld b, $00
+    ld a, [$c533]
+    push af
+    ld a, [$c559]
+    ld [$c533], a
+    call L_00_2d37
+    pop af
+    ld [$c533], a
+    ret
+L_00_2d37::
+    ld a, [hl]
+    cp a, $ff
+    ret z
+    ld c, a
+    ld a, l
+    ldh [$ff8f], a
+    sub a, $25
+    ld e, a
+    add a, $36
+    ld [$c504], a
+    ld l, a
+    ld h, $d1
+    ld a, [hl]
+    or a, a
+    ret nz
+    ld a, e
+    add a, $38
+    ld l, a
+    ld a, [hl]
+    or a, a
+    ret nz
+    ld a, $20
+    ld [hl], a
+    ld a, c
+    cp a, $2d
+    jp z, L_00_3cba
+    cp a, $31
+    jp z, L_00_3d1f
+    cp a, $32
+    jp z, L_00_3d71
+    cp a, $2e
+    jp z, L_00_3cf2
+    cp a, $33
+    jp z, L_00_3d96
+    cp a, $34
+    jp z, L_00_3dfd
+    cp a, $37
+    jp z, L_00_3dfd
+    cp a, $17
+    jr z, .L_00_2d83
+    cp a, $06
+    jr nz, .L_00_2daa
+.L_00_2d83:
+    ld hl, $d100
+    ld d, $20
+.L_00_2d88:
+    ld a, [hl]
+    cp a, c
+    jr z, .L_00_2da3
+    inc l
+    dec d
+    jr nz, .L_00_2d88
+    ldh a, [$ff8f]
+    ld l, a
+    ld h, $d1
+    ld a, c
+    call L_00_3f56
+    ld a, $ff
+    ld [hl], a
+    push bc
+    call L_00_04c1
+    pop bc
+    jr .L_00_2daa
+.L_00_2da3:
+    ld a, c
+    call L_00_3f56
+    ld a, $ff
+    ld [hl], a
+.L_00_2daa:
+    ld a, [$c533]
+    ld e, a
+    ld a, $80
+    bit 7, e
+    jr nz, .L_00_2dc4
+    rrca
+    bit 6, e
+    jr nz, .L_00_2dc4
+    rrca
+    bit 5, e
+    jr nz, .L_00_2dc4
+    rrca
+    bit 6, e
+    jr nz, .L_00_2dc4
+    ld a, e
+.L_00_2dc4:
+    ld [$c533], a
+    ld a, [$c55e]
+    or a, a
+    jr z, .L_00_2dd7
+    ld a, $01
+    ld [$c55e], a
+    push bc
+    call L_00_3d4c
+    pop bc
+.L_00_2dd7:
+    ld a, c
+L_00_2dd8::
+    ld [$c545], a
+    cp a, $7b
+    jr nz, .L_00_2de5
+    ldh a, [$ff91]
+    ld c, a
+    jp L_00_0802
+.L_00_2de5:
+    ld c, $00
+    ld hl, $0000
+    cp a, $07
+    jr nz, .L_00_2df7
+    ld hl, $3880
+    ld de, $8001
+    inc c
+    jr .L_00_2e65
+.L_00_2df7:
+    cp a, $01
+    jr nz, .L_00_2e05
+    ld hl, $0020
+    ld de, $5000
+    ld a, $05
+    jr .L_00_2e65
+.L_00_2e05:
+    cp a, $05
+    jr nz, .L_00_2e13
+    ld hl, $48e0
+    ld de, $4000
+    ld a, $08
+    jr .L_00_2e65
+.L_00_2e13:
+    cp a, $06
+    jr nz, .L_00_2e21
+    ld hl, $d028
+    ld de, $3000
+    ld a, $0b
+    jr .L_00_2e65
+.L_00_2e21:
+    ld e, $00
+    cp a, $f2
+    jr z, .L_00_2e2d
+    cp a, $f0
+    jr nz, .L_00_2e3c
+    ld e, $05
+.L_00_2e2d:
+    ld hl, $3880
+    call L_00_030f
+    and a, $30
+    add a, $10
+    ld d, a
+    ld a, $02
+    jr .L_00_2e65
+.L_00_2e3c:
+    cp a, $02
+    jr nz, .L_00_2e4a
+    ld hl, $0800
+    ld de, D_01_7001
+    ld a, $05
+    jr .L_00_2e65
+.L_00_2e4a:
+    cp a, $13
+    jr nz, .L_00_2e59
+    ld hl, $1820
+    ld de, $8002
+    inc c
+    ld a, $09
+    jr .L_00_2ed8
+.L_00_2e59:
+    cp a, $11
+    jr nz, .L_00_2e67
+    ld hl, $2020
+    ld de, $3001
+    ld a, $0a
+.L_00_2e65:
+    jr .L_00_2ed8
+.L_00_2e67:
+    cp a, $f1
+    jr nz, .L_00_2e75
+    ld hl, $2020
+    ld de, $2001
+    ld a, $ff
+    jr .L_00_2ed8
+.L_00_2e75:
+    cp a, $0f
+    jr nz, .L_00_2e83
+    ld hl, D_01_5880
+    ld de, $5000
+    ld a, $18
+    jr .L_00_2ed8
+.L_00_2e83:
+    cp a, $78
+    jr nz, .L_00_2e90
+    ld hl, $2800
+    ld de, $f001
+    xor a, a
+    jr .L_00_2ed8
+.L_00_2e90:
+    cp a, $79
+    jr nz, .L_00_2e9f
+    ld hl, $1820
+    ld de, $8000
+    inc c
+    ld a, $09
+    jr .L_00_2ed8
+.L_00_2e9f:
+    cp a, $7a
+    jr nz, .L_00_2eae
+    ld hl, $38a0
+    ld de, $8001
+    inc c
+    ld a, $07
+    jr .L_00_2ed8
+.L_00_2eae:
+    cp a, $17
+    jr nz, .L_00_2ebe
+    ld hl, $d400
+    ld de, $ff02
+    ld b, $f0
+    ld a, $19
+    jr .L_00_2e65
+.L_00_2ebe:
+    ld e, $00
+    cp a, $19
+    jr z, .L_00_2ecf
+    inc e
+    cp a, $1a
+    jr z, .L_00_2ecf
+    inc e
+    inc e
+    cp a, $1b
+    jr nz, .L_00_2ed8
+.L_00_2ecf:
+    ld hl, $1000
+    ld d, $20
+    ld a, $06
+    jr .L_00_2e65
+.L_00_2ed8:
+    ld [$c543], a
+    ld a, c
+    ld [$c542], a
+    or a, a
+    jr z, .L_00_2ef2
+    ld a, [$c51c]
+    or a, a
+    jr nz, .L_00_2eed
+    ld a, b
+    cp a, $04
+    jr nz, .L_00_2ef2
+.L_00_2eed:
+    ld a, [$d129]
+    or a, a
+    ret z
+.L_00_2ef2:
+    ld a, h
+    or a, l
+    ret z
+    ld a, b
+    and a, $04
+    or a, l
+    ld l, a
+    ld a, h
+    ldh [$ff8f], a
+    ld a, l
+    ldh [$ff90], a
+    ld a, d
+    ld [$c502], a
+    ld a, b
+    and a, $f0
+    or a, e
+    ld [$c534], a
+    ld b, h
+    xor a, a
+    ld h, a
+    ld l, a
+    ldh a, [$ff91]
+    ld e, a
+    swap a
+    and a, $0f
+    ld d, a
+    ld a, e
+    and a, $0f
+    ld e, a
+    ld a, [$c533]
+    ld c, a
+    and a, $f0
+    ret z
+    rla
+    jr nc, .L_00_2f2a
+    ld a, d
+    cp a, $0f
+    ret z
+    inc h
+.L_00_2f2a:
+    bit 6, c
+    jr z, .L_00_2f32
+    ld a, d
+    or a, a
+    ret z
+    dec h
+.L_00_2f32:
+    bit 5, c
+    jr z, .L_00_2f3c
+    ld a, e
+    or a, a
+    ret z
+    dec l
+    set 2, b
+.L_00_2f3c:
+    bit 4, c
+    jr z, .L_00_2f47
+    ld a, e
+    cp a, $0f
+    ret z
+    inc l
+    set 2, b
+.L_00_2f47:
+    ldh a, [$ff90]
+    rla
+    jr c, .L_00_2f54
+    ldh a, [$ff8f]
+    and a, $f8
+    cp a, $d0
+    jr nz, .L_00_2f57
+.L_00_2f54:
+    ldh a, [$ff8f]
+    ld b, a
+.L_00_2f57:
+    ld a, [$c543]
+    cp a, $06
+    jr nz, .L_00_2f65
+    ld a, c
+    and a, $90
+    jr z, .L_00_2f65
+    inc b
+    inc b
+.L_00_2f65:
+    ldh a, [$ff91]
+    ld c, a
+    ld a, l
+    add a, e
+    ld e, a
+    ld a, h
+    add a, d
+    swap a
+    add a, e
+    ld e, a
+    ld a, [$c543]
+    cp a, $ff
+    jr z, .L_00_2f84
+    cp a, $19
+    jr z, .L_00_2f84
+    cp a, $0a
+    jr z, .L_00_2f84
+    cp a, $06
+    jr nz, .L_00_2f88
+.L_00_2f84:
+    ld hl, $0000
+    ld c, e
+.L_00_2f88:
+    ld d, $c6
+    ld a, [de]
+    cp a, $1d
+    jr z, .L_00_2f9c
+    cp a, $38
+    jr nz, .L_00_2fa1
+    ld a, [$c543]
+    cp a, $07
+    ld a, $38
+    jr nz, .L_00_2fa1
+.L_00_2f9c:
+    ld b, d
+    ld c, e
+    jp L_00_1786
+.L_00_2fa1:
+    call L_01_516a
+    jr z, .L_00_2faa
+    call L_00_04ef
+    ret z
+.L_00_2faa:
+    call L_00_30bd
+    ret nz
+    push de
+    ld d, $c7
+    ld a, e
+    rrca
+    rrca
+    rrca
+    and a, $1f
+    or a, $a0
+    ld e, a
+    ld a, [$c545]
+    ld [de], a
+    pop de
+    push de
+    ld a, b
+    inc a
+    ld [de], a
+    inc e
+    ld a, c
+    and a, $0f
+    ld [de], a
+    inc e
+    ld a, c
+    swap a
+    and a, $0f
+    ld [de], a
+    inc e
+    ld a, l
+    swap a
+    and a, $f0
+    sra a
+    ld [de], a
+    ld a, h
+    inc e
+    swap a
+    and a, $f0
+    sra a
+    ld [de], a
+    inc e
+    ldh a, [$ff90]
+    ld [de], a
+    inc e
+    ld a, [$c502]
+    or a, $08
+    ld [de], a
+    inc e
+    ld a, [$c534]
+    ld [de], a
+    pop de
+    call L_00_3bcc
+    ld l, e
+    ld a, [$c504]
+    ld b, a
+    and a, $f0
+    cp a, $e0
+    jp z, .L_00_3088
+    cp a, $f0
+    jp z, .L_00_3050
+    ld e, b
+    ld d, $d1
+    ld a, [$c542]
+    ld c, a
+    ld a, [$d129]
+    sub a, c
+    ld [$d129], a
+    push hl
+    push de
+    ld a, [$c543]
+    cp a, $ff
+    call nz, L_00_043d
+    call L_00_13e8
+    call L_00_1926
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_3042
+    ld b, $ff
+    ld a, [$c533]
+    or a, $08
+.L_00_3031:
+    inc b
+    rlca
+    jr nc, .L_00_3031
+    res 2, b
+    ld a, [$c51c]
+    and a, $04
+    or a, $a0
+    or a, b
+    call L_00_064a
+.L_00_3042:
+    pop de
+    pop hl
+    ld a, [$c545]
+    cp a, $17
+    jr z, .L_00_3058
+.L_00_304b:
+    ld a, l
+    inc a
+    ld [de], a
+    jr .L_00_3058
+.L_00_3050:
+    ld a, [$c543]
+    cp a, $ff
+    call nz, L_00_042d
+.L_00_3058:
+    ld a, [$c543]
+    cp a, $0a
+    jr nz, .L_00_3087
+    ldh a, [$ff91]
+    push af
+    ld h, $d3
+    inc l
+    ld a, [hl+]
+    ld c, a
+    ld a, [hl+]
+    swap a
+    or a, c
+    ldh [$ff91], a
+    xor a, a
+    ld [hl+], a
+    ld [hl+], a
+    ld a, $f0
+    ld [$c504], a
+    ld a, [hl+]
+    and a, $04
+    jr nz, .L_00_307e
+    inc l
+    ld a, [hl]
+    and a, $f0
+.L_00_307e:
+    ld b, a
+    ld a, $f1
+    call L_00_2dd8
+    pop af
+    ldh [$ff91], a
+.L_00_3087:
+    ret
+.L_00_3088:
+    ld d, $d0
+    ld a, b
+    swap a
+    and a, $f0
+    or a, $03
+    ld e, a
+    ld a, [$c543]
+    inc a
+    jr z, .L_00_30b6
+    ld a, [de]
+    or a, a
+    jr z, .L_00_30a2
+    ld a, [$c543]
+    call L_00_042d
+.L_00_30a2:
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_30b6
+    ld a, b
+    and a, $0f
+    or a, $80
+    call L_00_064a
+    ld a, [$c543]
+    call L_00_064a
+.L_00_30b6:
+    ld a, e
+    or a, $0f
+    ld e, a
+    jp .L_00_304b
+L_00_30bd::
+    ld de, $d300
+.L_00_30c0:
+    ld a, [de]
+    or a, a
+    jr z, .L_00_30cb
+    ld a, e
+    add a, $08
+    ld e, a
+    jr nz, .L_00_30c0
+    inc e
+.L_00_30cb:
+    ret
+L_00_30cc::
+    ld hl, $d000
+    ld de, $d800
+    ld c, $10
+.L_00_30d4:
+    ld a, [hl+]
+    ld [de], a
+    inc e
+    dec c
+    jr nz, .L_00_30d4
+    ld hl, $d000
+    ld de, $cd00
+.L_00_30e0:
+    ld bc, $ffff
+    ld a, [hl+]
+    cp a, $ff
+    jr z, .L_00_311a
+    swap a
+    ld b, a
+    ld a, [hl+]
+    swap a
+    ld c, a
+    inc l
+    inc l
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_3104
+    cpl
+    inc a
+    bit 7, a
+    jr z, .L_00_3100
+    add a, $10
+    or a, b
+    jr .L_00_3103
+.L_00_3100:
+    add a, $f0
+    add a, b
+.L_00_3103:
+    ld b, a
+.L_00_3104:
+    ld a, [hl-]
+    dec l
+    dec l
+    dec l
+    or a, a
+    jr z, .L_00_311a
+    cpl
+    inc a
+    bit 7, a
+    jr z, .L_00_3116
+    add a, $10
+    or a, c
+    jr .L_00_3119
+.L_00_3116:
+    add a, $f0
+    add a, c
+.L_00_3119:
+    ld c, a
+.L_00_311a:
+    ld a, b
+    ld [de], a
+    inc e
+    ld a, c
+    ld [de], a
+    inc e
+    ld a, l
+    add a, $0f
+    ld l, a
+    jr nc, .L_00_30e0
+    ld hl, $d300
+.L_00_3129:
+    ld bc, $ffff
+    ld a, [hl+]
+    or a, a
+    jp z, .L_00_31d9
+    ld a, [hl+]
+    swap a
+    ld b, a
+    ld a, [hl+]
+    swap a
+    ld c, a
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_314c
+    cpl
+    inc a
+    bit 7, a
+    jr z, .L_00_3148
+    add a, $10
+    or a, b
+    jr .L_00_314b
+.L_00_3148:
+    add a, $f0
+    add a, b
+.L_00_314b:
+    ld b, a
+.L_00_314c:
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_315f
+    cpl
+    inc a
+    bit 7, a
+    jr z, .L_00_315b
+    add a, $10
+    or a, c
+    jr .L_00_315e
+.L_00_315b:
+    add a, $f0
+    add a, c
+.L_00_315e:
+    ld c, a
+.L_00_315f:
+    ld a, [hl]
+    bit 4, a
+    jp z, .L_00_31d5
+    push hl
+    push de
+    ldh a, [rSCY]
+    add a, $40
+    ld e, a
+    ldh a, [rSCX]
+    add a, $40
+    ld d, a
+    sub a, b
+    add a, $0a
+    cp a, $14
+    jr nc, .L_00_3188
+    ld a, e
+    sub a, c
+    add a, $0a
+    cp a, $14
+    jr nc, .L_00_3188
+    res 4, [hl]
+    res 6, [hl]
+    set 1, [hl]
+    jr .L_00_31d0
+.L_00_3188:
+    dec l
+    ld a, [hl]
+    or a, a
+    jr z, .L_00_3195
+    cp a, $10
+    jr z, .L_00_3195
+    cp a, $f0
+    jr nz, .L_00_31ab
+.L_00_3195:
+    ld a, e
+    sub a, c
+    add a, $08
+    cp a, $10
+    jr nc, .L_00_31a1
+    xor a, a
+    ld [hl], a
+    jr .L_00_31ab
+.L_00_31a1:
+    ld a, e
+    ld e, $10
+    cp a, c
+    jr nc, .L_00_31a9
+    ld e, $f0
+.L_00_31a9:
+    ld a, e
+    ld [hl], a
+.L_00_31ab:
+    dec l
+    ld a, [hl]
+    or a, a
+    jr z, .L_00_31b8
+    cp a, $10
+    jr z, .L_00_31b8
+    cp a, $f0
+    jr nz, .L_00_31d0
+.L_00_31b8:
+    ld a, d
+    sub a, b
+    add a, $08
+    cp a, $10
+    jr nc, .L_00_31c4
+    xor a, a
+    ld [hl], a
+    jr .L_00_31d0
+.L_00_31c4:
+    ld a, d
+    ld d, $10
+    cp a, b
+    jr nc, .L_00_31cc
+    ld d, $f0
+.L_00_31cc:
+    ld a, d
+    ld [hl], a
+    jr .L_00_31d0
+.L_00_31d0:
+    dec l
+    pop de
+    pop hl
+    jr .L_00_31d9
+.L_00_31d5:
+    dec l
+    dec l
+    dec l
+    dec l
+.L_00_31d9:
+    ld a, b
+    ld [de], a
+    inc e
+    ld a, c
+    ld [de], a
+    inc e
+    ld a, l
+    add a, $07
+    ld l, a
+    jp nc, .L_00_3129
+    ld de, $cd20
+.L_00_31e9:
+    ld a, [de]
+    inc e
+    cp a, $ff
+    jr nz, .L_00_31f6
+.L_00_31ef:
+    inc e
+    ld a, e
+    cp a, $60
+    jr nz, .L_00_31e9
+    ret
+.L_00_31f6:
+    ld hl, $cd00
+    ld c, $10
+    ld b, a
+.L_00_31fc:
+    ld a, [hl+]
+    sub a, b
+    add a, $05
+    cp a, $0a
+    jr nc, .L_00_320c
+    ld a, [de]
+    sub a, [hl]
+    add a, $05
+    cp a, $0a
+    jr c, .L_00_3243
+.L_00_320c:
+    inc l
+    dec c
+    jr nz, .L_00_31fc
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_321c
+    ld a, [$c537]
+    rrca
+    jr c, .L_00_31ef
+.L_00_321c:
+    ld a, b
+    ld hl, $ff43
+    sub a, [hl]
+    sub a, $3b
+    cp a, $0a
+    jr nc, .L_00_31ef
+    dec l
+    ld a, [de]
+    sub a, [hl]
+    sub a, $3b
+    cp a, $0a
+    jr nc, .L_00_31ef
+    push de
+    ld a, e
+    sub a, $21
+    rlca
+    rlca
+    add a, $05
+    ld l, a
+    ld h, $d3
+    bit 2, [hl]
+    jp z, .L_00_33df
+    pop de
+    jr .L_00_31ef
+.L_00_3243:
+    push de
+    push hl
+    ld a, e
+    sub a, $21
+    rlca
+    rlca
+    ld l, a
+    ld h, $d3
+    ld a, [hl]
+    bit 0, a
+    jr nz, .L_00_3258
+    add a, $02
+    ld e, a
+    ld d, $c0
+    ld a, [de]
+.L_00_3258:
+    and a, $fe
+    cp a, $30
+    jr z, .L_00_3262
+    cp a, $34
+    jr nz, .L_00_3266
+.L_00_3262:
+    pop hl
+.L_00_3263:
+    pop de
+    jr .L_00_31ef
+.L_00_3266:
+    pop de
+    ld a, e
+    dec a
+    rlca
+    rlca
+    rlca
+    ld e, a
+    ld d, $d0
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_3280
+    ld a, [$c537]
+    and a, $02
+    jr z, .L_00_3280
+    ld a, e
+    or a, a
+    jr z, .L_00_3263
+.L_00_3280:
+    push hl
+    ld h, $c7
+    ld a, l
+    rrca
+    rrca
+    rrca
+    and a, $1f
+    or a, $a0
+    ld l, a
+    ld a, [hl]
+    ld [$c545], a
+    pop hl
+    push hl
+    ld a, l
+    add a, $07
+    ld l, a
+    ld a, [hl]
+    and a, $f0
+    ld b, a
+    ld a, e
+    and a, $f0
+    cp a, b
+    push af
+    ld a, [hl-]
+    and a, $07
+    inc a
+    rlca
+    rlca
+    rlca
+    ld b, a
+    dec l
+    ld a, [hl]
+    bit 2, a
+    jr nz, .L_00_32b1
+    pop af
+    jr z, .L_00_3262
+    push af
+.L_00_32b1:
+    pop af
+    call L_00_36fc
+    jr nz, .L_00_32bb
+    set 1, [hl]
+    jr .L_00_3262
+.L_00_32bb:
+    bit 0, [hl]
+    jr nz, .L_00_3262
+    push de
+    inc e
+    inc e
+    inc e
+    ld a, [de]
+    pop de
+    or a, a
+    jr z, .L_00_32cd
+    ld a, $01
+    call L_00_042d
+.L_00_32cd:
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_32ec
+    ld a, e
+    or a, a
+    jr nz, .L_00_32e0
+    ld a, $af
+    call L_00_064a
+    ld a, $0c
+    jr .L_00_32e9
+.L_00_32e0:
+    swap a
+    or a, $80
+    call L_00_064a
+    ld a, $01
+.L_00_32e9:
+    call L_00_064a
+.L_00_32ec:
+    set 1, [hl]
+    ld a, e
+    ld c, e
+    add a, $08
+    ld e, a
+    ld a, [de]
+    sub a, b
+    ld [de], a
+    jr c, .L_00_32fb
+    jp nz, .L_00_3374
+.L_00_32fb:
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_330b
+    ld a, c
+    and a, $f0
+    swap a
+    or a, $90
+    call L_00_064a
+.L_00_330b:
+    call L_00_3e6b
+    call L_00_0922
+    ldh a, [$ff8f]
+    ld c, a
+    and a, $f0
+    cp a, $90
+    jr nz, .L_00_3328
+    ldh a, [$ff90]
+    ld l, a
+    ld h, $c6
+    ld a, $05
+    ld [hl], a
+    ld h, a
+    call L_00_046f
+    jr .L_00_3371
+.L_00_3328:
+    cp a, $a0
+    jr nz, .L_00_3334
+    ldh a, [$ff90]
+    ld c, a
+    call L_00_0802
+    jr .L_00_3371
+.L_00_3334:
+    ld a, c
+    and a, $c0
+    cp a, $80
+    jr z, .L_00_3371
+    swap a
+    ld b, a
+    call L_00_030f
+    and a, b
+    jr nz, .L_00_3371
+    ld b, $09
+    ld a, c
+    and a, $30
+    jr z, .L_00_3358
+    ld b, $10
+    cp a, $20
+    jr z, .L_00_3358
+    ld b, $15
+    cp a, $10
+    jr z, .L_00_3358
+    dec b
+.L_00_3358:
+    ldh a, [$ff90]
+    ld l, a
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_336e
+    ld a, $f6
+    call L_00_064a
+    ld a, l
+    call L_00_064a
+    ld a, b
+    call L_00_064a
+.L_00_336e:
+    call L_00_1445
+.L_00_3371:
+    jp .L_00_3262
+.L_00_3374:
+    ld a, e
+    and a, $f0
+    or a, $03
+    ld e, a
+    cp a, $03
+    jr nz, .L_00_3395
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_3395
+    ld a, [$c7d5]
+    or a, a
+    jr nz, .L_00_3371
+    ld a, $24
+    ld [$c7d5], a
+    push de
+    ld c, b
+    call L_00_3518
+    pop de
+.L_00_3395:
+    ld a, e
+    and a, $f0
+    call L_00_3577
+    ld a, [de]
+    or a, a
+    jr z, .L_00_3371
+    inc a
+    jr z, .L_00_3371
+    add a, $02
+    push de
+    call L_00_07a4
+    pop hl
+    ld a, l
+    add a, $06
+    ld l, a
+    ld a, [hl]
+    ld b, a
+    and a, $7f
+    cp a, $0f
+    jr nz, .L_00_3371
+    ld de, $d009
+    inc b
+.L_00_33b9:
+    ld a, [de]
+    cp a, b
+    jr nz, .L_00_33d4
+    push de
+    push bc
+    ld a, e
+    sub a, $06
+    ld e, a
+    ld a, e
+    and a, $f0
+    call L_00_3577
+    ld a, [de]
+    or a, a
+    jr z, .L_00_33d2
+    add a, $03
+    call L_00_07a4
+.L_00_33d2:
+    pop bc
+    pop de
+.L_00_33d4:
+    ld a, e
+    add a, $10
+    ld e, a
+    cp a, $09
+    jr nz, .L_00_33b9
+    jp .L_00_3262
+.L_00_33df:
+    set 1, [hl]
+    pop de
+    ld a, [$c7d4]
+    or a, a
+    jp nz, .L_00_31ef
+    push de
+    ld a, $24
+    ld [$c7d4], a
+    inc l
+    inc l
+    ld a, [hl]
+    and a, $07
+    inc a
+    rlca
+    rlca
+    rlca
+    ld c, a
+    call L_00_3615
+    ld a, [$d127]
+    sub a, c
+    ld [$d127], a
+    push af
+    ld a, $03
+    call L_00_3577
+    call L_00_07a4
+    call L_00_138b
+    ld a, $0c
+    call L_00_042d
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_3424
+    ld a, $80
+    call L_00_064a
+    ld a, $01
+    call L_00_064a
+.L_00_3424:
+    pop af
+    pop de
+    jr z, L_00_342b
+    jp nc, .L_00_31ef
+L_00_342b::
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_3460
+    ld a, [$c537]
+    and a, $02
+    ld [$c50a], a
+    ld a, $81
+    call L_00_3aa8
+    call L_00_3b27
+    xor a, a
+    call L_00_126e
+    call L_00_3b4b
+    call L_01_50c3
+    ld a, [$c7dc]
+    inc a
+    ld [$c7dc], a
+    cp a, $02
+    ret nz
+    call L_00_1a11
+    ld a, $03
+    ld [rROMB], a
+    jp L_03_6ef1
+.L_00_3460:
+    ld a, $01
+    ld [$c7e0], a
+    call L_00_1a11
+    ld a, $27
+    call L_00_042d
+    call L_00_17d8
+    xor a, a
+    call L_00_126e
+    call L_00_1a06
+    ld hl, $d18c
+    ld de, $d180
+    ld b, $06
+.L_00_347f:
+    ld a, [hl+]
+    ld [de], a
+    inc e
+    dec b
+    jr nz, .L_00_347f
+    ld a, [$d1f3]
+    ld e, a
+    cp a, $02
+    jr nz, .L_00_34a9
+    xor a, a
+    ld [$d120], a
+    ld hl, $d100
+    ld c, $20
+.L_00_3496:
+    ld a, [hl]
+    cp a, $22
+    jr z, .L_00_349f
+    cp a, $23
+    jr nz, .L_00_34a2
+.L_00_349f:
+    ld a, $ff
+    ld [hl], a
+.L_00_34a2:
+    inc l
+    dec c
+    jr nz, .L_00_3496
+    call L_00_040f
+.L_00_34a9:
+    ld a, [$c7d3]
+    or a, a
+    jr z, .L_00_34b7
+    call L_00_19e8
+    call L_01_519d
+    jr .L_00_34e7
+.L_00_34b7:
+    ld a, e
+    or a, a
+    jr nz, .L_00_34da
+    ld a, $03
+    ld [rROMB], a
+    call L_03_78ad
+    ld a, $01
+    ld [rROMB], a
+    ld a, [$d12f]
+    ld b, a
+    ld a, [$d12d]
+    swap a
+    ld c, a
+    ld a, [$d12e]
+    or a, c
+    ld d, $01
+    jr .L_00_34e9
+.L_00_34da:
+    ld a, [$d12b]
+    ld b, a
+    ld a, [$d13f]
+    ld [$d13e], a
+    ld a, [$d12c]
+.L_00_34e7:
+    ld d, $00
+.L_00_34e9:
+    push de
+    push bc
+    ld b, a
+    and a, $f0
+    ldh [rSCY], a
+    ld a, b
+    and a, $0f
+    swap a
+    ldh [rSCX], a
+    ld a, [$d1f3]
+    or a, a
+    call nz, L_00_19e8
+    call L_01_50c6
+    ld hl, $c590
+    ld b, $10
+.L_00_3506:
+    ld a, [hl]
+    or a, a
+    jr z, .L_00_350d
+    ld a, $01
+    ld [hl], a
+.L_00_350d:
+    inc l
+    inc l
+    dec b
+    jr nz, .L_00_3506
+    pop bc
+    ld a, b
+    pop de
+    jp L_00_22a3
+L_00_3518::
+    ld a, [$c51c]
+    or a, a
+    push af
+    push bc
+    call z, L_00_0965
+    call L_00_35e9
+    pop bc
+    call L_00_3615
+    ld a, $7f
+    ld [$d008], a
+    ld a, [$d127]
+    sub a, c
+    ld [$d127], a
+    push af
+    ld b, a
+    ld a, $f0
+    call L_00_064a
+    ld a, b
+    call L_00_064a
+    pop af
+    jr c, .L_00_3544
+    jr nz, .L_00_3572
+.L_00_3544:
+    ld a, $aa
+    call L_00_064a
+    call L_00_3a90
+    ld a, [$c7dc]
+    inc a
+    ld [$c7dc], a
+    cp a, $02
+    jr nz, .L_00_3562
+    call L_00_1a11
+    ld a, $03
+    ld [rROMB], a
+    jp L_03_6ef1
+.L_00_3562:
+    ld a, [$c537]
+    and a, $01
+    ld [$c50a], a
+    call nz, L_00_3fdc
+    ld a, $82
+    call L_00_3a9d
+.L_00_3572:
+    pop af
+    jp z, L_00_0965
+    ret
+L_00_3577::
+    push af
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_3587
+    ld a, $a8
+    call L_00_064a
+    pop af
+    jp L_00_064a
+.L_00_3587:
+    pop af
+    ret
+L_00_3589::
+    ld a, [$d136]
+    dec a
+    ld l, a
+    ld h, $d3
+    ld a, [hl]
+    or a, a
+    jr nz, .L_00_3597
+    ld [$d136], a
+.L_00_3597:
+    ld a, [$d137]
+    dec a
+    ld l, a
+    ld a, [hl]
+    or a, a
+    jr nz, .L_00_35a3
+    ld [$d137], a
+.L_00_35a3:
+    ld de, $d00f
+.L_00_35a6:
+    ld a, [de]
+    or a, a
+    jr z, .L_00_35b1
+    dec a
+    ld l, a
+    ld a, [hl]
+    or a, a
+    jr nz, .L_00_35b1
+    ld [de], a
+.L_00_35b1:
+    ld a, e
+    add a, $10
+    ld e, a
+    cp a, $0f
+    jr nz, .L_00_35a6
+    ld a, [$c511]
+    or a, a
+    ret z
+    ld a, [$d176]
+    dec a
+    ld l, a
+    ld h, $d3
+    ld a, [hl]
+    or a, a
+    jr nz, .L_00_35cc
+    ld [$d176], a
+.L_00_35cc:
+    ld a, [$d177]
+    dec a
+    ld l, a
+    ld a, [hl]
+    or a, a
+    ret nz
+    ld [$d177], a
+    ret
+L_00_35d8::
+    ld hl, $c000
+    ld de, $d200
+    ld c, $a0
+.L_00_35e0:
+    ld a, [hl]
+    ld [de], a
+    xor a, a
+    ld [hl+], a
+    inc e
+    dec c
+    jr nz, .L_00_35e0
+    ret
+L_00_35e9::
+    ld b, $00
+    ld a, [$d134]
+    call L_00_35f6
+    ld a, b
+    ld [$d124], a
+    ret
+L_00_35f6::
+    ld d, $00
+    or a, a
+    jr nz, .L_00_35fd
+    ld d, $30
+.L_00_35fd:
+    cp a, $0a
+    jr nz, .L_00_3603
+    ld d, $40
+.L_00_3603:
+    cp a, $0b
+    jr nz, .L_00_3609
+    ld d, $20
+.L_00_3609:
+    cp a, $20
+    jr nz, .L_00_360f
+    ld d, $50
+.L_00_360f:
+    ld a, d
+    cp a, b
+    jr c, .L_00_3614
+    ld b, a
+.L_00_3614:
+    ret
+L_00_3615::
+    push de
+    ld a, [$d124]
+    swap a
+    and a, $0f
+    jr z, .L_00_3639
+    ld e, a
+    ld a, c
+    rra
+    rra
+    rra
+    and a, $1f
+    ld d, a
+.L_00_3627:
+    dec e
+    jr z, .L_00_362d
+    add a, d
+    jr .L_00_3627
+.L_00_362d:
+    or a, a
+    jr nz, .L_00_3631
+    inc a
+.L_00_3631:
+    ld d, a
+    ld a, c
+    sub a, d
+    or a, a
+    jr nz, .L_00_3638
+    inc a
+.L_00_3638:
+    ld c, a
+.L_00_3639:
+    pop de
+    ret
+L_00_363b::
+    ldh [$ff91], a
+L_00_363d::
+    ld b, a
+    and a, $f0
+    sub a, $40
+    ldh [rSCY], a
+    ld a, b
+    swap a
+    and a, $f0
+    sub a, $40
+    ldh [rSCX], a
+    ret
+L_00_364e::
+    ld a, l
+    ld [de], a
+    inc l
+    inc l
+    ld a, $30
+    ld [hl+], a
+    xor a, a
+    ld [hl+], a
+    inc l
+    inc l
+    ld a, $32
+    ld [hl+], a
+    xor a, a
+    ld [hl-], a
+    inc e
+    ld a, b
+    and a, $0f
+    ld [de], a
+    inc e
+    ld a, b
+    swap a
+    and a, $0f
+    ld [de], a
+    inc e
+    xor a, a
+    ld [de], a
+    inc e
+    ld [de], a
+    inc e
+    ld a, $04
+    ld [de], a
+    inc e
+    ld a, $17
+    ld [de], a
+    inc e
+    xor a, a
+    ld [de], a
+    ret
+L_00_367b::
+    ld a, [$c510]
+    cp a, $81
+    jr z, .L_00_3693
+    ld a, [$c522]
+    push af
+    ld a, $01
+    ld [$c522], a
+    call L_00_02dc
+    pop af
+    ld [$c522], a
+    ret
+.L_00_3693:
+    jp L_00_02dc
+L_00_3696::
+    ld e, $0f
+.L_00_3698:
+    dec c
+    ldh a, [c]
+    inc a
+    jr z, .L_00_36b2
+    dec e
+    jr nz, .L_00_3698
+    call L_01_5210
+    jr z, .L_00_36b2
+    ld e, $10
+    ld c, $a0
+.L_00_36a9:
+    ldh a, [c]
+    and a, $bf
+    ret z
+    inc c
+    dec e
+    jr nz, .L_00_36a9
+    ret
+.L_00_36b2:
+    ld a, d
+    ldh [c], a
+    push bc
+    push de
+    rrca
+    rrca
+    ld d, a
+    and a, $c0
+    add a, $9b
+    ld e, a
+    ld a, d
+    adc a, $00
+    and a, $3f
+    add a, $68
+    ld d, a
+    ld a, c
+    and a, $0f
+    rrca
+    rrca
+    ld h, a
+    and a, $c0
+    ld l, a
+    ld a, h
+    and a, $3f
+    add a, $90
+    ld h, a
+    call L_00_01a9
+    pop de
+    pop bc
+    ret
+L_00_36db::
+    push hl
+    or a, a
+    jr z, .L_00_36f8
+    dec a
+    ld l, a
+    ld h, $d3
+    ld a, [hl]
+    bit 0, a
+    jr nz, .L_00_36ee
+    add a, $02
+    ld l, a
+    ld h, $c0
+    ld a, [hl]
+.L_00_36ee:
+    and a, $f8
+    cp a, $20
+    jr z, .L_00_36fa
+    cp a, $10
+    jr z, .L_00_36fa
+.L_00_36f8:
+    or a, $ff
+.L_00_36fa:
+    pop hl
+    ret
+L_00_36fc::
+    push hl
+    push de
+    push bc
+    ld a, [$c545]
+    ld c, a
+    ld hl, D_01_6826
+.L_00_3706:
+    inc hl
+    inc hl
+    ld a, [hl+]
+    or a, a
+    jr nz, .L_00_3711
+.L_00_370c:
+    xor a, a
+.L_00_370d:
+    pop bc
+    pop de
+    pop hl
+    ret
+.L_00_3711:
+    cp a, c
+    jr nz, .L_00_3706
+    ld a, [hl+]
+    ld b, a
+    ld a, [hl]
+    ld c, a
+    ld a, e
+    and a, $f0
+    or a, $0c
+    ld e, a
+    ld a, [de]
+    and a, b
+    jr nz, .L_00_370c
+    inc e
+    ld a, [de]
+    and a, c
+    jr nz, .L_00_370c
+    or a, $ff
+    jr .L_00_370d
+L_00_372b::
+    ld hl, $d000
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_3736
+    ld l, $10
+.L_00_3736:
+    ldh a, [$ff91]
+    ld b, a
+.L_00_3739:
+    ld a, [hl]
+    cp a, $ff
+    jr z, .L_00_374c
+    ld c, a
+    inc l
+    ld a, [hl-]
+    swap a
+    or a, c
+    cp a, b
+    jr nz, .L_00_3753
+.L_00_3747:
+    push hl
+    call L_00_03c3
+    pop hl
+.L_00_374c:
+    ld a, l
+    add a, $10
+    ld l, a
+    jr nz, .L_00_3739
+    ret
+.L_00_3753:
+    push hl
+    inc l
+    inc l
+    inc l
+    inc l
+    ld c, a
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_3763
+    rlca
+    jr c, .L_00_3762
+    inc c
+    inc c
+.L_00_3762:
+    dec c
+.L_00_3763:
+    swap c
+    ld a, [hl]
+    or a, a
+    jr z, .L_00_376f
+    rlca
+    jr c, .L_00_376e
+    inc c
+    inc c
+.L_00_376e:
+    dec c
+.L_00_376f:
+    swap c
+    ld a, c
+    pop hl
+    cp a, b
+    jr z, .L_00_3747
+    jr .L_00_374c
+L_00_3778::
+    ld hl, $d300
+    ld d, $c0
+.L_00_377d:
+    ld a, [hl]
+    or a, a
+    jr z, .L_00_37a4
+    cp a, $ff
+    jr z, .L_00_37a4
+    ld e, a
+    ld c, $00
+    call L_00_37ab
+    ld a, [$c541]
+    cp a, b
+    jr z, .L_00_379c
+    ld c, $0f
+    call L_00_37ab
+    ld a, [$c541]
+    cp a, b
+    jr nz, .L_00_37a4
+.L_00_379c:
+    push hl
+    ld a, l
+    add a, $05
+    ld l, a
+    set 1, [hl]
+    pop hl
+.L_00_37a4:
+    ld a, l
+    add a, $08
+    ld l, a
+    jr nz, .L_00_377d
+    ret
+L_00_37ab::
+    ldh a, [rSCY]
+    ld b, a
+    ld a, [de]
+    sub a, $10
+    add a, b
+    add a, c
+    and a, $f0
+    ld b, a
+    ldh a, [rSCX]
+    add a, c
+    ld c, a
+    inc e
+    ld a, [de]
+    dec e
+    sub a, $08
+    add a, c
+    and a, $f0
+    swap a
+    or a, b
+    ld b, a
+    ret
+L_00_37c7::
+    ld a, [$c511]
+    inc a
+    ret nz
+    ld a, [$c537]
+    bit 1, a
+    ret nz
+    ld a, $7f
+    ld [$d008], a
+    ld a, [$d17d]
+    or a, a
+    jr nz, .L_00_37f3
+    ld a, [$d176]
+    call L_00_36db
+    jr z, .L_00_37ed
+    ld a, [$d177]
+    call L_00_36db
+    jr nz, .L_00_37f3
+.L_00_37ed:
+    ld a, $01
+    ld [$d17c], a
+    ret
+.L_00_37f3:
+    ld b, $00
+    ld a, [$d172]
+    ld c, a
+    ld a, [$c586]
+    add a, c
+    ld [$c586], a
+    jr nc, L_00_3804
+    ld b, $01
+L_00_3804::
+    ld a, b
+    ld [$c548], a
+    ldh a, [$ff91]
+    ld [$c529], a
+    push af
+    ldh a, [$ff97]
+    ld [$c52a], a
+    push af
+    ld a, [$d17d]
+    or a, a
+    jr z, L_00_383f
+    call L_00_0965
+    ldh a, [$ff96]
+    push af
+    ld hl, $d000
+    ld a, [hl+]
+    ld c, a
+    ld a, [hl]
+    swap a
+    or a, c
+    ldh [$ff91], a
+    ldh [$ff97], a
+    ld l, a
+    ld h, $c6
+    ld a, [hl]
+    ldh [$ff96], a
+    call L_00_1f5f
+    pop af
+    ldh [$ff96], a
+    call L_00_0965
+    jp L_00_3a89
+L_00_383f::
+    ld hl, $d000
+    ld a, [hl+]
+    ld e, a
+    ld a, [hl+]
+    ld d, a
+    inc l
+    inc l
+    ld a, [hl+]
+    ld b, a
+    ld a, [hl]
+    ld c, a
+    push bc
+    push de
+    or a, b
+    ld b, a
+    ld a, [$c518]
+    ld c, a
+    and a, $f0
+    cp a, $c0
+    jr nz, .L_00_385c
+    ld c, $00
+.L_00_385c:
+    ld a, [$c52c]
+    cpl
+    and a, c
+    push af
+    ld a, [$c52c]
+    and a, c
+    jr nz, .L_00_386b
+    ld [$c52c], a
+.L_00_386b:
+    pop af
+    ld c, a
+    ld a, [$c51e]
+    or a, a
+    jr z, .L_00_3875
+    ld c, $00
+.L_00_3875:
+    ld a, c
+    ld [$c7e9], a
+    and a, $f0
+    jr z, L_00_3880
+    ld [$c559], a
+L_00_3880::
+    ld a, b
+    or a, a
+    jr nz, .L_00_3889
+    ld a, c
+    and a, $03
+    jr nz, .L_00_38f6
+.L_00_3889:
+    dec l
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_3894
+    rl c
+    rl c
+    jr .L_00_38de
+.L_00_3894:
+    ld a, [hl]
+    rl c
+    jr nc, .L_00_38ba
+    bit 7, a
+    jr nz, .L_00_38a9
+    or a, a
+    jr nz, .L_00_38f6
+    ld a, d
+    cp a, $0f
+    jr z, .L_00_38f6
+    ld a, $10
+    jr .L_00_38f5
+.L_00_38a9:
+    cpl
+    inc a
+    ld b, a
+    ld a, $10
+    sub a, b
+    dec l
+    dec l
+    dec l
+    dec l
+    dec [hl]
+    inc l
+    inc l
+    inc l
+    inc l
+    jr .L_00_38f5
+.L_00_38ba:
+    rl c
+    jr nc, .L_00_38de
+    or a, a
+    jr nz, .L_00_38c9
+    ld a, d
+    or a, a
+    jr z, .L_00_38f6
+    ld a, $f0
+    jr .L_00_38f5
+.L_00_38c9:
+    bit 7, a
+    jr nz, .L_00_38f6
+    ld b, a
+    ld a, $10
+    sub a, b
+    cpl
+    inc a
+    dec l
+    dec l
+    dec l
+    dec l
+    inc [hl]
+    inc l
+    inc l
+    inc l
+    inc l
+    jr .L_00_38f5
+.L_00_38de:
+    ld a, [hl]
+    or a, a
+    jr nz, .L_00_38f6
+    pop de
+    push de
+    ld d, e
+    xor a, a
+    rl c
+    rra
+    rl c
+    rra
+    ld c, a
+    dec l
+    ld a, l
+    cp a, $04
+    jr z, .L_00_3894
+    jr .L_00_38f6
+.L_00_38f5:
+    ld [hl], a
+.L_00_38f6:
+    pop de
+    ld l, $04
+    ld a, [hl+]
+    or a, [hl]
+    jp z, .L_00_3a28
+    xor a, a
+    ld [$d17c], a
+    ld hl, $d000
+    ld a, [hl+]
+    ld d, a
+    ld a, [hl+]
+    ld e, a
+    swap a
+    or a, d
+    ld c, a
+    ld a, [$c537]
+    rrca
+    jr c, .L_00_391f
+    ldh a, [$ff91]
+    cp a, c
+    jp z, .L_00_3a77
+    ldh a, [$ff97]
+    cp a, c
+    jp z, .L_00_3a77
+.L_00_391f:
+    inc l
+    inc l
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_392c
+    inc d
+    bit 7, a
+    jr z, .L_00_392c
+    dec d
+    dec d
+.L_00_392c:
+    ld a, [hl]
+    or a, a
+    jr z, .L_00_3937
+    inc e
+    bit 7, a
+    jr z, .L_00_3937
+    dec e
+    dec e
+.L_00_3937:
+    ld a, e
+    swap a
+    or a, d
+    ld d, a
+    ld a, [$c537]
+    rrca
+    jr c, .L_00_394e
+    ldh a, [$ff91]
+    cp a, d
+    jp z, .L_00_3a77
+    ldh a, [$ff97]
+    cp a, d
+    jp z, .L_00_3a77
+.L_00_394e:
+    ld a, d
+    ldh [$ff97], a
+    ld a, c
+    ldh [$ff91], a
+    ld [$c523], a
+    push bc
+    call L_00_0965
+    pop bc
+    ld hl, $d000
+    ld a, [hl]
+    xor a, $08
+    ld [hl], a
+    ld b, $c6
+    ld a, [bc]
+    call L_00_2996
+    jr z, .L_00_3972
+    ldh a, [$ff97]
+    ld c, a
+    ld a, [bc]
+    call L_00_2996
+.L_00_3972:
+    push af
+    ld a, [hl]
+    xor a, $08
+    ld [hl], a
+    pop af
+    jp z, .L_00_3a5a
+    call L_00_3ac7
+    jp z, .L_00_3a23
+    ld l, $04
+    ld a, [hl+]
+    or a, [hl]
+    jr z, .L_00_3993
+    call L_01_5005
+    ld a, [$c548]
+    or a, a
+    jr z, .L_00_3993
+    call L_00_3ac7
+.L_00_3993:
+    ld l, $04
+    ld a, [hl+]
+    or a, [hl]
+    jp nz, .L_00_3a23
+    ld a, $fa
+    call L_00_064a
+    ld l, $00
+    ld a, [hl+]
+    ld b, a
+    ld a, [hl]
+    swap a
+    or a, b
+    call L_00_064a
+    ldh a, [$ff96]
+    push af
+    ldh a, [$ff97]
+    ldh [$ff91], a
+    ld c, a
+    ld b, $c6
+    ld a, [bc]
+    ldh [$ff96], a
+    call L_00_3b79
+    jr nz, .L_00_39f5
+    ld l, a
+    call L_00_3a90
+    ld a, [$c537]
+    cp a, $81
+    ld a, l
+    jr z, .L_00_39ce
+    ld a, [$c524]
+    cp a, l
+    jr nz, .L_00_39e7
+.L_00_39ce:
+    ld d, a
+    call L_00_3bb7
+    pop af
+    ldh [$ff96], a
+    pop hl
+    pop af
+    ldh [$ff97], a
+    pop af
+    ldh [$ff91], a
+    push de
+    call L_00_0965
+    pop de
+    ld a, d
+    ld d, $00
+    jp L_00_22a3
+.L_00_39e7:
+    ld a, l
+    ld [$c524], a
+    call L_00_3bb7
+    ld a, $02
+    call L_00_3a9d
+    jr .L_00_3a20
+.L_00_39f5:
+    call L_00_3f69
+    call L_00_3c8e
+    call L_00_15c1
+    call L_00_0b16
+    call L_00_3c1e
+    call L_00_1f5f
+    ld a, [$c7e9]
+    rrca
+    jr nc, .L_00_3a13
+    ld hl, $d126
+    call L_00_2d23
+.L_00_3a13:
+    ld a, [$c7e9]
+    and a, $02
+    jr z, .L_00_3a20
+    ld hl, $d125
+    call L_00_2d23
+.L_00_3a20:
+    pop af
+    ldh [$ff96], a
+.L_00_3a23:
+    call L_00_0965
+    jr .L_00_3a88
+.L_00_3a28:
+    ld a, [$c7e9]
+    and a, $f0
+    jr z, .L_00_3a3c
+    ld [$c52c], a
+    ld a, $af
+    call L_00_064a
+    ld a, $04
+    call L_00_064a
+.L_00_3a3c:
+    call L_00_09b3
+    ld a, [$c7e9]
+    rrca
+    jr nc, .L_00_3a4b
+    ld de, $d126
+    call L_00_2d0b
+.L_00_3a4b:
+    ld a, [$c7e9]
+    and a, $02
+    jr z, .L_00_3a88
+    ld de, $d125
+    call L_00_2d0b
+    jr .L_00_3a88
+.L_00_3a5a:
+    ld a, $af
+    call L_00_064a
+    ld a, $04
+    call L_00_064a
+    push bc
+    call L_00_1227
+    call L_00_0965
+    pop bc
+    ld a, [bc]
+    push af
+    push bc
+    call L_00_3c93
+    pop bc
+    pop af
+    call L_00_15c3
+.L_00_3a77:
+    pop de
+    push de
+    ld hl, $d004
+    ld a, d
+    ld [hl+], a
+    ld a, e
+    ld [hl], a
+    ld a, [$c7e9]
+    and a, $f0
+    ld [$c52c], a
+.L_00_3a88:
+    pop de
+L_00_3a89::
+    pop af
+    ldh [$ff97], a
+    pop af
+    ldh [$ff91], a
+    ret
+L_00_3a90::
+    ld a, [$d000]
+    ld [$d12d], a
+    ld a, [$d001]
+    ld [$d12e], a
+    ret
+L_00_3a9d::
+    ld [$c537], a
+    call L_01_514a
+    ld a, $f4
+    jp L_00_064a
+L_00_3aa8::
+    ld [$c537], a
+    push af
+    ldh a, [rSCX]
+    ld [$c7dd], a
+    ldh a, [rSCY]
+    ld [$c7de], a
+    ld a, $f0
+    ld [$c000], a
+    ld [$c004], a
+    ld a, $f5
+    call L_00_064a
+    pop af
+    jp L_00_064a
+L_00_3ac7::
+    ld l, $04
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_3ad5
+    dec l
+    rlca
+    and a, $01
+    or a, $fc
+    jr .L_00_3add
+.L_00_3ad5:
+    ld a, [hl-]
+    or a, a
+    ret z
+    rlca
+    and a, $01
+    or a, $fe
+.L_00_3add:
+    call L_00_064a
+    ld a, $02
+    ld [rROMB], a
+    call L_02_62fd
+    ld a, $01
+    ld [rROMB], a
+    or a, $ff
+    ret
+L_00_3af0::
+    ld hl, $c51a
+.L_00_3af3:
+    ld a, [$c53e]
+    or a, a
+    ret nz
+    dec l
+    ld a, [hl+]
+    cp a, [hl]
+    jr nz, .L_00_3af3
+    ret
+L_00_3afe::
+    ld a, [hl+]
+    call L_00_064a
+    rlc d
+    add a, d
+    ld d, a
+    dec c
+    jr nz, L_00_3afe
+    ret
+L_00_3b0a::
+    call L_00_3b10
+    xor a, $80
+    ret
+L_00_3b10::
+    ldh a, [rLYC]
+    ld b, a
+    ld a, $ff
+    ld [$c514], a
+.L_00_3b18:
+    ldh a, [rLYC]
+    cp a, b
+    jr nz, .L_00_3b23
+    ld a, [$c514]
+    inc a
+    jr z, .L_00_3b18
+.L_00_3b23:
+    ld a, [$c514]
+    ret
+L_00_3b27::
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_3b48
+    ld a, [$c510]
+    cp a, $81
+    jr nz, .L_00_3b48
+    ld a, $f8
+    call L_00_064a
+    call L_00_064a
+    call L_00_3af0
+    xor a, a
+    ldh [rSTAT], a
+    call L_00_0739
+    call L_00_0739
+.L_00_3b48:
+    jp L_00_01b5
+L_00_3b4b::
+    ld a, [$c511]
+    or a, a
+    ret z
+    ld a, [$c510]
+    cp a, $81
+    ret nz
+    ld a, $40
+    ldh [rSTAT], a
+    call L_01_4ffa
+    ld a, $f7
+    call L_00_064a
+    call L_00_3af0
+    call L_00_3b70
+    ld a, $f7
+    call L_00_064a
+    call L_00_3af0
+L_00_3b70::
+    ld b, $10
+L_00_3b72::
+    call L_01_4ffa
+    dec b
+    jr nz, L_00_3b72
+    ret
+L_00_3b79::
+    ld a, [$c7e5]
+    or a, a
+    jr z, .L_00_3b8f
+    dec a
+    ld [$c7e5], a
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_3b8f
+    ldh a, [$ff96]
+    cp a, $06
+    jr z, .L_00_3ba2
+.L_00_3b8f:
+    ldh a, [$ff91]
+    ld e, a
+    ld hl, $c560
+    ld c, $10
+.L_00_3b97:
+    ld a, [hl+]
+    or a, a
+    jr z, .L_00_3b9e
+    cp a, e
+    jr z, .L_00_3ba5
+.L_00_3b9e:
+    inc l
+    dec c
+    jr nz, .L_00_3b97
+.L_00_3ba2:
+    or a, $ff
+    ret
+.L_00_3ba5:
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_3bb5
+    ld a, [$c524]
+    cp a, $ff
+    jr z, .L_00_3bb5
+    cp a, [hl]
+    jr z, .L_00_3bb5
+.L_00_3bb5:
+    ld a, [hl]
+    ret
+L_00_3bb7::
+    ld e, $14
+    ldh a, [$ff96]
+    cp a, $06
+    jr z, .L_00_3bc8
+    inc e
+    cp a, $04
+    jr z, .L_00_3bc8
+    inc e
+    cp a, $07
+    ret nz
+.L_00_3bc8:
+    ld a, e
+    jp L_00_043d
+L_00_3bcc::
+    ld a, [$c511]
+    or a, a
+    ret z
+    push de
+    ld h, d
+    ld l, e
+    ld a, [hl+]
+    ld d, a
+    ld a, [hl+]
+    ld e, a
+    ld a, [hl+]
+    swap a
+    or a, e
+    ld e, a
+    ld b, $b0
+    ld a, [hl+]
+    or a, a
+    jr nz, .L_00_3be7
+    set 3, b
+    jr .L_00_3bec
+.L_00_3be7:
+    rlca
+    jr nc, .L_00_3bec
+    set 2, b
+.L_00_3bec:
+    ld a, [hl+]
+    or a, a
+    jr nz, .L_00_3bf4
+    set 1, b
+    jr .L_00_3bf9
+.L_00_3bf4:
+    rlca
+    jr nc, .L_00_3bf9
+    set 0, b
+.L_00_3bf9:
+    ld a, b
+    call L_00_064a
+    ld a, d
+    call L_00_064a
+    ld a, e
+    call L_00_064a
+    ld a, [hl]
+    and a, $a0
+    ld b, a
+    ld a, [$c545]
+    cp a, $f1
+    jr nz, .L_00_3c12
+    set 6, b
+.L_00_3c12:
+    ld a, l
+    rrca
+    rrca
+    rrca
+    and a, $1f
+    or a, b
+    call L_00_064a
+    pop de
+    ret
+L_00_3c1e::
+    ldh a, [$ff96]
+    and a, $bf
+    cp a, $36
+    ret nz
+    ldh a, [$ff91]
+    ld e, a
+    and a, $0f
+    ld b, a
+    ld a, e
+    swap a
+    and a, $0f
+    ld c, a
+    ld hl, $c600
+    ld a, $ff
+    ldh [$ff8f], a
+    ld d, a
+.L_00_3c39:
+    ld a, l
+    cp a, e
+    jr z, .L_00_3c65
+    ld a, [hl]
+    and a, $bf
+    cp a, $36
+    jr nz, .L_00_3c65
+    ld a, l
+    and a, $0f
+    sub a, b
+    bit 7, a
+    jr z, .L_00_3c4e
+    cpl
+    inc a
+.L_00_3c4e:
+    push bc
+    ld b, a
+    ld a, l
+    swap a
+    and a, $0f
+    sub a, c
+    bit 7, a
+    jr z, .L_00_3c5c
+    cpl
+    inc a
+.L_00_3c5c:
+    add a, b
+    pop bc
+    cp a, d
+    jr nc, .L_00_3c65
+    ld d, a
+    ld a, l
+    ldh [$ff8f], a
+.L_00_3c65:
+    inc l
+    jr nz, .L_00_3c39
+    ldh a, [$ff8f]
+    ld c, a
+    call L_01_51bf
+    ret z
+    ld a, $21
+    call L_00_043d
+    ldh a, [$ff8c]
+    ld b, a
+    ld a, [$c525]
+    or a, b
+    ld [$c525], a
+    ld a, [$c51c]
+    or a, a
+    jr z, .L_00_3c87
+    jp L_00_2017
+.L_00_3c87:
+    ld a, c
+    call L_01_46e7
+    jp L_00_1fe7
+L_00_3c8e::
+    ldh a, [$ff91]
+    ld c, a
+    ldh a, [$ff96]
+L_00_3c93::
+    ld d, a
+    and a, $bf
+    cp a, $20
+    jr z, .L_00_3cb4
+    cp a, $21
+    jr z, .L_00_3cb4
+    cp a, $31
+    jr z, .L_00_3ca9
+    cp a, $32
+    jr z, .L_00_3ca9
+    cp a, $34
+    ret nz
+.L_00_3ca9:
+    ld d, $00
+.L_00_3cab:
+    ld l, c
+    ld h, $c6
+    ld a, d
+    ld [hl], d
+    ld h, a
+    jp L_00_046f
+.L_00_3cb4:
+    ld a, d
+    xor a, $01
+    ld d, a
+    jr .L_00_3cab
+L_00_3cba::
+    ld a, [$c53c]
+    or a, a
+    jr nz, .L_00_3ccc
+    call L_00_3dbb
+    jr z, .L_00_3ccc
+    ld a, [hl]
+    and a, $bf
+    cp a, $0b
+    jr z, .L_00_3cd1
+.L_00_3ccc:
+    ld a, $04
+    jp L_00_043d
+.L_00_3cd1:
+    call L_01_51af
+    jr z, .L_00_3ccc
+    ld a, l
+    ld [$c53c], a
+    ld a, $15
+    ld [hl], a
+    xor a, a
+    ld [$c525], a
+    call L_00_0153
+    ldh a, [$ff8c]
+    and a, $f0
+    ldh [$ff8c], a
+    ld a, $1f
+    call L_00_04a5
+    jp L_00_13e8
+L_00_3cf2::
+    call L_01_51af
+    jr nz, .L_00_3cfc
+    ld a, $04
+    jp L_00_043d
+.L_00_3cfc:
+    call L_00_3dac
+    call L_00_13e8
+    ld a, $17
+    ld [$c53d], a
+    jp L_00_043d
+L_00_3d0a::
+    ld hl, $c7c0
+.L_00_3d0d:
+    ld a, [hl+]
+    or a, a
+    ret z
+    ld c, a
+    call L_00_030f
+    cp a, $a4
+    jr nz, .L_00_3d0d
+    push hl
+    call L_00_0802
+    pop hl
+    jr .L_00_3d0d
+L_00_3d1f::
+    ld a, [$c55e]
+    or a, a
+    jr nz, L_00_3d30
+    ld a, [$d129]
+    ld c, a
+    ld b, $20
+    call L_01_51b1
+    jr nz, L_00_3d35
+L_00_3d30::
+    ld a, $04
+    jp L_00_043d
+L_00_3d35::
+    ld a, c
+    ld [$c55e], a
+    ld a, $06
+    ld [rROMB], a
+    ld de, D_06_7359
+    call L_00_3d60
+    call L_00_13e8
+    ld a, $17
+    jp L_00_043d
+L_00_3d4c::
+    ld a, [$c55e]
+    or a, a
+    ret z
+    dec a
+    ld [$c55e], a
+    ret nz
+    ld a, $03
+    ld [rROMB], a
+    call L_03_6fc7
+    ld d, h
+    ld e, l
+L_00_3d60::
+    ld hl, $8680
+    ld b, $06
+.L_00_3d65:
+    call L_00_01a9
+    dec b
+    jr nz, .L_00_3d65
+    ld a, $01
+    ld [rROMB], a
+    ret
+L_00_3d71::
+    call L_01_51af
+    jr nz, .L_00_3d7b
+    ld a, $04
+    jp L_00_043d
+.L_00_3d7b:
+    ld a, [$d128]
+    ld c, a
+    ld a, [$d127]
+    add a, $08
+    cp a, c
+    jr c, .L_00_3d88
+    ld a, c
+.L_00_3d88:
+    ld [$d127], a
+    call L_00_138b
+    call L_00_13e8
+    ld a, $17
+    jp L_00_043d
+L_00_3d96::
+    call L_00_3dbb
+    jr z, .L_00_3da2
+    ld a, [hl]
+    and a, $bf
+    cp a, $12
+    jr z, .L_00_3da7
+.L_00_3da2:
+    ld a, $04
+    jp L_00_043d
+.L_00_3da7:
+    ld b, h
+    ld c, l
+    call L_00_1786
+L_00_3dac::
+    ldh a, [$ff8f]
+    ld l, a
+    ld h, $d1
+    ld a, [hl]
+    call L_00_3f56
+    ld a, $ff
+    ld [hl], a
+    jp L_00_04c1
+L_00_3dbb::
+    ldh a, [$ff91]
+    ld c, a
+    and a, $0f
+    ld b, a
+    ld a, c
+    swap a
+    and a, $0f
+    ld c, a
+    ld d, $10
+    ld a, [$c533]
+    rlca
+    jr nc, .L_00_3dd5
+    ld a, c
+    cp a, $0f
+    ret z
+    jr .L_00_3df2
+.L_00_3dd5:
+    rlca
+    jr nc, .L_00_3ddf
+    ld a, c
+    or a, a
+    ret z
+    ld d, $f0
+    jr .L_00_3df2
+.L_00_3ddf:
+    rlca
+    jr nc, .L_00_3de9
+    ld a, b
+    or a, a
+    ret z
+    ld d, $ff
+    jr .L_00_3df2
+.L_00_3de9:
+    rlca
+    jr nc, .L_00_3dfb
+    ld a, b
+    cp a, $0f
+    ret z
+    ld d, $01
+.L_00_3df2:
+    ldh a, [$ff91]
+    add a, d
+    ld l, a
+    ld h, $c6
+    or a, $ff
+    ret
+.L_00_3dfb:
+    xor a, a
+    ret
+L_00_3dfd::
+    ld a, [$c7d2]
+    or a, a
+    jr nz, .L_00_3e11
+    ld b, $08
+    ld a, c
+    cp a, $34
+    jr z, .L_00_3e0c
+    ld b, $18
+.L_00_3e0c:
+    call L_01_51b1
+    jr nz, .L_00_3e16
+.L_00_3e11:
+    ld a, $04
+    jp L_00_043d
+.L_00_3e16:
+    ld a, $02
+    ld [$c7d2], a
+    ld a, c
+    cp a, $34
+    call z, L_00_3dac
+    call L_00_13e8
+    ld a, $17
+    jp L_00_043d
+L_00_3e29::
+    ld a, [$c53c]
+    ld l, a
+    or a, a
+    ret z
+    ldh a, [$ff96]
+    cp a, $15
+    ret z
+    xor a, a
+    ld [$c53c], a
+    ld a, $0b
+    ld h, $c6
+    ld [hl], a
+    ld h, a
+    jp L_00_046f
+L_00_3e41::
+    ld a, [$c51c]
+L_00_3e44::
+    ld d, $00
+L_00_3e46::
+    push hl
+    ld hl, $d182
+    or a, a
+    jr z, .L_00_3e4f
+    ld l, $88
+.L_00_3e4f:
+    xor a, a
+    call L_00_3e66
+    ld e, d
+    call L_00_3e66
+    ld e, $00
+    call L_00_3e66
+    jr nc, .L_00_3e64
+    inc l
+    ld a, $99
+    ld [hl+], a
+    ld [hl+], a
+    ld [hl], a
+.L_00_3e64:
+    pop hl
+    ret
+L_00_3e66::
+    ld a, [hl]
+    adc a, e
+    daa
+    ld [hl-], a
+    ret
+L_00_3e6b::
+    push bc
+    ld b, $00
+    bit 2, [hl]
+    jr nz, .L_00_3e81
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_3eb4
+    inc l
+    inc l
+    ld a, [hl-]
+    dec l
+    and a, $f0
+    jr nz, .L_00_3eb4
+    inc b
+.L_00_3e81:
+    push de
+    ld e, c
+    inc e
+    inc e
+    ld a, [de]
+    or a, $80
+    rrca
+    rrca
+    and a, $3f
+    sub a, $20
+    srl a
+    add a, $80
+    ld e, a
+    ld d, $c5
+.L_00_3e95:
+    ld a, [de]
+    cp a, $ff
+    jr nz, .L_00_3ea2
+    ld a, e
+    cp a, $80
+    jr z, .L_00_3eb3
+    dec e
+    jr .L_00_3e95
+.L_00_3ea2:
+    rrca
+    and a, $1f
+    add a, $9b
+    ld e, a
+    ld a, $7e
+    adc a, $00
+    ld d, a
+    ld a, [de]
+    ld e, a
+    ld a, b
+    call L_00_3e44
+.L_00_3eb3:
+    pop de
+.L_00_3eb4:
+    pop bc
+    ret
+L_00_3eb6::
+    ld a, [$d12f]
+    ld c, a
+    ld a, [$c511]
+    or a, a
+    jr nz, .L_00_3ec8
+    ld a, [$d13e]
+    or a, a
+    jr z, .L_00_3ec8
+    set 7, c
+.L_00_3ec8:
+    ld a, c
+    rrca
+    rrca
+    rrca
+    and a, $1f
+    ld l, a
+    ld h, $d1
+    ld a, [$c511]
+    or a, a
+    ld a, l
+    jr z, .L_00_3ede
+    add a, $60
+    ld h, $cd
+    jr .L_00_3ee0
+.L_00_3ede:
+    add a, $40
+.L_00_3ee0:
+    ld l, a
+    ld a, [hl]
+    ld b, a
+    ld a, c
+    and a, $07
+    add a, $e9
+    ld e, a
+    ld a, $7e
+    adc a, $00
+    ld d, a
+    ld a, [de]
+    and a, b
+    ret nz
+    ld a, [de]
+    or a, b
+    ld [hl], a
+    ld de, $0100
+    xor a, a
+    call L_00_3e46
+    ld a, [$c511]
+    or a, a
+    ret z
+    ld de, $0100
+    jp L_00_3e46
+L_00_3f06::
+    ld a, [$c510]
+    cp a, $80
+    jr nz, .L_00_3f15
+    ld a, $36
+    ld [$c547], a
+    jp L_00_1106
+.L_00_3f15:
+    call L_00_1106
+    ld a, [$c511]
+    or a, a
+    jr z, .L_00_3f31
+    ld a, $36
+    ld [$c7e3], a
+    call L_00_3b4b
+    call L_00_1a11
+    ld a, $03
+    ld [rROMB], a
+    jp L_03_6ef1
+.L_00_3f31:
+    call L_01_50c3
+    ld a, $22
+    call L_00_1a13
+    ld a, $17
+    call L_00_043d
+    ld d, $00
+    ld a, $77
+    call L_00_363b
+    ld a, $86
+    ld [$d131], a
+    ld a, $02
+    ld [$d130], a
+    xor a, a
+    ld [$d13e], a
+    jp L_00_22a3
+L_00_3f56::
+    push af
+    ld a, [$c51c]
+    or a, a
+    jr z, .L_00_3f67
+    ld a, $ac
+    call L_00_064a
+    pop af
+    push af
+    call L_00_064a
+.L_00_3f67:
+    pop af
+    ret
+L_00_3f69::
+    ldh a, [$ff96]
+    cp a, $24
+    ret nz
+    ld a, [$c51c]
+    ld [$c51f], a
+    ld a, $08
+    jp L_00_05c0
+L_00_3f79::
+    ld a, [$c511]
+    or a, a
+    ret nz
+    ld a, [$c509]
+    or a, a
+    jr z, .L_00_3f99
+    ld a, d
+    ld d, $01
+    cp a, $08
+    jr nc, .L_00_3f99
+    inc a
+.L_00_3f8c:
+    rrc d
+    dec a
+    jr nz, .L_00_3f8c
+    ld a, [$d135]
+    and a, d
+    jr z, .L_00_3f99
+    xor a, a
+    ret
+.L_00_3f99:
+    or a, $ff
+    ret
+L_00_3f9c::
+    ld a, $03
+    ld [rROMB], a
+    ld hl, D_03_5400
+    ld de, $0040
+.L_00_3fa7:
+    dec b
+    jr z, .L_00_3fad
+    add hl, de
+    jr .L_00_3fa7
+.L_00_3fad:
+    ld d, h
+    ld e, l
+    ld hl, $8f80
+    call L_00_01a9
+    call L_00_1a11
+    ld a, $07
+    ld [rROMB], a
+    call L_07_4000
+    ld a, $01
+    ld [rROMB], a
+    call L_00_1a06
+    ld a, [$c71f]
+    push af
+    ld a, [$c539]
+    ld [$c71f], a
+    call L_00_1537
+    pop af
+    ld [$c71f], a
+    jp L_00_04c1
+L_00_3fdc::
+    ld a, [$c7dd]
+    ldh [rSCX], a
+    ld a, [$c7de]
+    ldh [rSCY], a
+    ret
+L_00_3fe7::
+    ld a, [$c523]
+    ldh [$ff91], a
+    ldh [$ff97], a
+    ret
+L_00_3fef::
+    ld a, [$d12f]
+    ld b, a
+    ld a, [$d13e]
+    or a, a
+    jr z, .L_00_3ffb
+    set 7, b
+.L_00_3ffb:
+    ld a, b
+    ret
+    INCBIN "assets/bank_00/3ffd.bin"
