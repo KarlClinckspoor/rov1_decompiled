@@ -11,7 +11,7 @@ the RoV DX notes) and the player walks into it, then wanders with random buttons
 Writes coverage.csv (bank,addr of every executed instruction start in ROM, committed: addresses only, no game data)
 and build/reads.tsv (ROM bytes read as data, bank addr, compressed into ranges). gb_dis.py uses coverage.csv as seeds.
 """
-import argparse, copy, os, random, sys
+import argparse, copy, multiprocessing, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from emu import GB, BTN
 
@@ -46,6 +46,31 @@ def wander(gb, frames, rng):
             f += 36
 
 
+def visit(start, todo, walk, seed):
+    rng = random.Random(seed)
+    cov, reads = set(), set()
+    for flag, area in todo:
+        g = copy.deepcopy(start)
+        g.coverage, g.reads = set(), set()
+        g.wr(0xC561, area)
+        g.wr(0xD13E, flag)
+        for _ in range(40):
+            g.joy = BTN["up"]
+            g.run_frame()
+        g.joy = 0
+        play(g, [(200, None)])
+        got = (g.rd(0xD13E), g.rd(0xD12F))
+        try:
+            wander(g, walk, rng)
+        except RuntimeError as e:                         # an illegal opcode: the game crashed in this area
+            print(f"  {flag}/{area:02x}: {e}", flush=True)
+        new = len(g.coverage - cov)
+        cov |= g.coverage
+        reads |= g.reads
+        print(f"area {flag}/{area:02x}: arrived in {got[0]}/{got[1]:02x}, +{new} instructions", flush=True)
+    return cov, reads
+
+
 def ranges(cells):
     out = []
     for b, a in sorted(cells):
@@ -62,6 +87,7 @@ def main():
     ap.add_argument("--areas", default="all")
     ap.add_argument("--walk", type=int, default=900)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     a = ap.parse_args()
     rng = random.Random(a.seed)
     gb = GB(open(a.rom, "rb").read())
@@ -75,25 +101,11 @@ def main():
     else:
         todo = [(int(x[0]), int(x[1:], 16)) if len(x) == 3 else (0, int(x, 16)) for x in a.areas.split(",")]
     cov, reads = set(gb.coverage), set(gb.reads)
-    for flag, area in todo:
-        g = copy.deepcopy(start)
-        g.coverage, g.reads = set(), set()
-        g.wr(0xC561, area)
-        g.wr(0xD13E, flag)
-        for _ in range(40):
-            g.joy = BTN["up"]
-            g.run_frame()
-        g.joy = 0
-        play(g, [(200, None)])
-        got = (g.rd(0xD13E), g.rd(0xD12F))
-        try:
-            wander(g, a.walk, rng)
-        except RuntimeError as e:                         # an illegal opcode: the game crashed in this area
-            print(f"  {flag}/{area:02x}: {e}")
-        new = len(g.coverage - cov)
-        cov |= g.coverage
-        reads |= g.reads
-        print(f"area {flag}/{area:02x}: arrived in {got[0]}/{got[1]:02x}, +{new} instructions, total {len(cov)}", flush=True)
+    chunks = [todo[i::a.jobs] for i in range(a.jobs)]
+    with multiprocessing.Pool(a.jobs) as pool:
+        for c, r in pool.starmap(visit, [(start, ch, a.walk, a.seed + i) for i, ch in enumerate(chunks)]):
+            cov |= c
+            reads |= r
     rom_cov = sorted((b, pc) for b, pc in cov if pc < 0x8000)
     with open(os.path.join(ROOT, "coverage.csv"), "w", newline="\n") as f:
         f.write("# bank,addr -- instruction starts executed in tools/emu.py by tools/coverage.py (addresses only)\nbank,addr\n")

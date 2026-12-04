@@ -100,6 +100,16 @@ class GB:
             return self.hram[a - 0xFF80]
         return self.ie
 
+    def rom_at(self, a):
+        """A ROM byte fetched as an instruction (not logged as a data read)."""
+        return self.rom[a] if a < 0x4000 else self.rom[(self.bank % self.nb) * 0x4000 + a - 0x4000]
+
+    def fetch_word(self):
+        a = self.pc
+        if a < 0x7FFF:
+            return self.rom_at(a) | self.rom_at(a + 1) << 8
+        return self.rd16(a)
+
     def ly(self):
         return self.io[0x44]
 
@@ -256,12 +266,12 @@ class GB:
         return 16 if r == 6 else 8
 
     def fetch(self):
-        v = self.rd(self.pc)
+        v = self.rom_at(self.pc) if self.pc < 0x8000 else self.rd(self.pc)
         self.pc = (self.pc + 1) & 0xFFFF
         return v
 
     def fetch16(self):
-        v = self.rd16(self.pc)
+        v = self.fetch_word()
         self.pc = (self.pc + 2) & 0xFFFF
         return v
 
