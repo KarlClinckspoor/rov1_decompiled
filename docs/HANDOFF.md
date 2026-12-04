@@ -26,6 +26,7 @@
 | `python3 -I tools/rov_maps.py --png --json build/maps.json` | Decode and render all areas (`build/maps/`, not committed: game art) |
 | `python3 -I tools/rov_font.py --json build/font.json` | The text font as an ASCII atlas (`build/font.png`) and character map (FORMATS §8) |
 | `python3 -I tools/assets_build.py extract` / `build` / `check` | Editable data in `assets/`: maps as text, talk text, graphics as PNG; `make` rebuilds the pieces from them |
+| `python3 -I tools/progress.py [--check]` | The progress card `docs/progress.svg` and `docs/progress.json` (redrawn by a GitHub Action on pushes to `main`) |
 
 **Editing data** (Phase 4). `make assets` writes:
 - `assets/maps/<set>_<area>.txt`: header flag, slots, trigger records, warp/object lists, and a 16×16 grid of slot

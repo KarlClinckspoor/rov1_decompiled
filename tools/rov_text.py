@@ -8,10 +8,11 @@ Format (docs/FORMATS.md, section 6):
             notes; the decoded names and texts confirm it). The table ends where the dictionary starts.
   dictionary  right after the pointers: zero-terminated strings for codes $05, $06, ... (" the ", "mushroom", ...)
   record    portrait byte, speaker name (zero-terminated; $9C $8C inside it is kept as a control), then entries:
-            key byte (the cell the speaker stands on, $FF = anywhere), control bytes, $01, text, $00
-            (a bare $FF key may be followed by the text at once, without $01);
-            a string without the $01 header is a further message for the previous header (e.g. Lord British's
-            message for each rune recovered)
+            key byte (the cell the speaker stands on, $FF = anywhere), control bytes, $01, text, $00.
+            Every string's first byte is its key, even one that prints as a character; the header runs up to
+            the first $01 in the first 4 bytes, if there is one (a bare $FF key may be followed by the text at
+            once). A key followed by $04 starts a progress message: every string after it in the record is one
+            of its alternatives and has no key (Lord British's message for each rune recovered)
   text      printable ASCII, '|' = apostrophe, codes $05+ = dictionary words, other bytes below $20 or $80 and up
             are controls (shown as {xx})
 """
@@ -58,10 +59,17 @@ def text(raw, words):
 
 def records(rom):
     ptrs, words, dict_at = load(rom)
-    starts = sorted({(4 if i < 0x12 else 6, p) for i, p in enumerate(ptrs)})
+    # a record starts where a pointer points and a zero byte (or the dictionary) comes before it: ids $19 and $1B
+    # point into the middle of other strings and are unused
+    first = {4: min(ptrs[:0x12]), 6: 0x7B2A}   # bank 6's records follow the two-player length table (FORMATS.md 1)
+    starts = sorted({(b, p) for i, p in enumerate(ptrs) for b in [4 if i < 0x12 else 6]
+                     if p == first[b] or (p > first[b] and rom[off(b, p) - 1] == 0)})
     out = []
     for i, p in enumerate(ptrs):
         bank = 4 if i < 0x12 else 6
+        if (bank, p) not in starts:
+            out.append({"id": i, "bank": bank, "addr": p, "unused": True, "portrait": None, "name": "", "entries": []})
+            continue
         o = off(bank, p)
         later = [off(b, q) for b, q in starts if b == bank and q > p]
         end = min(later) if later else off(bank, 0x8000)
@@ -75,13 +83,13 @@ def records(rom):
             if e < 0:
                 break
             raw = rom[o:e]
-            k = raw.find(b"\x01", 0, 4)       # a header: key and control bytes, then $01
-            if k >= 0:
+            k = raw.find(b"\x01", 1, 4)       # a header: key and control bytes, then $01 (the key itself may be $01)
+            if any(x["header"] and x["header"][1:2] == [4] for x in entries):
+                head, body = None, raw           # an alternative of the progress message before (no key)
+            elif k >= 0:
                 head, body = list(raw[:k]), raw[k + 1:]
-            elif raw[:1] == b"\xff":             # key "anywhere" with no controls: the text follows at once (Eep Eep)
-                head, body = [0xFF], raw[1:]
-            else:
-                head, body = None, raw           # a follow-up message for the previous header
+            else:                                # a key with no controls: the text follows at once
+                head, body = list(raw[:1]), raw[1:]
             entries.append({"header": head, "text": text(body, words)})
             o = e + 1
         out.append({"id": i, "bank": bank, "addr": p, "portrait": portrait, "name": name, "entries": entries})
@@ -97,6 +105,9 @@ def main():
     recs, words = records(rom)
     print(f"{len(recs)} talk records, {len(words)} dictionary words: {words}")
     for r in recs:
+        if r.get("unused"):
+            print(f"{r['id']:02x} {r['bank']}:{r['addr']:04x} unused (points into the middle of another string)")
+            continue
         print(f"{r['id']:02x} {r['bank']}:{r['addr']:04x} portrait {r['portrait']:02x} {r['name']!r}: {len(r['entries'])} entries")
         for e in r["entries"][:4]:
             h = "  +" if e["header"] is None else "[" + " ".join("%02x" % c for c in e["header"]) + "]"
