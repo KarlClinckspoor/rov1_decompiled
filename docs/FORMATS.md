@@ -98,3 +98,39 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
 - **open:** the exact rule for keys and multiple matches. Set 0 area `$19` has three records keyed `$32` (the
   mushroom graphic) that turn six void cells into objects `$1F`/`$20`.
 - 649 records over all areas.
+
+## 6. Talk texts (people and signs)
+
+`tools/rov_text.py` decodes them. The routine is 0:`$126E`.
+
+- **sure: the pointer table.** It's at 4:`$69F9`, one word per talk id. The game masks the id with `& $7F`. Ids
+  below `$12` point into bank 4, the rest into bank 6.
+  - The table runs up to the dictionary: 30 ids.
+  - Ids `$19` and `$1B` point at the middle of other text, so they're unused.
+- **sure: the dictionary.** It's at 4:`$6A35`, passed to the text routine in BC: zero-terminated strings for codes
+  `$05`–`$12`.
+
+  | Code | Word | Code | Word |
+  |---|---|---|---|
+  | `$05` | " the " | `$0C` | " treasure" |
+  | `$06` | "mushroom" | `$0D` | ". " |
+  | `$07` | "Cavern " | `$0E` | " to" |
+  | `$08` | "Welcome" | `$0F` | "The " |
+  | `$09` | "Rune of " | `$10` | " boulder" |
+  | `$0A` | "Cavern of " | `$11` | " south" |
+  | `$0B` | " you " | `$12` | " and " |
+
+  `|` is the apostrophe.
+- **sure: a record.** It's a portrait byte (passed + `$66` as the bank-2 portrait address), the speaker's name
+  (zero-terminated), then zero-terminated strings.
+  - The game shows the first string whose first byte is `$FF` or equals the speaker's key (0:`$12A4`).
+  - **likely:** the key is the cell the speaker stands on. 106 of the 131 people and signs placed in areas have an
+    entry for their own cell or `$FF`.
+- **likely: progress messages.** Control `$04` after the key means "one of the following strings, chosen by
+  progress". For Lord British, the number of runes recovered (`$D135`, counted at 0:`$12CB`) goes to the text routine
+  in `hBitBuffer`. His record holds one message per stage, from "Seek thou the Rune of Compassion in the Cavern of
+  Hatred" to "Congratulations! Thou hast returned the eight runes!"
+- **open:** the other control bytes: `$01` (the start of the text), `$03`, `$9C xx`, `$9D`/`$9E` (menu choices),
+  `$83`.
+- **sure: linking people to texts.** A creature template's byte 5, if it's `$80` or more, is the talk id (rov-dx; it
+  matches every linked record above).
