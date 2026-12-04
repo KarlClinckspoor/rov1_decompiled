@@ -169,17 +169,18 @@ data, reported by a small script, much like the skill's match percentage.
   (`CamelCase` routines, `wCamelCase` WRAM, `hCamelCase` HRAM, `CONSTANT_CASE`, as in pret), and the rule that
   every change must pass `make compare`.
 - Only `orchestrator` is worth installing. Once Phase 2 is done, lanes split cleanly by bank or subsystem.
-- Phases 0–2 need one session and no parallel work. Map decoding (Phase 3) works best interactively: you play
-  in an emulator and report addresses, Claude reads the code at those addresses. The emulator steps can't run
-  in this cloud container, so they happen on your machine.
+- Phases 0–2 need one session and no parallel work. Map decoding (Phase 3) is done headless: Claude pokes RAM,
+  sets breakpoints and renders screens in a headless emulator, and you check the results.
 
-## 5. Questions for you
+## 5. Decisions (2026-12-04)
 
-1. Is a byte-matching RGBDS disassembly what you want, with C kept for a later port? Or do you want readable C
-   from the start, accepting it won't rebuild the ROM?
-2. Which emulator/debugger do you use? Mesen 2 is the suggestion, because of its code/data logger.
-3. Should `rov1-decompiled` stay a private repo? The plan never commits the ROM either way.
-4. Where in UltimaCartographer's game list should Runes of Virtue go?
+1. **Source form:** byte-matching RGBDS assembly first. Pseudo-C goes in comments and docs; a C port can come later.
+2. **Emulator:** headless only. Claude drives a headless emulator in the container (Painter Momopie's `emu.py` or
+   PyBoy); nothing needs your machine.
+3. **Visibility:** public, like the other decomps, with progress published on bytematch.dev. The repo never holds the
+   ROM or anything extracted from it.
+4. **UltimaCartographer placement:** by release date. Runes of Virtue came out in Japan in December 1991 (USA:
+   April 1992), so it goes after Martian Dreams (1991) and before Ultima Underworld (March 1992).
 
 ## 6. Later
 
