@@ -83,7 +83,7 @@ python3 -I tools/where.py 1:4ecd                            # what the tracer ma
   extractor is written from it.
 - `docs/HANDOFF.md`: state, facts, next steps (read first); `PLAN.md`: the phases and decisions;
   `docs/LESSONS-LEARNED.md`: what this project taught; `docs/LESSONS.md`: lessons gathered from earlier projects
-  before it started; `docs/related-projects.md`, `docs/rov-dx-facts.md`: prior work.
+  before it started; `docs/related-projects.md`, `docs/rov-dx-facts.md`: prior work. `docs/ROV2-START.md`: a brief for starting on Runes of Virtue II.
 
 ## Credits
 
