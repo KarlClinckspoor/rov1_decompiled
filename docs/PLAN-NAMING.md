@@ -5,10 +5,13 @@ name instead of the tracer's `L_bb_aaaa`. Today 19 of 412 routines are named. Th
 with names that are true. Nothing here has been started, and no workers have been issued.
 
 **Revised 2026-12-06.** Phase A is done (xref, probe, NAMING.md, the honest card, coverage scenarios) and B1 named
-the core bank-0 utilities: 55 of **446** routines are named. The total grew from 412 to 446 because a tracer bug
-hid routines that coverage traced before `orphan_scan` ran (dispatch-table entries, mostly bank 2): they had no
-label at all. Fixed in `tools/gb_dis.py`; the per-bank counts in §2 are therefore lower bounds, bank 2 especially.
+the core bank-0 utilities. The total grew from 412 to 446 because a tracer bug hid routines that coverage traced
+before `orphan_scan` ran (dispatch-table entries, mostly bank 2): they had no label at all. Fixed in
+`tools/gb_dis.py`; the per-bank counts in §2 are therefore lower bounds, bank 2 especially.
 Phase B runs as five parallel proposal lanes (B2–B6, `docs/BRIEF-naming.md`); the integrator applies and reviews.
+**B3 and B6 integrated:** 104 of **444** routines named (the total moved again as named local labels stopped
+counting as routines and two auto-globals became locals). Bank 2 turned out to be two subsystems: 20 sound
+routines and 55 creature-AI routines (B4's scope). See `docs/ENGINE.md`, `docs/FINDINGS.md`, `names/notes-b*.md`.
 
 ## 1. What "done" means
 

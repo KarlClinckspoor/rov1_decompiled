@@ -3,14 +3,14 @@ INCLUDE "src/constants.inc"
 
 SECTION "bank01", ROMX[$4000], BANK[1]
 
-L_01_4000::
+TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on empty queue wait VBlank and run the per-frame sprite update
     xor a, a
     ldh [$ff8c], a
     ldh [$ff8d], a
-    ld a, [$c7e4]
+    ld a, [wLinkCooldown]
     or a, a
     call z, ReadJoypad
-    ld a, [$c537]
+    ld a, [wTransitionState]
     or a, a
     jr z, .L_01_402d
     xor a, a
@@ -29,10 +29,10 @@ L_01_4000::
 .L_01_402d:
     ldh a, [$ff8d]
     bit 3, a
-    jr z, .L_01_4037
+    jr z, .DispatchLoop
     xor a, a
-    call L_01_46c8
-.L_01_4037:
+    call LinkRequestRecordExchange
+.DispatchLoop:  ; dequeue head: poll a command byte and test it against the dispatch table
     ld a, [wEventQueueRead]
     ld b, a
     ld a, [wEventQueueWrite]
@@ -42,76 +42,76 @@ L_01_4000::
     ld a, $ce
     ldh [$ff8c], a
 .L_01_4047:
-    call L_01_4683
-    jp z, .L_01_45b7
+    call LinkPollQueueByte
+    jp z, .OnQueueEmpty
     or a, a
-    jr z, .L_01_4037
+    jr z, .DispatchLoop
     cp a, $fb
-    jp nz, .L_01_4160
+    jp nz, .CheckFa
     ld a, $01
     ld [wDmaInhibit], a
-    ld [$c553], a
+    ld [wLinkBulkRx], a
     xor a, a
     ldh [rBGP], a
     ldh [rOBP0], a
-    ld [$c7e6], a
+    ld [wPartnerFallen], a
     dec a
-    ld [$c507], a
-.L_01_4069:
+    ld [wDialogState], a
+.FbReceiveBlock:  ; $FB: receive the state blocks (retry head on checksum mismatch)
     ld hl, $d000
     ld c, $00
     ld d, $00
-    call L_01_4692
+    call LinkReceiveBlock
     ld h, $c6
-    call L_01_4692
+    call LinkReceiveBlock
     ld hl, $c5b0
     ld c, $10
-    call L_01_4692
+    call LinkReceiveBlock
     ld hl, hSlotGfx
     ld c, $10
-    call L_01_4692
+    call LinkReceiveBlock
     ld hl, $c53b
     ld c, $01
-    call L_01_4692
+    call LinkReceiveBlock
     ld hl, $c580
     ld c, $10
-    call L_01_4692
+    call LinkReceiveBlock
     ld hl, $c71f
     ld c, $01
-    call L_01_4692
+    call LinkReceiveBlock
     ld hl, hBitBuffer
     ld c, $01
-    call L_01_4692
+    call LinkReceiveBlock
     ld hl, wAreaId
     ld c, $01
-    call L_01_4692
+    call LinkReceiveBlock
     ld hl, $c55c
     ld c, $01
-    call L_01_4692
-    call L_01_467b
+    call LinkReceiveBlock
+    call LinkWaitQueueByte
     cp a, d
-    jr z, .L_01_40d2
-    call L_01_4ffa
+    jr z, .FbChecksumOk
+    call LinkDelay
     ld a, $f0
     ld [wJoyTx], a
-    call L_01_46aa
+    call LinkWaitJoyTxSent
 .L_01_40c9:
-    call L_01_467b
+    call LinkWaitQueueByte
     cp a, $fb
     jr nz, .L_01_40c9
-    jr .L_01_4069
-.L_01_40d2:
-    call L_01_4ffa
-    call L_01_4ffa
+    jr .FbReceiveBlock
+.FbChecksumOk:  ; $FB checksum matched: ack $F1
+    call LinkDelay
+    call LinkDelay
     ld a, $f1
     ld [wJoyTx], a
-    call L_01_46aa
+    call LinkWaitJoyTxSent
     ld a, $f1
     ld [wJoyTx], a
-    call L_01_46aa
+    call LinkWaitJoyTxSent
     xor a, a
     ld [wJoyTx], a
-    ld [$c553], a
+    ld [wLinkBulkRx], a
     ldh a, [hBitBuffer]
     call L_01_46e7
     call LcdOff
@@ -153,11 +153,11 @@ L_01_4000::
 .L_01_413a:
     ld a, $08
     ld [wJoyTx], a
-    call L_01_46aa
-    call L_01_4ffa
+    call LinkWaitJoyTxSent
+    call LinkDelay
     dec c
     jr nz, .L_01_413a
-    call L_01_4ffa
+    call LinkDelay
     ld a, $e4
     ldh [rBGP], a
     ldh [rOBP0], a
@@ -170,11 +170,11 @@ L_01_4000::
     inc l
     ld [hl+], a
     ld [hl], a
-    jr .L_01_41ae
-.L_01_4160:
+    jr .DispatchDone
+.CheckFa:  ; command $FA: move player to cell
     cp a, $fa
-    jr nz, .L_01_417d
-    call L_01_467b
+    jr nz, .CheckF9
+    call LinkWaitQueueByte
     call L_01_46e7
     call UpdatePlayerCell
     call L_01_4956
@@ -184,14 +184,14 @@ L_01_4000::
     ld a, [hl]
     ldh [$ff96], a
     call L_00_0b16
-    jr .L_01_41ae
-.L_01_417d:
+    jr .DispatchDone
+.CheckF9:  ; command $F9: place tile at cell + load its graphics
     cp a, $f9
-    jr nz, .L_01_419d
-    call L_01_467b
+    jr nz, .CheckF8
+    call LinkWaitQueueByte
     ld l, a
     ld h, $c6
-    call L_01_467b
+    call LinkWaitQueueByte
     and a, $7f
     ld [hl], a
     ld h, a
@@ -200,91 +200,91 @@ L_01_4000::
     call L_00_046f
     ld a, $02
     ld [wDmaInhibit], a
-    jr .L_01_41ae
-.L_01_419d:
+    jr .DispatchDone
+.CheckF8:  ; command $F8: show wait-for-partner screen
     cp a, $f8
-    jr nz, .L_01_41b1
-    call L_00_14bd
+    jr nz, .CheckF6
+    call LinkShowWaitForPartnerScreen
 .L_01_41a4:
-    call L_01_467b
+    call LinkWaitQueueByte
     cp a, $f7
     jr nz, .L_01_41a4
     call L_00_035e
-.L_01_41ae:
-    jp .L_01_448f
-.L_01_41b1:
+.DispatchDone:  ; jump to DispatchNext
+    jp .DispatchNext
+.CheckF6:  ; command $F6: place tile at cell
     cp a, $f6
-    jr nz, .L_01_41cc
-    call L_01_467b
+    jr nz, .CheckF5
+    call LinkWaitQueueByte
     ld l, a
-    call L_01_467b
+    call LinkWaitQueueByte
     ld b, a
     ld a, $01
     ld [wDmaInhibit], a
     call L_00_1445
     ld a, $02
     ld [wDmaInhibit], a
-    jr .L_01_41ae
-.L_01_41cc:
+    jr .DispatchDone
+.CheckF5:  ; command $F5: partner fallen (set wPartnerFallen
     cp a, $f5
-    jr nz, .L_01_41dd
-    call L_01_467b
+    jr nz, .CheckF4
+    call LinkWaitQueueByte
     and a, $80
-    ld [$c7e6], a
+    ld [wPartnerFallen], a
     call L_01_514a
-    jr .L_01_41ae
-.L_01_41dd:
+    jr .DispatchDone
+.CheckF4:  ; command $F4: hide player+partner sprites
     cp a, $f4
-    jr nz, .L_01_41ee
+    jr nz, .CheckF3
     ld a, $f0
     ld [$c000], a
     ld [$c004], a
-    ld [$c537], a
-    jr .L_01_41ae
-.L_01_41ee:
+    ld [wTransitionState], a
+    jr .DispatchDone
+.CheckF3:  ; command $F3: show sprites
     cp a, $f3
-    jr nz, .L_01_4200
-.L_01_41f2:
+    jr nz, .CheckCd
+.ShowSprites:  ; restore sprite Y=$50 and clear wTransitionState ($F3/$CD target)
     ld a, $50
     ld [$c000], a
     ld [$c004], a
     xor a, a
-    ld [$c537], a
-    jr .L_01_41ae
-.L_01_4200:
+    ld [wTransitionState], a
+    jr .DispatchDone
+.CheckCd:  ; command $CD: blank palette then show sprites
     cp a, $cd
-    jr nz, .L_01_420b
+    jr nz, .CheckF2
     xor a, a
     ldh [rBGP], a
     ldh [rOBP0], a
-    jr .L_01_41f2
-.L_01_420b:
+    jr .ShowSprites
+.CheckF2:  ; command $F2: set partner MP + redraw MP bar
     cp a, $f2
-    jr nz, .L_01_421a
-    call L_01_467b
+    jr nz, .CheckF1
+    call LinkWaitQueueByte
     ld [wMp], a
     call L_00_13e8
-    jr .L_01_41ae
-.L_01_421a:
+    jr .DispatchDone
+.CheckF1:  ; command $F1: refresh creature slot at $d3xx
     cp a, $f1
-    jr nz, .L_01_422a
-    call L_01_467b
+    jr nz, .CheckF0
+    call LinkWaitQueueByte
     ld l, a
     ld h, $d3
     call L_01_4e46
 .L_01_4227:
-    jp .L_01_4037
-.L_01_422a:
+    jp .DispatchLoop
+.CheckF0:  ; command $F0: set partner HP + redraw HP bar
     cp a, $f0
-    jr nz, .L_01_4239
-    call L_01_467b
+    jr nz, .CheckA8
+    call LinkWaitQueueByte
     ld [wHp], a
     call L_00_138b
     jr .L_01_4227
-.L_01_4239:
+.CheckA8:  ; command $A8: register an effect/item in the $c590 table
     cp a, $a8
-    jr nz, .L_01_4259
-    call L_01_467b
+    jr nz, .CheckA9
+    call LinkWaitQueueByte
     or a, a
     jr z, .L_01_4252
     and a, $f0
@@ -300,183 +300,183 @@ L_01_4000::
     add a, $03
     call L_00_07a4
     jr .L_01_4227
-.L_01_4259:
+.CheckA9:  ; command $A9: send own record to the master
     cp a, $a9
-    jp nz, .L_01_42f0
+    jp nz, .CheckAa
     ld a, $01
-    ld [$c53e], a
+    ld [wLinkInhibit], a
     ld [wDmaInhibit], a
     xor a, a
-    ld [$c7e4], a
-    ld a, [$c507]
+    ld [wLinkCooldown], a
+    ld a, [wDialogState]
     cp a, $ff
-    jr z, .L_01_429d
+    jr z, .A9SendRecord
     or a, a
     jr z, .L_01_429a
     dec a
     jr nz, .L_01_427f
-    ld a, [$c50b]
+    ld a, [wTalkRecord]
     call L_00_0a14
-    jr .L_01_429d
+    jr .A9SendRecord
 .L_01_427f:
     dec a
     jr nz, .L_01_428a
     call ShowTalkRecord
     call L_01_50c3
-    jr .L_01_429d
+    jr .A9SendRecord
 .L_01_428a:
     dec a
-    jr nz, .L_01_429d
-    ld a, [$c535]
+    jr nz, .A9SendRecord
+    ld a, [wTalkCell]
     ldh [hBitBuffer], a
-    ld a, [$c50b]
+    ld a, [wTalkRecord]
     call ShowTalkRecord
-    jr .L_01_429d
+    jr .A9SendRecord
 .L_01_429a:
     call L_00_0f3a
-.L_01_429d:
+.A9SendRecord:  ; $A9: send $CC
     ld de, wJoyTx
     ld a, $cc
     ld [de], a
-    call L_01_46aa
+    call LinkWaitJoyTxSent
     ld c, $06
 .L_01_42a8:
     call WaitVBlank
     dec c
     jr nz, .L_01_42a8
     xor a, a
-    ld [$c53e], a
+    ld [wLinkInhibit], a
     ld a, $aa
     ld [de], a
-    call L_01_46aa
+    call LinkWaitJoyTxSent
     ld a, [$d126]
-    call L_01_46a2
+    call LinkSendRecordByte
     ld a, [$d125]
-    call L_01_46a2
+    call LinkSendRecordByte
     ld hl, wPlayerRecord
     ld c, $20
-.L_01_42c9:
+.A9SendRecordLoop:  ; send the 32 record bytes via LinkSendRecordByte
     ld a, [hl+]
-    call L_01_46a2
+    call LinkSendRecordByte
     dec c
-    jr nz, .L_01_42c9
+    jr nz, .A9SendRecordLoop
     ld a, [wMp]
-    call L_01_46a2
+    call LinkSendRecordByte
     ld a, [wHp]
-    call L_01_46a2
+    call LinkSendRecordByte
     ld a, [$c547]
-    call L_01_46a2
+    call LinkSendRecordByte
     ld a, $ff
     ld [$c547], a
     ld [wDmaInhibit], a
-    ld [$c507], a
-    jp L_01_4000
-.L_01_42f0:
+    ld [wDialogState], a
+    jp TwoPlayerMainLoop
+.CheckAa:  ; command $AA: play sfx $25 and request record exchange
     cp a, $aa
-    jr nz, .L_01_4306
+    jr nz, .CheckAb
     xor a, a
-    ld [$c7ea], a
+    ld [wSfxMute], a
     call PlaySfx25
     ld a, $02
-    ld [$c7ea], a
-    call L_01_46c8
+    ld [wSfxMute], a
+    call LinkRequestRecordExchange
 .L_01_4303:
-    jp .L_01_4037
-.L_01_4306:
+    jp .DispatchLoop
+.CheckAb:  ; command $AB: spawn creature (cell
     cp a, $ab
-    jr nz, .L_01_4316
-    call L_01_467b
+    jr nz, .CheckAc
+    call LinkWaitQueueByte
     ld e, a
-    call L_01_467b
+    call LinkWaitQueueByte
     call L_00_0d6b
     jr .L_01_4303
-.L_01_4316:
+.CheckAc:  ; command $AC: remove item from inventory
     cp a, $ac
-    jr nz, .L_01_433b
-    call L_01_467b
+    jr nz, .CheckAd
+    call LinkWaitQueueByte
     ld e, $20
     ld hl, wPlayerRecord
-.L_01_4322:
+.AcSearchLoop:  ; $AC: search inventory + A/B items for the id
     cp a, [hl]
-    jr z, .L_01_4333
+    jr z, .AcRemoveItem
     inc l
     dec e
-    jr nz, .L_01_4322
+    jr nz, .AcSearchLoop
     ld hl, $d125
     cp a, [hl]
-    jr z, .L_01_4333
+    jr z, .AcRemoveItem
     inc l
     cp a, [hl]
     jr nz, .L_01_4303
-.L_01_4333:
+.AcRemoveItem:  ; $AC: set the found slot to $FF
     ld a, $ff
     ld [hl], a
     call L_00_04c1
     jr .L_01_4303
-.L_01_433b:
+.CheckAd:  ; command $AD: receive 3 complemented bytes into $d180
     cp a, $ad
-    jr nz, .L_01_434e
+    jr nz, .CheckAe
     ld hl, $d180
     ld c, $03
-.L_01_4344:
-    call L_01_467b
+.AdReceiveLoop:  ; $AD: receive 3 complemented bytes
+    call LinkWaitQueueByte
     cpl
     ld [hl+], a
     dec c
-    jr nz, .L_01_4344
+    jr nz, .AdReceiveLoop
     jr .L_01_4303
-.L_01_434e:
+.CheckAe:  ; command $AE: receive 12 complemented bytes + sfx
     cp a, $ae
-    jr nz, .L_01_4374
+    jr nz, .CheckAf
     ld hl, $d180
     ld c, $0c
-.L_01_4357:
-    call L_01_467b
+.AeReceiveLoop:  ; $AE: receive 12 complemented bytes
+    call LinkWaitQueueByte
     cpl
     ld [hl+], a
     dec c
-    jr nz, .L_01_4357
-    call L_01_467b
+    jr nz, .AeReceiveLoop
+    call LinkWaitQueueByte
     ld [$c7e3], a
     xor a, a
-    ld [$c7ea], a
+    ld [wSfxMute], a
     call PlaySfx25
     ld a, $01
-    ld [$c7ea], a
+    ld [wSfxMute], a
     jp L_00_0708
-.L_01_4374:
+.CheckAf:  ; command $AF: play music id
     cp a, $af
-    jr nz, .L_01_4380
-    call L_01_467b
+    jr nz, .CheckCf
+    call LinkWaitQueueByte
     call PlayMusicPreserveAf
     jr .L_01_4303
-.L_01_4380:
+.CheckCf:  ; command $CF: set talk state and request record exchange
     cp a, $cf
-    jr nz, .L_01_4397
-    call L_01_467b
-    ld [$c50b], a
-    call L_01_467b
-    ld [$c535], a
+    jr nz, .CheckCe
+    call LinkWaitQueueByte
+    ld [wTalkRecord], a
+    call LinkWaitQueueByte
+    ld [wTalkCell], a
     ld a, $03
-    call L_01_46c8
+    call LinkRequestRecordExchange
     jr .L_01_43a1
-.L_01_4397:
+.CheckCe:  ; command $CE: invoke the bank-2 sound routine via 0:0630
     cp a, $ce
-    jr nz, .L_01_43a4
+    jr nz, .CheckB0Range
     ld de, $5cd7
     call L_00_0630
 .L_01_43a1:
-    jp .L_01_4037
-.L_01_43a4:
+    jp .DispatchLoop
+.CheckB0Range:  ; commands $B0-$BF: spawn creature with full parameters
     ld b, a
     and a, $f0
     cp a, $b0
-    jr nz, .L_01_4423
-    call L_01_467b
+    jr nz, .CheckFcRange
+    call LinkWaitQueueByte
     ld e, a
-    call L_01_467b
+    call LinkWaitQueueByte
     ld c, a
-    call L_01_467b
+    call LinkWaitQueueByte
     ld d, a
     and a, $1f
     rlca
@@ -555,12 +555,12 @@ L_01_4000::
     ld a, $f1
 .L_01_4420:
     ld [hl], a
-    jr .L_01_448f
-.L_01_4423:
+    jr .DispatchNext
+.CheckFcRange:  ; commands $FC-$FF: scroll the map one cell by direction
     ld a, b
     and a, $fc
     cp a, $fc
-    jr nz, .L_01_4492
+    jr nz, .Check40Range
     ld hl, rSCX
     ld a, b
     and a, $03
@@ -614,22 +614,22 @@ L_01_4000::
     ld a, e
     ld [$c006], a
     ld a, b
-    ld [$c51d], a
+    ld [wScrollDir], a
     call L_00_08d5
-.L_01_448f:
-    jp .L_01_4037
-.L_01_4492:
+.DispatchNext:  ; common return to the dispatch loop
+    jp .DispatchLoop
+.Check40Range:  ; commands $40-$7F: set creature slot cell + movement delta
     ld a, b
     and a, $c0
     cp a, $40
-    jr nz, .L_01_44ce
+    jr nz, .CheckE0Range
     ld h, $d0
     ld a, b
     and a, $0f
     ld d, a
     swap a
     ld l, a
-    call L_01_467b
+    call LinkWaitQueueByte
     ld c, a
     and a, $0f
     ld [hl+], a
@@ -657,12 +657,12 @@ L_01_4000::
     ld [hl+], a
     ld a, e
     ld [hl], a
-    jp .L_01_448f
-.L_01_44ce:
+    jp .DispatchNext
+.CheckE0Range:  ; commands $E0-$EF: creature movement tick by direction
     ld a, b
     and a, $f0
     cp a, $e0
-    jr nz, .L_01_4531
+    jr nz, .CheckD0Range
     ld hl, $d005
     ld a, b
     swap a
@@ -703,7 +703,7 @@ L_01_4000::
     or a, [hl]
     call nz, L_01_5005
 .L_01_4507:
-    jp .L_01_4037
+    jp .DispatchLoop
 .L_01_450a:
     rlca
     jr nc, .L_01_4528
@@ -734,10 +734,10 @@ L_01_4000::
     rlca
     jr c, .L_01_44de
     jr .L_01_4507
-.L_01_4531:
+.CheckD0Range:  ; commands $D0-$DF: update metatile slot at the player cell
     cp a, $d0
-    jr nz, .L_01_454c
-    call L_01_467b
+    jr nz, .CheckA0Range
+    call LinkWaitQueueByte
     ldh [hPlayerCell], a
     ld a, b
     and a, $0f
@@ -748,9 +748,9 @@ L_01_4000::
     call L_00_0c76
     call UpdatePlayerCell
     jr .L_01_4507
-.L_01_454c:
+.CheckA0Range:  ; commands $A0-$AE: update player status with record-swap handling
     cp a, $a0
-    jr nz, .L_01_4575
+    jr nz, .Check90Range
     ld a, b
     push af
     and a, $04
@@ -768,15 +768,15 @@ L_01_4000::
     jr .L_01_455f
 .L_01_4566:
     ld a, b
-    ld [$c533], a
+    ld [wActivePlayer], a
     call L_00_1926
     pop af
     and a, $04
     call z, SwapPlayerAndPartner
     jr .L_01_4507
-.L_01_4575:
+.Check90Range:  ; commands $90-$9F: refresh creature slot
     cp a, $90
-    jr nz, .L_01_4589
+    jr nz, .Check80Range
     ld a, b
     swap a
     and a, $f0
@@ -787,10 +787,10 @@ L_01_4000::
     inc a
     call nz, L_00_0922
     jr .L_01_45a6
-.L_01_4589:
+.Check80Range:  ; commands $80-$8F: play music for slot if its byte 3 is set
     cp a, $80
-    jr nz, .L_01_45a9
-    call L_01_467b
+    jr nz, .CheckIdleOrUnknown
+    call LinkWaitQueueByte
     ld c, a
     ld a, b
     swap a
@@ -806,28 +806,28 @@ L_01_4000::
     ld a, c
     call PlayMusicPreserveAf
 .L_01_45a6:
-    jp .L_01_4037
-.L_01_45a9:
+    jp .DispatchLoop
+.CheckIdleOrUnknown:  ; $00/$F7 idle; otherwise drain bytes until a 0 to resync
     ld a, b
     or a, a
-    jr z, .L_01_45b7
+    jr z, .OnQueueEmpty
     cp a, $f7
-    jr z, .L_01_45b7
-.L_01_45b1:
-    call L_01_467b
+    jr z, .OnQueueEmpty
+.DrainUnknown:  ; unknown command: consume bytes until a 0
+    call LinkWaitQueueByte
     or a, a
-    jr nz, .L_01_45b1
-.L_01_45b7:
+    jr nz, .DrainUnknown
+.OnQueueEmpty:  ; queue empty: wait VBlank
     ldh a, [hVBlankFlag]
     or a, a
-    jp z, .L_01_4037
+    jp z, .DispatchLoop
     xor a, a
     ldh [hVBlankFlag], a
-    ld a, [$c7e4]
+    ld a, [wLinkCooldown]
     or a, a
     jr z, .L_01_45ca
     dec a
-    ld [$c7e4], a
+    ld [wLinkCooldown], a
 .L_01_45ca:
     call L_00_1717
     call L_00_0720
@@ -849,7 +849,7 @@ L_01_4000::
 L_01_45fb::
     ld a, [hl]
     or a, a
-    jr z, L_01_4644
+    jr z, LinkFinishFrame
     cp a, $ff
     INCBIN "assets/bank_01/4601.bin"
 L_01_4602::
@@ -908,7 +908,7 @@ L_01_4602::
     ld [hl], a
 .L_01_4643:
     pop hl
-L_01_4644::
+LinkFinishFrame::  ; advance the creature-slot copy loop; when done run per-frame updates and restart TwoPlayerMainLoop
     ld a, l
     add a, $10
     ld l, a
@@ -938,15 +938,15 @@ L_01_4644::
     ld l, a
     dec c
     jr nz, .L_01_4665
-    jp L_01_4000
-L_01_467b::
+    jp TwoPlayerMainLoop
+LinkWaitQueueByte::  ; block until a queue byte is available
     push hl
 .L_01_467c:
-    call L_01_4683
+    call LinkPollQueueByte
     jr z, .L_01_467c
     pop hl
     ret
-L_01_4683::
+LinkPollQueueByte::  ; non-blocking dequeue: A=byte
     ld hl, wEventQueueRead
     ld a, [hl-]
     cp a, [hl]
@@ -958,26 +958,26 @@ L_01_4683::
     ld a, [hl]
     bit 7, h
     ret
-L_01_4692::
+LinkReceiveBlock::  ; receive C bytes from the queue into [HL]
     push hl
-    call L_01_4683
+    call LinkPollQueueByte
     pop hl
-    jr z, L_01_4692
+    jr z, LinkReceiveBlock
     rlc d
     ld [hl+], a
     add a, d
     ld d, a
     dec c
-    jr nz, L_01_4692
+    jr nz, LinkReceiveBlock
     ret
-L_01_46a2::
+LinkSendRecordByte::  ; encode A (xor $80
     cp a, $4f
     jr nz, .L_01_46a7
     dec a
 .L_01_46a7:
     xor a, $80
     ld [de], a
-L_01_46aa::
+LinkWaitJoyTxSent::  ; spin until wJoyTx is consumed by the slave RX; on ~$2000-loop timeout force-send A via SB/SC=$80
     push bc
     push hl
     ld b, a
@@ -1000,10 +1000,10 @@ L_01_46aa::
     pop hl
     pop bc
     ret
-L_01_46c8::
+LinkRequestRecordExchange::  ; if dialog idle/matching set wDialogState=A
     push bc
     ld b, a
-    ld a, [$c507]
+    ld a, [wDialogState]
     cp a, $ff
     jr z, .L_01_46d6
     cp a, b
@@ -1013,12 +1013,12 @@ L_01_46c8::
 .L_01_46d6:
     ld a, b
     pop bc
-    ld [$c507], a
+    ld [wDialogState], a
     ld a, $1e
-    ld [$c7e4], a
+    ld [wLinkCooldown], a
     ld a, $cc
     ld [wJoyTx], a
-    jr L_01_46aa
+    jr LinkWaitJoyTxSent
 L_01_46e7::
     ld b, a
     ld hl, rSCY
@@ -1272,7 +1272,7 @@ L_01_482c::
     add a, $40
     ld b, a
     ld hl, $d000
-    ld a, [$c537]
+    ld a, [wTransitionState]
     cp a, $06
     jr nz, .L_01_4842
     ld l, $10
@@ -1826,7 +1826,7 @@ L_01_4a61::
     and a, $03
     cp a, $01
     jr z, .L_01_4b4d
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $81
     jr z, .L_01_4b82
     ld a, $01
@@ -1870,7 +1870,7 @@ L_01_4b8f::
     or a, a
     jr z, .L_01_4baa
     ei
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $81
     jr z, .L_01_4baa
     ld a, $02
@@ -1985,7 +1985,7 @@ L_01_4bab::
     ld a, [hl]
     and a, $ef
     ld [hl], a
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     jr nz, .L_01_4c58
     pop hl
@@ -2003,7 +2003,7 @@ L_01_4bab::
 .L_01_4c58:
     pop hl
 .L_01_4c59:
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     jr z, .L_01_4c15
     dec l
@@ -2157,7 +2157,7 @@ L_01_4bab::
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_01_4d47
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     jr z, .L_01_4d47
     ld a, $af
@@ -2170,7 +2170,7 @@ L_01_4bab::
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_01_4d60
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     jr z, .L_01_4d60
     ld a, $f1
@@ -2658,7 +2658,7 @@ L_01_4fc9::
     pop de
     pop hl
     ret
-L_01_4ffa::
+LinkDelay::  ; fixed busy-wait 16 x Delay256; also used at boot
     push bc
     ld c, $10
 .L_01_4ffd:
@@ -2801,7 +2801,7 @@ L_01_506a::
     add a, $08
     ld l, a
     jr nc, .L_01_5083
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     ret z
     call WaitLY145
@@ -2972,7 +2972,7 @@ L_01_51bf::
     ld a, [wRecordsSwapped]
     or a, a
     jr z, .L_01_51d5
-    ld a, [$c537]
+    ld a, [wTransitionState]
     and a, $01
     ret nz
     ld a, [$c529]
@@ -2985,7 +2985,7 @@ L_01_51bf::
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_01_520d
-    ld a, [$c537]
+    ld a, [wTransitionState]
     and a, $02
     ret nz
     ld a, [$d000]

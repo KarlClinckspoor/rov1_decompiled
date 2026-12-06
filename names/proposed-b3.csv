@@ -1,0 +1,35 @@
+bank,addr,name,comment
+2,4010,PlayMusicSaveRegs,A = song id; push hl/bc/de then call StartMusic (2:4151) and restore; target of bank-0 PlayMusic trampoline 0:042e
+2,4151,StartMusic,A = song id (masked $7f); look up SoundIdTable; per-channel priority check vs $ffe3-$ffe6; load music channel pointers and start them; probed a=00
+2,40d3,StartSfx,A = sfx id; look up SoundIdTable; queue id at $d1f5; ids $23/$25/$27 bypass queue; $c7ea != 0 mutes; load sfx channel pointers; probed a=01
+2,401a,UpdateSound,per-frame sound update (hooked via 0:0720); reset if wSoundStatus bit7; two-player plays sfx $25; start queued sfx/music; tick channels; jump UpdateSoundHardware
+2,4092,.resetAll,local in UpdateSound: silence NR14/24/30/44; clear channel state; NR50=$77 NR51=$bb NR52=$8b; clear sfx id; reset request acknowledged
+2,41ee,FetchSoundPointer,c = channel 1-8; fetch next opcode-stream pointer from the channel's pointer array; carry = loaded; clear = end marker ($ffXX: $80 loop / $00-$7f chain id / else stop)
+2,4299,SetChannelNote,c = channel; $ffc8 = duration; $ffc9/$ffca = freq; add transpose ($c870) and instrument ($c860); store pitch block+4/+5; duration to $ffca+c; load instrument duty byte if flags bit1
+2,4301,TickChannelTimers,c = channel; decrement note duration ($ffca+c); if 0 fetch next command; else decrement envelope timer ($c868) and advance envelope index (pitch block+7)
+2,434a,ExecSoundCommands,c = channel; opcode interpreter: <$80 note (2 bytes: index+duration); >=$80 command via $4432 table; $ff end/return; noise mode when $ce7f+c != 0
+2,438e,.streamEnd,local in ExecSoundCommands: opcode $ff; pop $C5 call return if depth>0 else fetch next pointer-array entry
+2,43ce,.decodeOpcode,local in ExecSoundCommands: split note (<$80) from command (>=$80); note -> frequency lookup; command -> dispatch
+2,4420,.dispatchCommand,local in ExecSoundCommands: index = 2*(opcode>>4) into $4432 handler table
+2,4346,.noteExpired,local in TickChannelTimers: note duration hit 0; set flags bits0-1 and fall into ExecSoundCommands
+2,4440,HandleSoundCmdC,$Cn subcommand dispatch via $4450 table (n=0 master volume / 1 bend idx / 2 loop / 3 loop-forever / 4 loop-end / 5 call / 6-7 nop)
+2,4460,HandleSoundCmd8,$8n note control: n0 retrigger+new duration; n1 envelope retrigger; n2 exit noise mode; n3 define noise volume pattern ($ce8b)
+2,44c9,AdvanceSoundStream,shared tail: store advanced opcode-stream pointer into channel struct+2/+3 and continue ExecSoundCommands
+2,44d0,SetNoteDuration,fetch duration byte (next stream byte or noise pattern $ce8b+($ce94&7)); mask flags; set $ffc8; apply note via SetChannelNote
+2,44fe,HandleSoundCmd9,$9n set channel instrument n ($c860+c = n; clears noise mode $ce7f+c)
+2,451f,HandleSoundCmdA,$An define instrument n: copy 10 bytes from stream to instrument record $ce00+n*16
+2,453b,HandleSoundCmdB,$Bn set frequency directly: n = freq hi bits; next byte freq lo ($ffc9); next byte duration ($ffc8); apply via SetChannelNote
+2,454f,.cmdC0Volume,local dispatch target (owner HandleSoundCmdB): $C0 read next byte -> wSoundMasterVolume ($c888 NR50 shadow)
+2,455b,HandleSoundCmdD,$Dn/$En/$C1 set pitch-bend sequence index (pitch block+3 = next stream byte)
+2,457d,.loopPush,local dispatch target (owner HandleSoundCmdD): $C2/$C3 push loop record {count flag ptr} to $cd80+16c+4*depth; depth at $ffdb+c
+2,45a8,.loopPop,local dispatch target (owner HandleSoundCmdD): $C4 loop end; decrement count; jump back or pop depth
+2,45e3,HandleSoundCmdC5,$C5 call sub-stream: push current opcode ptr to return stack $c890+4c; read 2-byte target ptr; jump there; $ff returns
+2,460f,ApplyPitchBend,hl = pitch block ptr; modulate base frequency (+4/+5) by bend delta sequence (block+0/+1 ptr; +2 counter; +3 index); returns hl = modulated frequency
+2,4687,UpdateSoundHardware,write NR10-NR52 from channel state; per-channel retrigger (NR10/11/12/14 etc) when flags bit1; build NR51 panning shadow $ffe7; probed forced ch1 -> NR13=$2c NR14=$80
+2,4000,LcdBlinkLoop,"NOT sound: toggle LCDC bit0 then Delay256 x256, forever; reached only via unused 0:03ab (dead/debug code)"
+2,428d,SoundChannelBitMasks,data 8 bytes $428d-$4294: 7f bf df ef f7 fb fd fe; AND to clear a channel's bit in wSoundActiveChannels
+2,4295,SoundChannelEnvelopeRegs,data 4 bytes $4295-$4298: 12 17 1c 21 = NR12/NR22/NR32/NR42; used to silence a channel at music end (+2 = trigger reg)
+2,4989,PitchBendShiftTable,data 8 bytes $4989-$4990: 00 00 00 01 02 03 04 05; bend delta right-shift amount indexed by freq hi nibble (inside 4989 INCBIN)
+2,4991,NoiseTimbreTable,data 28 bytes $4991-$49ac: NR43 noise-frequency values indexed by (opcode>>3) in noise mode (inside 4989 INCBIN)
+2,49b1,NoteFrequencyTable,data 77 words $49b1-$4a4a: idx0-11 = 0; idx12-76 = GB freq C2..E7; note opcode indexes this (inside 4989 INCBIN)
+2,4d24,SoundIdTable,data 41 records x9 bytes $4d24-$4e94: byte0 priority + 4 word pointers to pointer-arrays; music uses byte0; sfx skips it (table shared; inside 4989 INCBIN)

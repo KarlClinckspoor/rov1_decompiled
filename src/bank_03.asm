@@ -192,7 +192,7 @@ L_03_6f09::
 .L_03_6f68:
     call L_00_06de
     xor a, a
-    ld [$c7ea], a
+    ld [wSfxMute], a
     ld a, [$c7e3]
     inc a
     call z, L_00_19cd
@@ -206,7 +206,7 @@ L_03_6f09::
     ld hl, $c5c6
     push hl
     ld hl, wObjects
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     jr nz, .L_03_6f9a
     pop bc
@@ -296,7 +296,7 @@ L_03_7008::
 .L_03_702e:
     ld a, [wTwoPlayer]
     ld c, a
-    ld a, [$c510]
+    ld a, [wLinkRole]
     ld d, a
     ld hl, $c000
     ld b, $1f
@@ -316,7 +316,7 @@ L_03_7008::
     ld a, c
     ld [wTwoPlayer], a
     ld a, d
-    ld [$c510], a
+    ld [wLinkRole], a
     ld hl, $c550
     ld a, $c3
     ld [$c554], a
@@ -357,9 +357,9 @@ L_03_7008::
     ldh [rIE], a
     ld a, $18
     ld [$c50d], a
-    call L_03_7a4d
+    call LinkBootHandshake
     xor a, a
-    ld [$c7ea], a
+    ld [wSfxMute], a
     call L_03_78ad
     push af
     ld hl, $d1f2
@@ -375,7 +375,7 @@ L_03_7008::
     ldh [rOBP1], a
     call L_00_073e
     ld a, [wTwoPlayer]
-    ld [$c7ea], a
+    ld [wSfxMute], a
     call LcdOff
     di
     ld hl, $9800
@@ -467,10 +467,10 @@ L_03_7008::
     dec c
     jr nz, .L_03_7181
     ei
-    call L_03_7a3a
+    call LinkAcceptBootPartner
     jr nz, .L_03_719b
-    call L_03_7a4d
-    call z, L_03_7a3a
+    call LinkBootHandshake
+    call z, LinkAcceptBootPartner
 .L_03_719b:
     pop af
     jr nz, .L_03_71a8
@@ -531,9 +531,9 @@ L_03_7008::
     call PrintString
     ld a, $89
     ldh [rLCDC], a
-.L_03_7210:
+.NegotiateTwoPlayer:  ; 2P start: send $F0
     xor a, a
-    ld [$c514], a
+    ld [wLinkRxByte], a
     ld a, $10
     ld [$cd60], a
     ld a, $03
@@ -557,95 +557,95 @@ L_03_7008::
     ld [hl+], a
     di
     ld a, $f0
-    ld [$c515], a
+    ld [wLinkRxRearm], a
     ldh [rSB], a
-    ld a, [$c510]
+    ld a, [wLinkRole]
     ldh [rSC], a
     ei
     ld hl, rIE
 .L_03_7245:
-    ld a, [$c514]
+    ld a, [wLinkRxByte]
     cp a, $f1
-    jr z, .L_03_7262
+    jr z, .NegotiateAck
     cp a, $f0
-    jr z, .L_03_7262
+    jr z, .NegotiateAck
     dec l
     jr nz, .L_03_7245
     dec h
     jr nz, .L_03_7245
     di
-    ld a, [$c510]
+    ld a, [wLinkRole]
     xor a, $01
-    ld [$c510], a
+    ld [wLinkRole], a
     ei
-    jr .L_03_7210
-.L_03_7262:
+    jr .NegotiateTwoPlayer
+.NegotiateAck:  ; send $F1 and wait for the partner's $F1 before the record swap
     ld hl, rIE
 .L_03_7265:
     di
     ld a, $f1
     ldh [rSB], a
-    ld a, [$c510]
+    ld a, [wLinkRole]
     ldh [rSC], a
     ei
     xor a, a
-    ld [$c512], a
+    ld [wLinkRxFlag], a
 .L_03_7274:
-    ld a, [$c512]
+    ld a, [wLinkRxFlag]
     or a, a
-    jr nz, .L_03_7282
+    jr nz, .NegotiateSwapRecords
     dec l
     jr nz, .L_03_7274
     dec h
     jr nz, .L_03_7274
 .L_03_7280:
-    jr .L_03_7210
-.L_03_7282:
-    ld a, [$c514]
+    jr .NegotiateTwoPlayer
+.NegotiateSwapRecords:  ; exchange the 64-byte record ($d100<->$d140) and 3 initials ($d183<->$d189) via LinkExchangeRecordBytes
+    ld a, [wLinkRxByte]
     cp a, $f1
     jr nz, .L_03_7265
     ldh [rLY], a
     ld hl, wPlayerRecord
     ld de, wPartnerRecord
     ld c, $40
-    call L_03_7af3
+    call LinkExchangeRecordBytes
     jr nz, .L_03_7280
     ld hl, $d183
     ld de, $d189
     ld c, $03
-    call L_03_7af3
+    call LinkExchangeRecordBytes
     jr nz, .L_03_7280
     ld hl, rIE
 .L_03_72a8:
     di
     ld a, $f1
     ldh [rSB], a
-    ld a, [$c510]
+    ld a, [wLinkRole]
     ldh [rSC], a
     ei
     xor a, a
-    ld [$c512], a
+    ld [wLinkRxFlag], a
 .L_03_72b7:
-    ld a, [$c512]
+    ld a, [wLinkRxFlag]
     or a, a
-    jr nz, .L_03_72c5
+    jr nz, .NegotiateSetPositions
     dec l
     jr nz, .L_03_72b7
     dec h
     jr nz, .L_03_72b7
     jr .L_03_7280
-.L_03_72c5:
-    ld a, [$c514]
+.NegotiateSetPositions:  ; final $F1 ack
+    ld a, [wLinkRxByte]
     cp a, $f1
     jr nz, .L_03_72a8
     ld a, $30
     ld [$d12d], a
     ld [$d12e], a
     ld a, $08
-    ld [$d16d], a
+    ld [wPartnerStartX], a
     dec a
-    ld [$d16e], a
-    ld a, [$c510]
+    ld [wPartnerStartY], a
+    ld a, [wLinkRole]
     cp a, $80
     jr nz, .L_03_72f5
     ld a, $08
@@ -653,8 +653,8 @@ L_03_7008::
     dec a
     ld [$d12e], a
     ld a, $30
-    ld [$d16d], a
-    ld [$d16e], a
+    ld [wPartnerStartX], a
+    ld [wPartnerStartY], a
 .L_03_72f5:
     ld a, $e4
     ldh [rBGP], a
@@ -665,7 +665,7 @@ L_03_7008::
     ld d, a
     ld a, [$d12e]
     ld e, a
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     jr nz, .L_03_7311
     ld de, D_03_4030
@@ -1034,7 +1034,7 @@ L_03_7555::
     ld a, $02
     ld [wAreaId], a
     ld a, $20
-    ld [$d1f5], a
+    ld [wSfxQueuedId], a
     xor a, a
     ld [$d135], a
     ld [wAreaSet], a
@@ -1081,7 +1081,7 @@ L_03_7555::
     ld [$d12d], a
     ld [$d12e], a
 .L_03_75d5:
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     jr nz, .L_03_75e5
     ld a, $08
@@ -1532,7 +1532,7 @@ L_03_784e::
     ld [wAreaId], a
     ld a, $ff
     ld [$d130], a
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     ret nz
     ld a, $08
@@ -1790,18 +1790,18 @@ L_03_7a21::
     dec c
     jr nz, .L_03_7a27
     jp L_03_7a12
-L_03_7a3a::
+LinkAcceptBootPartner::  ; if a boot byte arrived (wLinkRxFlag!=0) set wTwoPlayer=$80 and wSfxMute=$80; A=flag
     ld a, [wTwoPlayer]
     or a, a
     ret nz
-    ld a, [$c512]
+    ld a, [wLinkRxFlag]
     or a, a
     ret z
     ld a, $80
     ld [wTwoPlayer], a
-    ld [$c7ea], a
+    ld [wSfxMute], a
     ret
-L_03_7a4d::
+LinkBootHandshake::  ; send $FF internal-clock
     ld a, [wTwoPlayer]
     or a, a
     ret nz
@@ -1810,11 +1810,11 @@ L_03_7a4d::
     ldh [rSB], a
     ld a, $81
     ldh [rSC], a
-    ld [$c510], a
+    ld [wLinkRole], a
     ei
     ld hl, $00c8
 .L_03_7a62:
-    ld a, [$c514]
+    ld a, [wLinkRxByte]
     cp a, $40
     jr z, .L_03_7a7f
     dec l
@@ -1823,7 +1823,7 @@ L_03_7a4d::
     jr nz, .L_03_7a62
     di
     xor a, a
-    ld [$c512], a
+    ld [wLinkRxFlag], a
     ld a, $40
     ldh [rSB], a
     ld a, $80
@@ -1834,11 +1834,11 @@ L_03_7a4d::
 .L_03_7a7f:
     xor a, a
     di
-    ld [$c512], a
+    ld [wLinkRxFlag], a
     ld a, $80
-    ld [$c510], a
+    ld [wLinkRole], a
     ld [wTwoPlayer], a
-    ld [$c7ea], a
+    ld [wSfxMute], a
     ei
     ret
 L_03_7a91::
@@ -1897,19 +1897,19 @@ L_03_7a91::
     ld c, $00
     ld hl, $9d0a
     jr .L_03_7aac
-L_03_7af3::
+LinkExchangeRecordBytes::  ; send C bytes from HL and receive C into DE one serial byte each (2000-poll timeout); A=$FF on timeout
     di
     ld a, [hl+]
     ldh [rSB], a
-    ld a, [$c510]
+    ld a, [wLinkRole]
     ldh [rSC], a
     ei
     xor a, a
-    ld [$c512], a
+    ld [wLinkRxFlag], a
     push bc
     ld bc, $07d0
 .L_03_7b05:
-    ld a, [$c512]
+    ld a, [wLinkRxFlag]
     or a, a
     jr nz, .L_03_7b15
     dec c
@@ -1921,11 +1921,11 @@ L_03_7af3::
     ret
 .L_03_7b15:
     pop bc
-    ld a, [$c514]
+    ld a, [wLinkRxByte]
     ld [de], a
     inc e
     dec c
-    jr nz, L_03_7af3
+    jr nz, LinkExchangeRecordBytes
     ret
 D_03_7b1f::
     INCBIN "assets/bank_03/7b1f.bin"

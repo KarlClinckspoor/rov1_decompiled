@@ -94,7 +94,8 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
 - **People and talk records:** all 131 people stand on a cell that is a key of the talk record their byte 5 names,
   or the record has the key `$FF`. (The Black Knight, talk `$1A` in 0/`$36` at cell `$85`, has keys `$56`, `$A9` and
   `$85`; an earlier count missed the last.) Talk `$18` (Eep Eep) is used by 16 people.
-- **sure: sprite frames.** The loader at 0:`$2945` takes 16×16 frames (64 bytes, same tile order as metatiles):
+- **sure: sprite frames.** The loader (frame selection at 0:`$2947`; the older note "0:`$2945" is an operand
+  byte mid-instruction, FINDINGS 8) takes 16×16 frames (64 bytes, same tile order as metatiles):
   - from `PeopleGfx` 1:`$5A92` (54 frames, to `$6812`) when bit 6 of the sprite byte is set;
   - otherwise from `CreatureGfx` 6:`$6AD9` (64 frames, to `$7AD9`);
   - frame = sprite & `$3F`.

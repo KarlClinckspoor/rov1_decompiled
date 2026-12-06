@@ -1,0 +1,16 @@
+bank,addr,name,comment
+2,580b,UpdateCreatureAi,cross-lane B4: ld hl=$d009 then fall into CreatureAiLoop; called from main loop 0:1e6f
+2,580e,CreatureAiLoop,cross-lane B4: iterate creature slots $d000-$d0ff; dispatch by type byte (& $7f) via table $65bb; a = slot offset on handler entry
+2,584e,CreatureAiNext,cross-lane B4: advance hl to next creature slot (+$10); loop until carry
+2,6562,UpdateCreatureMotion,cross-lane B4: ld hl=$d009 then fall into CreatureMotionLoop; called from 0:15b3
+2,6565,CreatureMotionLoop,cross-lane B4: iterate slots; dispatch via table $65f7 (mostly simple move helpers)
+2,6590,CreatureMotionNext,cross-lane B4: advance hl to next slot (+$10); loop until carry
+2,62ae,CheckCreatureActive,cross-lane B4: a = slot offset; hl=$d000+a-1; OR bytes [hl-1] and [hl]; Z = both zero (creature absent); 21 callers
+2,5fe6,FindFreeCreatureSlot,cross-lane B4: scan $d000 slots (step $10) for byte0 = $ff; two-player starts at $d010; returns free slot or $ff
+2,63c5,TryMoveCreature,cross-lane B4: hl = slot coord ptr; b = direction; compute adjacent cell; check $c6xx occupancy via CheckCellPassable; update coords on success
+2,63a9,CreatureRandomWalk,cross-lane B4: pick random direction (StepLfsr & 3); try up to 4 directions via TryMoveCreature
+2,6552,CheckCellPassable,cross-lane B4: save de to $c557/$c558; call bank-1 $055c via 0:060e trampoline; Z = passable
+2,6598,CreatureMoveStep,cross-lane B4: if CheckCreatureActive then ApplyCreatureVelocity twice (motion handler)
+2,65a7,CreatureMoveOnce,cross-lane B4: if CheckCreatureActive then ApplyCreatureVelocity once (motion handler)
+2,62fd,ApplyCreatureVelocity,cross-lane B4: integrate slot velocity bytes into position; update OAM at $c0a0; send link packets; trigger ApplyTriggers on cell change
+2,62b5,MoveCreatureAndSync,cross-lane B4: two-player link sync (QueueEventByte) then ApplyCreatureVelocity; single-player falls into ApplyCreatureVelocity

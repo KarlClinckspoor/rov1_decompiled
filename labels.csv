@@ -41,7 +41,7 @@ bank,addr,name,comment
 3,6440,Unk_03_6440,9 bytes between FontLower and the wave table at $6449; use unknown
 0,064a,QueueEventByte,enqueue A into the event ring buffer wEventQueue (write index $c519); spins while full (read index $c51a); drained by StatHandler (serial TX) and the two-player loop
 0,0153,ReadJoypad,read rP1 (both halves) into C: buttons low nibble, directions high; update the $ff8c/$ff8d press flags, $c525 and wJoyTx (the joypad byte sent over the link)
-0,030f,StepLfsr,advance the 32-bit shift register at hLfsr0-hLfsr3 ($ff92-$ff95): right shift, add $0dd48bb4 on carry; A and flags preserved; seeded $d40db793 at init; no reader found yet (open)
+0,030f,Random,advance the 32-bit LFSR at hLfsr0-hLfsr3 ($ff92-$ff95): right shift, add $0dd48bb4 on carry; returns A = the pre-shift low byte (the random value), flags preserved; creature AI masks it (and $3c / and $03) for random choices
 0,0680,CellToBgAddress,HL = BG map shadow address of cell L: $c100 + row*32 + col*2 (L = row*16 + col)
 0,042d,PlayMusicPreserveAf,push af, then PlayMusic (0:$042e)
 0,042e,PlayMusic,A = song id; call the bank-2 music driver (2:$4151 via 2:$4010) with bank 2 mapped, return with bank 1
@@ -71,8 +71,118 @@ bank,addr,name,comment
 0,02cc,SelectTwoPlayerString,A must be $04: in a two-player game skip to the string after the next $04; return its first byte (FORMATS.md 6)
 0,01c2,PrintString,print the zero-terminated string at HL with control codes ($01 text, $02 wait VBlank, $03 progress, $04 two-player; FORMATS.md 6)
 0,126e,ShowTalkRecord,show talk record A: portrait, name and keyed strings (FORMATS.md 6)
-0,2945,LoadSpriteFrames,load 16x16 sprite frames into VRAM from PeopleGfx or CreatureGfx by bit 6 (FORMATS.md 4)
 0,2821,SpawnCreatures,spawn the area's creatures from its object list (FORMATS.md 4)
 0,078f,LcdOff,wait for LY 145 then clear rLCDC (LCD off, LY stays 0)
 1,544e,RedrawCell,redraw one map cell: CellToBgAddress then the tile copy at 1:$546c (rov-dx single-cell redraw)
 0,1512,RestoreMapAfterDialog,restore the map screen after a full-screen overlay (intro, dialog, warp): CopyBytes + 0:$167c + the scroll-strip update 1:$4956 (rov-dx)
+2,4010,PlayMusicSaveRegs,A = song id; push hl/bc/de then call StartMusic (2:4151) and restore; target of bank-0 PlayMusic trampoline 0:042e
+2,4151,StartMusic,A = song id (masked $7f); look up SoundIdTable; per-channel priority check vs $ffe3-$ffe6; load music channel pointers and start them; probed a=00
+2,40d3,StartSfx,A = sfx id; look up SoundIdTable; queue id at $d1f5; ids $23/$25/$27 bypass queue; $c7ea != 0 mutes; load sfx channel pointers; probed a=01
+2,401a,UpdateSound,per-frame sound update (hooked via 0:0720); reset if wSoundStatus bit7; two-player plays sfx $25; start queued sfx/music; tick channels; jump UpdateSoundHardware
+2,4092,.resetAll,local in UpdateSound: silence NR14/24/30/44; clear channel state; NR50=$77 NR51=$bb NR52=$8b; clear sfx id; reset request acknowledged
+2,41ee,FetchSoundPointer,c = channel 1-8; fetch next opcode-stream pointer from the channel's pointer array; carry = loaded; clear = end marker ($ffXX: $80 loop / $00-$7f chain id / else stop)
+2,4299,SetChannelNote,c = channel; $ffc8 = duration; $ffc9/$ffca = freq; add transpose ($c870) and instrument ($c860); store pitch block+4/+5; duration to $ffca+c; load instrument duty byte if flags bit1
+2,4301,TickChannelTimers,c = channel; decrement note duration ($ffca+c); if 0 fetch next command; else decrement envelope timer ($c868) and advance envelope index (pitch block+7)
+2,434a,ExecSoundCommands,c = channel; opcode interpreter: <$80 note (2 bytes: index+duration); >=$80 command via $4432 table; $ff end/return; noise mode when $ce7f+c != 0
+2,438e,.streamEnd,local in ExecSoundCommands: opcode $ff; pop $C5 call return if depth>0 else fetch next pointer-array entry
+2,43ce,.decodeOpcode,local in ExecSoundCommands: split note (<$80) from command (>=$80); note -> frequency lookup; command -> dispatch
+2,4420,.dispatchCommand,local in ExecSoundCommands: index = 2*(opcode>>4) into $4432 handler table
+2,4346,.noteExpired,local in TickChannelTimers: note duration hit 0; set flags bits0-1 and fall into ExecSoundCommands
+2,4440,HandleSoundCmdC,$Cn subcommand dispatch via $4450 table (n=0 master volume / 1 bend idx / 2 loop / 3 loop-forever / 4 loop-end / 5 call / 6-7 nop)
+2,4460,HandleSoundCmd8,$8n note control: n0 retrigger+new duration; n1 envelope retrigger; n2 exit noise mode; n3 define noise volume pattern ($ce8b)
+2,44c9,AdvanceSoundStream,shared tail: store advanced opcode-stream pointer into channel struct+2/+3 and continue ExecSoundCommands
+2,44d0,SetNoteDuration,fetch duration byte (next stream byte or noise pattern $ce8b+($ce94&7)); mask flags; set $ffc8; apply note via SetChannelNote
+2,44fe,HandleSoundCmd9,$9n set channel instrument n ($c860+c = n; clears noise mode $ce7f+c)
+2,451f,HandleSoundCmdA,$An define instrument n: copy 10 bytes from stream to instrument record $ce00+n*16
+2,453b,HandleSoundCmdB,$Bn set frequency directly: n = freq hi bits; next byte freq lo ($ffc9); next byte duration ($ffc8); apply via SetChannelNote
+2,454f,.cmdC0Volume,local dispatch target (owner HandleSoundCmdB): $C0 read next byte -> wSoundMasterVolume ($c888 NR50 shadow)
+2,455b,HandleSoundCmdD,$Dn/$En/$C1 set pitch-bend sequence index (pitch block+3 = next stream byte)
+2,457d,.loopPush,local dispatch target (owner HandleSoundCmdD): $C2/$C3 push loop record {count flag ptr} to $cd80+16c+4*depth; depth at $ffdb+c
+2,45a8,.loopPop,local dispatch target (owner HandleSoundCmdD): $C4 loop end; decrement count; jump back or pop depth
+2,45e3,HandleSoundCmdC5,$C5 call sub-stream: push current opcode ptr to return stack $c890+4c; read 2-byte target ptr; jump there; $ff returns
+2,460f,ApplyPitchBend,hl = pitch block ptr; modulate base frequency (+4/+5) by bend delta sequence (block+0/+1 ptr; +2 counter; +3 index); returns hl = modulated frequency
+2,4687,UpdateSoundHardware,write NR10-NR52 from channel state; per-channel retrigger (NR10/11/12/14 etc) when flags bit1; build NR51 panning shadow $ffe7; probed forced ch1 -> NR13=$2c NR14=$80
+2,4000,LcdBlinkLoop,NOT sound: toggle LCDC bit0 then Delay256 x256, forever; reached only via unused 0:03ab (dead/debug code)
+2,428d,SoundChannelBitMasks,data 8 bytes $428d-$4294: 7f bf df ef f7 fb fd fe; AND to clear a channel's bit in wSoundActiveChannels
+2,4295,SoundChannelEnvelopeRegs,data 4 bytes $4295-$4298: 12 17 1c 21 = NR12/NR22/NR32/NR42; used to silence a channel at music end (+2 = trigger reg)
+2,4989,PitchBendShiftTable,data 8 bytes $4989-$4990: 00 00 00 01 02 03 04 05; bend delta right-shift amount indexed by freq hi nibble (inside 4989 INCBIN)
+2,4991,NoiseTimbreTable,data 28 bytes $4991-$49ac: NR43 noise-frequency values indexed by (opcode>>3) in noise mode (inside 4989 INCBIN)
+2,49b1,NoteFrequencyTable,data 77 words $49b1-$4a4a: idx0-11 = 0; idx12-76 = GB freq C2..E7; note opcode indexes this (inside 4989 INCBIN)
+2,4d24,SoundIdTable,data 41 records x9 bytes $4d24-$4e94: byte0 priority + 4 word pointers to pointer-arrays; music uses byte0; sfx skips it (table shared; inside 4989 INCBIN)
+0,1a2e,LinkBootSerialHandler,boot serial RX (vector $c550): SB->wLinkRxByte, set wLinkRxFlag; re-arm external clock SB=0 unless wLinkRxRearm!=0
+0,1a47,LinkMasterSerialHandler,master RX (LYC-clocked): SB->wLinkRxByte and wLinkCmdByte, advance rLYC by $10; ignore $00 and $CF
+0,1a68,LinkSlaveSerialHandler,slave RX+TX: enqueue received byte unless wLinkInhibit, reply with wJoyTx then clear it, re-arm external clock
+0,1a25,LongDelay,busy-wait 255 x Delay256 (0:0739); also used at boot and death
+3,7a4d,LinkBootHandshake,send $FF internal-clock, poll wLinkRxByte for $40; hit->role slave + wTwoPlayer, timeout->send $40 external, stay master
+3,7a3a,LinkAcceptBootPartner,if a boot byte arrived (wLinkRxFlag!=0) set wTwoPlayer=$80 and wSfxMute=$80; A=flag
+3,7af3,LinkExchangeRecordBytes,send C bytes from HL and receive C into DE one serial byte each (2000-poll timeout); A=$FF on timeout, Z on success
+3,7210,.NegotiateTwoPlayer,2P start: send $F0, wait $F0/$F1, flip role bit on timeout and retry; then exchange records
+3,7262,.NegotiateAck,send $F1 and wait for the partner's $F1 before the record swap
+3,7282,.NegotiateSwapRecords,exchange the 64-byte record ($d100<->$d140) and 3 initials ($d183<->$d189) via LinkExchangeRecordBytes
+3,72c5,.NegotiateSetPositions,final $F1 ack, then set start scroll/position by role (master $30, slave $08)
+1,4000,TwoPlayerMainLoop,slave main loop: dequeue link commands and dispatch; on empty queue wait VBlank and run the per-frame sprite update
+1,467b,LinkWaitQueueByte,block until a queue byte is available, return it in A (spins on LinkPollQueueByte)
+1,4683,LinkPollQueueByte,non-blocking dequeue: A=byte, Z=queue empty; advances wEventQueueRead
+1,4692,LinkReceiveBlock,receive C bytes from the queue into [HL], rolling checksum in D (rlc d + byte); C=0 means 256
+1,46a2,LinkSendRecordByte,encode A (xor $80, escape $4F->$4E) into wJoyTx then wait for it to be sent (falls into LinkWaitJoyTxSent)
+1,46aa,LinkWaitJoyTxSent,spin until wJoyTx is consumed by the slave RX; on ~$2000-loop timeout force-send A via SB/SC=$80
+1,46c8,LinkRequestRecordExchange,if dialog idle/matching set wDialogState=A, wLinkCooldown=30, wJoyTx=$CC and send it
+1,4644,LinkFinishFrame,advance the creature-slot copy loop; when done run per-frame updates and restart TwoPlayerMainLoop
+1,4ffa,LinkDelay,fixed busy-wait 16 x Delay256; also used at boot
+0,14bd,LinkShowWaitForPartnerScreen,draw "Please wait for the <champion> [who has fallen!]" + partner initials; 2P only
+0,3b10,LinkWaitSerialByte,master: poll rLYC change / wLinkRxByte!=$ff, return the received byte in A
+0,3b0a,LinkReadRecordByte,LinkWaitSerialByte then xor $80 (decode a record byte)
+0,3b27,LinkPauseAndShowPartner,2P master: queue $F8 twice, drain, stop the serial clock (STAT=0) before a blocking dialog
+0,3b4b,LinkResumeSerial,2P master: restore STAT=$40 and send two $F7 idle bytes to release the partner
+0,3b70,LinkDelay16,B=$10 then LinkDelayB
+0,3b72,LinkDelayB,B x LinkDelay busy-wait
+0,3afe,LinkQueueBlock,queue C bytes from [HL] with rolling checksum D (TX side of LinkReceiveBlock)
+0,3bcc,LinkQueueCreatureSpawn,encode a $d3xx creature slot into a $B0|flags command + type/cell/flags bytes
+0,3f56,LinkQueueRemoveItem,when records swapped queue $AC + item id so the partner removes it too
+0,08c1,LinkQueueCreatureMove,2P: queue $E0|direction from wScrollDir to step the partner's creatures
+0,043d,PlayMusicLinked,music trampoline: 2P master queues $80/$AF + id for the partner, then plays locally; slave skips
+0,0a02,LinkSlaveRequestDialog,slave: store talk id in wTalkRecord, wDialogState=1, request record exchange ($CC)
+1,4037,.DispatchLoop,dequeue head: poll a command byte and test it against the dispatch table
+1,4160,.CheckFa,command $FA: move player to cell, redraw map + scroll
+1,417d,.CheckF9,command $F9: place tile at cell + load its graphics
+1,419d,.CheckF8,command $F8: show wait-for-partner screen, wait for $F7
+1,41b1,.CheckF6,command $F6: place tile at cell
+1,41cc,.CheckF5,command $F5: partner fallen (set wPartnerFallen, clear player slot)
+1,41dd,.CheckF4,command $F4: hide player+partner sprites, start transition
+1,41ee,.CheckF3,command $F3: show sprites, end transition
+1,4200,.CheckCd,command $CD: blank palette then show sprites
+1,420b,.CheckF2,command $F2: set partner MP + redraw MP bar
+1,421a,.CheckF1,command $F1: refresh creature slot at $d3xx
+1,422a,.CheckF0,command $F0: set partner HP + redraw HP bar
+1,4239,.CheckA8,command $A8: register an effect/item in the $c590 table
+1,4259,.CheckA9,command $A9: send own record to the master
+1,42f0,.CheckAa,command $AA: play sfx $25 and request record exchange
+1,4306,.CheckAb,command $AB: spawn creature (cell, type)
+1,4316,.CheckAc,command $AC: remove item from inventory
+1,433b,.CheckAd,command $AD: receive 3 complemented bytes into $d180
+1,434e,.CheckAe,command $AE: receive 12 complemented bytes + sfx, then restart
+1,4374,.CheckAf,command $AF: play music id
+1,4380,.CheckCf,command $CF: set talk state and request record exchange
+1,4397,.CheckCe,command $CE: invoke the bank-2 sound routine via 0:0630
+1,43a4,.CheckB0Range,commands $B0-$BF: spawn creature with full parameters
+1,4423,.CheckFcRange,commands $FC-$FF: scroll the map one cell by direction
+1,4492,.Check40Range,commands $40-$7F: set creature slot cell + movement delta
+1,44ce,.CheckE0Range,commands $E0-$EF: creature movement tick by direction
+1,4531,.CheckD0Range,commands $D0-$DF: update metatile slot at the player cell
+1,454c,.CheckA0Range,commands $A0-$AE: update player status with record-swap handling
+1,4575,.Check90Range,commands $90-$9F: refresh creature slot
+1,4589,.Check80Range,commands $80-$8F: play music for slot if its byte 3 is set
+1,45a9,.CheckIdleOrUnknown,$00/$F7 idle; otherwise drain bytes until a 0 to resync
+1,45b7,.OnQueueEmpty,queue empty: wait VBlank, run the per-frame sprite/creature update
+1,448f,.DispatchNext,common return to the dispatch loop
+1,41ae,.DispatchDone,jump to DispatchNext
+1,4069,.FbReceiveBlock,$FB: receive the state blocks (retry head on checksum mismatch)
+1,40d2,.FbChecksumOk,$FB checksum matched: ack $F1, redraw the area, send $08 x16
+1,41f2,.ShowSprites,restore sprite Y=$50 and clear wTransitionState ($F3/$CD target)
+1,429d,.A9SendRecord,$A9: send $CC, wait, $AA, then the encoded record bytes
+1,42c9,.A9SendRecordLoop,send the 32 record bytes via LinkSendRecordByte
+1,4322,.AcSearchLoop,$AC: search inventory + A/B items for the id
+1,4333,.AcRemoveItem,$AC: set the found slot to $FF
+1,4344,.AdReceiveLoop,$AD: receive 3 complemented bytes
+1,4357,.AeReceiveLoop,$AE: receive 12 complemented bytes
+1,45b1,.DrainUnknown,unknown command: consume bytes until a 0

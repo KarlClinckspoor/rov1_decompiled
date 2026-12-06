@@ -3,7 +3,7 @@ INCLUDE "src/constants.inc"
 
 SECTION "bank02", ROMX[$4000], BANK[2]
 
-L_02_4000::
+LcdBlinkLoop::  ; NOT sound: toggle LCDC bit0 then Delay256 x256
     ldh a, [rLCDC]
     xor a, $01
     ldh [rLCDC], a
@@ -12,38 +12,38 @@ L_02_4000::
     call Delay256
     dec c
     jr nz, .L_02_4008
-    jr z, L_02_4000
-L_02_4010::
+    jr z, LcdBlinkLoop
+PlayMusicSaveRegs::  ; A = song id; push hl/bc/de then call StartMusic (2:4151) and restore; target of bank-0 PlayMusic trampoline 0:042e
     push hl
     push bc
     push de
-    call L_02_4151
+    call StartMusic
     pop de
     pop bc
     pop hl
     ret
-L_02_401a::
-    ld a, [$c88b]
+UpdateSound::  ; per-frame sound update (hooked via 0:0720); reset if wSoundStatus bit7; two-player plays sfx $25; start queued sfx/music; tick channels; jump UpdateSoundHardware
+    ld a, [wSoundStatus]
     bit 7, a
-    jp nz, .L_02_4092
+    jp nz, .resetAll
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_02_403f
-    ld a, [$c88c]
+    ld a, [wSfxCurrentId]
     cp a, $25
     jr z, .L_02_403f
     ld a, $25
-    call L_02_40d3
+    call StartSfx
     ld a, $c8
 .L_02_4036:
     push af
-    call L_02_401a
+    call UpdateSound
     pop af
     dec a
     jr nz, .L_02_4036
     ret
 .L_02_403f:
-    ld hl, $c880
+    ld hl, wSoundChannelFlags
     ld b, $08
 .L_02_4044:
     ld a, [hl]
@@ -51,67 +51,67 @@ L_02_401a::
     ld [hl+], a
     dec b
     jr nz, .L_02_4044
-    ld a, [$c88c]
+    ld a, [wSfxCurrentId]
     cp a, $ff
     jr z, .L_02_405e
     bit 7, a
-    call nz, L_02_40d3
-    ld a, [$c88b]
+    call nz, StartSfx
+    ld a, [wSoundStatus]
     bit 0, a
     jr nz, .L_02_4066
 .L_02_405e:
-    ld a, [$c88e]
+    ld a, [wSoundActiveChannels]
     and a, $f0
-    ld [$c88e], a
+    ld [wSoundActiveChannels], a
 .L_02_4066:
-    ld a, [$c88d]
+    ld a, [wMusicCurrentId]
     bit 7, a
-    call nz, L_02_4151
-    ld a, [$c88b]
+    call nz, StartMusic
+    ld a, [wSoundStatus]
     bit 1, a
     jr nz, .L_02_407d
-    ld a, [$c88e]
+    ld a, [wSoundActiveChannels]
     and a, $0f
-    ld [$c88e], a
+    ld [wSoundActiveChannels], a
 .L_02_407d:
     ld c, $08
-    ld a, [$c88e]
+    ld a, [wSoundActiveChannels]
 .L_02_4082:
     rra
     push bc
     push af
     jr nc, .L_02_408a
-    call L_02_4301
+    call TickChannelTimers
 .L_02_408a:
     pop af
     pop bc
     dec c
     jr nz, .L_02_4082
-    jp L_02_4687
-.L_02_4092:
+    jp UpdateSoundHardware
+.resetAll:  ; local in UpdateSound: silence NR14/24/30/44; clear channel state; NR50=$77 NR51=$bb NR52=$8b; clear sfx id; reset request acknowledged
     di
     xor a, a
-    ld [$ce94], a
+    ld [wNoiseMode], a
     ldh [rNR14], a
     ldh [rNR24], a
     ldh [rNR30], a
     ldh [rNR44], a
-    ldh [$ffe3], a
+    ldh [hMusicPriority], a
     ldh [$ffe4], a
     ldh [$ffe5], a
     ldh [$ffe6], a
-    ldh [$ffe7], a
-    ld [$c88e], a
+    ldh [hSoundPanning], a
+    ld [wSoundActiveChannels], a
     dec a
-    ld [$c88c], a
+    ld [wSfxCurrentId], a
     ld a, $77
     ldh [rNR50], a
-    ld [$c888], a
+    ld [wSoundMasterVolume], a
     ld a, $bb
     ldh [rNR51], a
     ld a, $8b
     ldh [rNR52], a
-    ld hl, $c870
+    ld hl, wSoundTranspose
     ld b, $10
     xor a, a
 .L_02_40c5:
@@ -119,11 +119,11 @@ L_02_401a::
     dec b
     jr nz, .L_02_40c5
     ei
-    ld a, [$c88b]
+    ld a, [wSoundStatus]
     res 7, a
-    ld [$c88b], a
+    ld [wSoundStatus], a
     ret
-L_02_40d3::
+StartSfx::  ; A = sfx id; look up SoundIdTable; queue id at $d1f5; ids $23/$25/$27 bypass queue; $c7ea != 0 mutes; load sfx channel pointers; probed a=01
     ld b, a
     cp a, $25
     jr z, .L_02_40e8
@@ -131,15 +131,15 @@ L_02_40d3::
     jr z, .L_02_40e3
     cp a, $23
     jr z, .L_02_40e3
-    ld [$d1f5], a
+    ld [wSfxQueuedId], a
 .L_02_40e3:
-    ld a, [$c7ea]
+    ld a, [wSfxMute]
     or a, a
     ret nz
 .L_02_40e8:
     ld a, b
     and a, $7f
-    ld [$c88c], a
+    ld [wSfxCurrentId], a
     ld l, a
     ld h, $00
     ld c, a
@@ -150,7 +150,7 @@ L_02_40d3::
     add hl, bc
     ld bc, $4d25
     add hl, bc
-    ld de, $c810
+    ld de, wSfxChannels
     ld b, $04
     ld c, $00
 .L_02_4102:
@@ -183,10 +183,10 @@ L_02_40d3::
     ld [hl+], a
     ld [hl+], a
     ld [hl+], a
-    ld a, [$c88e]
+    ld a, [wSoundActiveChannels]
     and a, $f0
     or a, c
-    ld [$c88e], a
+    ld [wSoundActiveChannels], a
     ld c, $08
     ld b, $04
 .L_02_4138:
@@ -194,7 +194,7 @@ L_02_40d3::
     jr nc, .L_02_4142
     push af
     push bc
-    call L_02_41ee
+    call FetchSoundPointer
     pop bc
     pop af
 .L_02_4142:
@@ -209,9 +209,9 @@ L_02_40d3::
     dec b
     jr nz, .L_02_414c
     ret
-L_02_4151::
+StartMusic::  ; A = song id (masked $7f); look up SoundIdTable; per-channel priority check vs $ffe3-$ffe6; load music channel pointers and start them; probed a=00
     and a, $7f
-    ld [$c88d], a
+    ld [wMusicCurrentId], a
     ld l, a
     ld h, $00
     ld c, a
@@ -224,7 +224,7 @@ L_02_4151::
     add hl, bc
     ld a, [hl+]
     ldh [$ffc0], a
-    ld de, $c800
+    ld de, wMusicChannels
     ld b, $04
     ld c, $00
 .L_02_416d:
@@ -304,9 +304,9 @@ L_02_4151::
     ldh a, [$ffc0]
     swap a
     ld c, a
-    ld a, [$c88e]
+    ld a, [wSoundActiveChannels]
     or a, c
-    ld [$c88e], a
+    ld [wSoundActiveChannels], a
     ld c, $04
     ldh a, [$ffc0]
 .L_02_41e0:
@@ -314,14 +314,14 @@ L_02_4151::
     jr nc, .L_02_41ea
     push af
     push bc
-    call L_02_41ee
+    call FetchSoundPointer
     pop bc
     pop af
 .L_02_41ea:
     dec c
     jr nz, .L_02_41e0
     ret
-L_02_41ee::
+FetchSoundPointer::  ; c = channel 1-8; fetch next opcode-stream pointer from the channel's pointer array; carry = loaded; clear = end marker ($ffXX: $80 loop / $00-$7f chain id / else stop)
     ld a, c
     add a, a
     add a, $6e
@@ -370,18 +370,18 @@ L_02_41ee::
     ld a, b
     cp a, $80
     jr nz, .L_02_4233
-    ld a, [$c88c]
+    ld a, [wSfxCurrentId]
     or a, $80
-    ld [$c88c], a
+    ld [wSfxCurrentId], a
     jr .L_02_427c
 .L_02_4233:
     jr nc, .L_02_423c
     or a, $80
-    ld [$c88c], a
+    ld [wSfxCurrentId], a
     jr .L_02_427c
 .L_02_423c:
     ld a, d
-    ld [$c88c], a
+    ld [wSfxCurrentId], a
     jr .L_02_427c
 .L_02_4242:
     push bc
@@ -402,14 +402,14 @@ L_02_41ee::
     ld a, b
     cp a, $80
     jr nz, .L_02_4264
-    ld a, [$c88d]
+    ld a, [wMusicCurrentId]
     or a, $80
-    ld [$c88d], a
+    ld [wMusicCurrentId], a
     jr .L_02_427c
 .L_02_4264:
     jr nc, .L_02_426d
     or a, $80
-    ld [$c88d], a
+    ld [wMusicCurrentId], a
     jr .L_02_427c
 .L_02_426d:
     ld a, c
@@ -428,12 +428,15 @@ L_02_41ee::
     ld a, $42
     adc a, $00
     ld h, a
-    ld a, [$c88e]
+    ld a, [wSoundActiveChannels]
     and a, [hl]
-    ld [$c88e], a
+    ld [wSoundActiveChannels], a
     ret
-    INCBIN "assets/bank_02/428d.bin"
-L_02_4299::
+SoundChannelBitMasks::  ; data 8 bytes $428d-$4294: 7f bf df ef f7 fb fd fe; AND to clear a channel's bit in wSoundActiveChannels
+    INCBIN "assets/bank_02/428d_SoundChannelBitMasks.bin"
+SoundChannelEnvelopeRegs::  ; data 4 bytes $4295-$4298: 12 17 1c 21 = NR12/NR22/NR32/NR42; used to silence a channel at music end (+2 = trigger reg)
+    INCBIN "assets/bank_02/4295_SoundChannelEnvelopeRegs.bin"
+SetChannelNote::  ; c = channel; $ffc8 = duration; $ffc9/$ffca = freq; add transpose ($c870) and instrument ($c860); store pitch block+4/+5; duration to $ffca+c; load instrument duty byte if flags bit1
     ld a, c
     add a, a
     add a, a
@@ -510,7 +513,7 @@ L_02_4299::
     xor a, a
     ld [hl], a
     ret
-L_02_4301::
+TickChannelTimers::  ; c = channel; decrement note duration ($ffca+c); if 0 fetch next command; else decrement envelope timer ($c868) and advance envelope index (pitch block+7)
     ld a, c
     add a, $7f
     ld e, a
@@ -524,7 +527,7 @@ L_02_4301::
     adc a, $00
     ld h, a
     dec [hl]
-    jr z, .L_02_4346
+    jr z, .noteExpired
     ld a, c
     add a, $67
     ld l, a
@@ -563,11 +566,11 @@ L_02_4301::
     or a, $02
     ld [de], a
     ret
-.L_02_4346:
+.noteExpired:  ; local in TickChannelTimers: note duration hit 0; set flags bits0-1 and fall into ExecSoundCommands
     ld a, [de]
     or a, $03
     ld [de], a
-L_02_434a::
+ExecSoundCommands::  ; c = channel; opcode interpreter: <$80 note (2 bytes: index+duration); >=$80 command via $4432 table; $ff end/return; noise mode when $ce7f+c != 0
     ld a, c
     add a, a
     add a, a
@@ -589,15 +592,15 @@ L_02_434a::
     ld h, a
     ld a, [hl]
     or a, a
-    jr z, .L_02_438e
+    jr z, .streamEnd
     ld a, [de]
     inc de
-    ld [$ce94], a
+    ld [wNoiseMode], a
     cp a, $f8
     jr nz, .L_02_4375
     xor a, a
     ld [hl], a
-    jp L_02_44c9
+    jp AdvanceSoundStream
 .L_02_4375:
     srl a
     srl a
@@ -606,7 +609,7 @@ L_02_434a::
     jr nz, .L_02_4383
     ld a, [de]
     inc de
-    jr .L_02_43ce
+    jr .decodeOpcode
 .L_02_4383:
     add a, $91
     ld l, a
@@ -614,12 +617,12 @@ L_02_434a::
     adc a, $00
     ld h, a
     ld a, [hl]
-    jr .L_02_43ce
-.L_02_438e:
+    jr .decodeOpcode
+.streamEnd:  ; local in ExecSoundCommands: opcode $ff; pop $C5 call return if depth>0 else fetch next pointer-array entry
     ld a, [de]
     inc de
     cp a, $ff
-    jr nz, .L_02_43ce
+    jr nz, .decodeOpcode
     ld a, c
     add a, $d2
     ld l, a
@@ -649,10 +652,10 @@ L_02_434a::
     ld [hl+], a
     ld a, [de]
     ld [hl], a
-    jr L_02_434a
+    jr ExecSoundCommands
 .L_02_43bb:
     pop hl
-    call L_02_41ee
+    call FetchSoundPointer
     ret nc
     ld a, c
     add a, a
@@ -662,10 +665,10 @@ L_02_434a::
     ld a, $c7
     adc a, $00
     ld h, a
-    jp L_02_434a
-.L_02_43ce:
+    jp ExecSoundCommands
+.decodeOpcode:  ; local in ExecSoundCommands: split note (<$80) from command (>=$80); note -> frequency lookup; command -> dispatch
     cp a, $80
-    jr nc, .L_02_4420
+    jr nc, .dispatchCommand
     push af
     ld a, c
     cp a, $04
@@ -702,7 +705,7 @@ L_02_434a::
     pop de
     or a, a
     jr z, .L_02_4415
-    ld a, [$ce94]
+    ld a, [wNoiseMode]
     push de
     and a, $07
     add a, $8b
@@ -722,8 +725,8 @@ L_02_434a::
     ld [hl], e
     inc hl
     ld [hl], d
-    jp L_02_4299
-.L_02_4420:
+    jp SetChannelNote
+.dispatchCommand:  ; local in ExecSoundCommands: index = 2*(opcode>>4) into $4432 handler table
     ld b, a
     swap a
     add a, a
@@ -737,14 +740,14 @@ L_02_434a::
     ld h, [hl]
     ld l, a
     jp hl
-    dw L_02_4460
-    dw L_02_44fe
-    dw L_02_451f
-    dw L_02_453b
-    dw L_02_4440
-    dw L_02_455b
-    dw L_02_455b
-L_02_4440::
+    dw HandleSoundCmd8
+    dw HandleSoundCmd9
+    dw HandleSoundCmdA
+    dw HandleSoundCmdB
+    dw HandleSoundCmdC
+    dw HandleSoundCmdD
+    dw HandleSoundCmdD
+HandleSoundCmdC::  ; $Cn subcommand dispatch via $4450 table (n=0 master volume / 1 bend idx / 2 loop / 3 loop-forever / 4 loop-end / 5 call / 6-7 nop)
     ld a, b
     and a, $0f
     add a, a
@@ -757,11 +760,11 @@ L_02_4440::
     ld h, [hl]
     ld l, a
     jp hl
-    dw L_02_454f
-    dw L_02_455b
+    dw HandleSoundCmdB.cmdC0Volume
+    dw HandleSoundCmdD
     dw L_02_4571
     INCBIN "assets/bank_02/4456.bin"
-L_02_4460::
+HandleSoundCmd8::  ; $8n note control: n0 retrigger+new duration; n1 envelope retrigger; n2 exit noise mode; n3 define noise volume pattern ($ce8b)
     ld a, b
     and a, $0f
     cp a, $02
@@ -775,13 +778,13 @@ L_02_4460::
     ld d, a
     ld [de], a
     pop de
-    jp L_02_44c9
+    jp AdvanceSoundStream
 .L_02_4476:
     cp a, $03
     jr nz, .L_02_449e
     ld a, [de]
     inc de
-    ld hl, $ce8b
+    ld hl, wNoisePattern
     ld [hl+], a
     srl a
     ld [hl+], a
@@ -802,7 +805,7 @@ L_02_4460::
     ld [hl+], a
     srl a
     ld [hl], a
-    jp L_02_44c9
+    jp AdvanceSoundStream
 .L_02_449e:
     ld a, c
     add a, $7f
@@ -814,7 +817,7 @@ L_02_4460::
     and a, $01
     jr nz, .L_02_44b0
     ld a, $fc
-    jr z, L_02_44d0
+    jr z, SetNoteDuration
 .L_02_44b0:
     push hl
     ld a, c
@@ -835,13 +838,13 @@ L_02_4460::
     pop hl
     and a, [hl]
     ld [hl], a
-L_02_44c9::
+AdvanceSoundStream::  ; shared tail: store advanced opcode-stream pointer into channel struct+2/+3 and continue ExecSoundCommands
     pop hl
     ld [hl], e
     inc hl
     ld [hl], d
-    jp L_02_434a
-L_02_44d0::
+    jp ExecSoundCommands
+SetNoteDuration::  ; fetch duration byte (next stream byte or noise pattern $ce8b+($ce94&7)); mask flags; set $ffc8; apply note via SetChannelNote
     and a, [hl]
     ld [hl], a
     push de
@@ -855,7 +858,7 @@ L_02_44d0::
     pop de
     or a, a
     jr z, .L_02_44f3
-    ld a, [$ce94]
+    ld a, [wNoiseMode]
     push de
     and a, $07
     add a, $8b
@@ -875,8 +878,8 @@ L_02_44d0::
     ld [hl], e
     inc hl
     ld [hl], d
-    jp L_02_4299
-L_02_44fe::
+    jp SetChannelNote
+HandleSoundCmd9::  ; $9n set channel instrument n ($c860+c = n; clears noise mode $ce7f+c)
     push de
     ld a, c
     add a, $7f
@@ -900,8 +903,8 @@ L_02_44fe::
     ld [hl], e
     inc hl
     ld [hl], d
-    jp L_02_434a
-L_02_451f::
+    jp ExecSoundCommands
+HandleSoundCmdA::  ; $An define instrument n: copy 10 bytes from stream to instrument record $ce00+n*16
     ld a, b
     and a, $0f
     swap a
@@ -921,8 +924,8 @@ L_02_451f::
     ld [hl], e
     inc hl
     ld [hl], d
-    jp L_02_434a
-L_02_453b::
+    jp ExecSoundCommands
+HandleSoundCmdB::  ; $Bn set frequency directly: n = freq hi bits; next byte freq lo ($ffc9); next byte duration ($ffc8); apply via SetChannelNote
     ld a, b
     and a, $07
     ldh [$ffca], a
@@ -936,17 +939,17 @@ L_02_453b::
     ld [hl], e
     inc hl
     ld [hl], d
-    jp L_02_4299
-L_02_454f::
+    jp SetChannelNote
+.cmdC0Volume:  ; local dispatch target (owner HandleSoundCmdB): $C0 read next byte -> wSoundMasterVolume ($c888 NR50 shadow)
     ld a, [de]
     inc de
-    ld [$c888], a
+    ld [wSoundMasterVolume], a
     pop hl
     ld [hl], e
     inc hl
     ld [hl], d
-    jp L_02_434a
-L_02_455b::
+    jp ExecSoundCommands
+HandleSoundCmdD::  ; $Dn/$En/$C1 set pitch-bend sequence index (pitch block+3 = next stream byte)
     ld a, c
     add a, a
     add a, a
@@ -963,16 +966,16 @@ L_02_455b::
     ld [hl], e
     inc hl
     ld [hl], d
-    jp L_02_434a
+    jp ExecSoundCommands
 L_02_4571::
     xor a, a
     ldh [$ffc0], a
     ld a, [de]
     ld b, a
     inc de
-    jr .L_02_457d
+    jr .loopPush
     INCBIN "assets/bank_02/4579.bin"
-.L_02_457d:
+.loopPush:  ; local dispatch target (owner HandleSoundCmdD): $C2/$C3 push loop record {count flag ptr} to $cd80+16c+4*depth; depth at $ffdb+c
     push bc
     ld a, c
     add a, $da
@@ -1005,8 +1008,8 @@ L_02_4571::
     ld [hl], e
     inc hl
     ld [hl], d
-    jp L_02_434a
-L_02_45a8::
+    jp ExecSoundCommands
+.loopPop:  ; local dispatch target (owner HandleSoundCmdD): $C4 loop end; decrement count; jump back or pop depth
     ld a, c
     add a, $da
     ld l, a
@@ -1051,8 +1054,8 @@ L_02_45a8::
     ld [hl], e
     inc hl
     ld [hl], d
-    jp L_02_434a
-L_02_45e3::
+    jp ExecSoundCommands
+HandleSoundCmdC5::  ; $C5 call sub-stream: push current opcode ptr to return stack $c890+4c; read 2-byte target ptr; jump there; $ff returns
     ld a, c
     add a, $d2
     ld l, a
@@ -1087,9 +1090,9 @@ L_02_45e3::
     ld [hl], e
     inc hl
     ld [hl], d
-    jp L_02_434a
+    jp ExecSoundCommands
     INCBIN "assets/bank_02/460e.bin"
-L_02_460f::
+ApplyPitchBend::  ; hl = pitch block ptr; modulate base frequency (+4/+5) by bend delta sequence (block+0/+1 ptr; +2 counter; +3 index); returns hl = modulated frequency
     push hl
     ld c, $c0
     ld b, $07
@@ -1179,19 +1182,19 @@ L_02_460f::
     dec b
     jr nz, .L_02_467f
     ret
-L_02_4687::
-    ld a, [$c88e]
+UpdateSoundHardware::  ; write NR10-NR52 from channel state; per-channel retrigger (NR10/11/12/14 etc) when flags bit1; build NR51 panning shadow $ffe7; probed forced ch1 -> NR13=$2c NR14=$80
+    ld a, [wSoundActiveChannels]
     and a, a
     jr nz, .L_02_468e
     ret
 .L_02_468e:
-    ld a, [$c88e]
+    ld a, [wSoundActiveChannels]
     bit 7, a
     jr nz, .L_02_470c
     bit 3, a
     jp z, .L_02_477a
     ld hl, $c840
-    call L_02_460f
+    call ApplyPitchBend
     ld a, [$c884]
     bit 1, a
     jr nz, .L_02_46c5
@@ -1256,9 +1259,9 @@ L_02_4687::
     ld [$c884], a
     jr .L_02_477a
 .L_02_470c:
-    ld hl, $c820
-    call L_02_460f
-    ld a, [$c880]
+    ld hl, wSoundPitchBlocks
+    call ApplyPitchBend
+    ld a, [wSoundChannelFlags]
     bit 1, a
     jr nz, .L_02_4735
     ld a, [$c825]
@@ -1302,7 +1305,7 @@ L_02_4687::
     ld a, [hl+]
     ldh [rNR12], a
     ld a, [hl+]
-    ld [$c868], a
+    ld [wSoundEnvelopeTimer], a
     ld a, $01
     ld [$c822], a
     ld a, c
@@ -1316,18 +1319,18 @@ L_02_4687::
     rra
     and a, $0c
     ld b, a
-    ld a, [$c880]
+    ld a, [wSoundChannelFlags]
     and a, $f3
     or a, b
-    ld [$c880], a
+    ld [wSoundChannelFlags], a
 .L_02_477a:
-    ld a, [$c88e]
+    ld a, [wSoundActiveChannels]
     bit 6, a
     jr nz, .L_02_47e0
     bit 2, a
     jp z, .L_02_4837
     ld hl, $c848
-    call L_02_460f
+    call ApplyPitchBend
     ld a, l
     ldh [rNR23], a
     ld a, [$c885]
@@ -1380,7 +1383,7 @@ L_02_4687::
     jr .L_02_4837
 .L_02_47e0:
     ld hl, $c828
-    call L_02_460f
+    call ApplyPitchBend
     ld a, l
     ldh [rNR23], a
     ld a, [$c881]
@@ -1431,7 +1434,7 @@ L_02_4687::
     or a, b
     ld [$c881], a
 .L_02_4837:
-    ld a, [$c88e]
+    ld a, [wSoundActiveChannels]
     bit 4, a
     jr nz, .L_02_4888
     bit 0, a
@@ -1516,11 +1519,11 @@ L_02_4687::
     ld [$c883], a
 .L_02_48ca:
     ld b, $00
-    ld a, [$c88e]
+    ld a, [wSoundActiveChannels]
     ld d, a
     bit 7, d
     jr z, .L_02_48d9
-    ld a, [$c880]
+    ld a, [wSoundChannelFlags]
     jr .L_02_48e0
 .L_02_48d9:
     bit 3, d
@@ -1594,12 +1597,12 @@ L_02_4687::
     jr z, .L_02_4950
     set 7, b
 .L_02_4950:
-    ldh a, [$ffe7]
+    ldh a, [hSoundPanning]
     ld d, a
     ld a, b
     swap a
     or a, b
-    ldh [$ffe7], a
+    ldh [hSoundPanning], a
     cpl
     and a, d
     ld d, a
@@ -1634,7 +1637,14 @@ L_02_4687::
     ldh [rNR44], a
 .L_02_4988:
     ret
-    INCBIN "assets/bank_02/4989.bin"
+PitchBendShiftTable::  ; data 8 bytes $4989-$4990: 00 00 00 01 02 03 04 05; bend delta right-shift amount indexed by freq hi nibble (inside 4989 INCBIN)
+    INCBIN "assets/bank_02/4989_PitchBendShiftTable.bin"
+NoiseTimbreTable::  ; data 28 bytes $4991-$49ac: NR43 noise-frequency values indexed by (opcode>>3) in noise mode (inside 4989 INCBIN)
+    INCBIN "assets/bank_02/4991_NoiseTimbreTable.bin"
+NoteFrequencyTable::  ; data 77 words $49b1-$4a4a: idx0-11 = 0; idx12-76 = GB freq C2..E7; note opcode indexes this (inside 4989 INCBIN)
+    INCBIN "assets/bank_02/49b1_NoteFrequencyTable.bin"
+SoundIdTable::  ; data 41 records x9 bytes $4d24-$4e94: byte0 priority + 4 word pointers to pointer-arrays; music uses byte0; sfx skips it (table shared; inside 4989 INCBIN)
+    INCBIN "assets/bank_02/4d24_SoundIdTable.bin"
 L_02_580b::
     ld hl, $d009
 L_02_580e::
@@ -1704,7 +1714,7 @@ L_02_5856::
 .L_02_5866:
     call L_02_6127
     jr nz, .L_02_5875
-    call StepLfsr
+    call Random
     and a, $3c
     jr nz, .L_02_5875
     call L_02_5fd2
@@ -1722,7 +1732,7 @@ L_02_5884::
 .L_02_588c:
     call L_02_6127
     jr nz, .L_02_5898
-    call StepLfsr
+    call Random
     and a, $3c
     jr z, .L_02_589d
 .L_02_5898:
@@ -1736,12 +1746,12 @@ L_02_58a3::
     jr z, .L_02_58ab
     jp L_02_62b5
 .L_02_58ab:
-    call StepLfsr
+    call Random
     and a, $03
     jr nz, .L_02_5902
     push hl
 .L_02_58b3:
-    call StepLfsr
+    call Random
     ld e, a
     ld d, $c6
     ld a, [de]
@@ -1964,14 +1974,14 @@ L_02_59f4::
 .L_02_59fc:
     call L_02_6127
     jr nz, .L_02_5a0b
-    call StepLfsr
+    call Random
     and a, $38
     jr nz, .L_02_5a0b
     jp L_02_5fd2
 .L_02_5a0b:
     ld a, $01
     ld [$c536], a
-    call StepLfsr
+    call Random
     and a, $01
     ld e, a
     call L_02_6239
@@ -1986,7 +1996,7 @@ L_02_5a25::
     jr z, .L_02_5a2d
     jp L_02_62b5
 .L_02_5a2d:
-    call StepLfsr
+    call Random
     and a, $38
     jr nz, .L_02_5a38
     xor a, a
@@ -1994,7 +2004,7 @@ L_02_5a25::
 .L_02_5a38:
     ld a, $01
     ld [$c536], a
-    call StepLfsr
+    call Random
     and a, $01
     ld e, a
     call L_02_6239
@@ -2212,7 +2222,7 @@ L_02_5afc::
 .L_02_5b7b:
     ld a, $01
     ld [$c544], a
-    call StepLfsr
+    call Random
     and a, $10
     jr z, .L_02_5b8c
     call L_02_63a9
@@ -2284,14 +2294,14 @@ L_02_5bc5::
     pop hl
     call L_02_6127
     jr nz, .L_02_5c03
-    call StepLfsr
+    call Random
     and a, $30
     jr nz, .L_02_5c03
     jp L_02_5fd2
 .L_02_5c03:
     ld a, $1d
     ld [$c536], a
-    call StepLfsr
+    call Random
     bit 4, a
     jr nz, .L_02_5c17
     and a, $01
@@ -2319,7 +2329,7 @@ L_02_5c21::
     ld a, [hl]
     or a, a
     jr z, .L_02_5c43
-    call StepLfsr
+    call Random
     and a, $38
     jr z, .L_02_5c43
     pop hl
@@ -2448,7 +2458,7 @@ L_02_5cd7::
     ld de, $04d5
     jp L_00_060e
 L_02_5cfd::
-    call StepLfsr
+    call Random
     and a, $30
     jr nz, L_02_5d14
     call L_02_6127
@@ -2469,7 +2479,7 @@ L_02_5d1a::
     push af
     xor a, a
 L_02_5d1c::
-    ld [$c535], a
+    ld [wTalkCell], a
     pop af
     call L_02_62ae
     jr z, .L_02_5d28
@@ -2477,7 +2487,7 @@ L_02_5d1c::
 .L_02_5d28:
     call L_02_6127
     jr nz, .L_02_5d37
-    call StepLfsr
+    call Random
     and a, $7c
     ret nz
     xor a, a
@@ -2487,7 +2497,7 @@ L_02_5d1c::
     jr nz, .L_02_5d3f
     call L_02_6489
 .L_02_5d3f:
-    ld a, [$c535]
+    ld a, [wTalkCell]
     ld d, a
     push hl
     ld a, l
@@ -2525,7 +2535,7 @@ L_02_5d6c::
 .L_02_5d74:
     call L_02_6127
     jr nz, .L_02_5d83
-    call StepLfsr
+    call Random
     and a, $78
     ret nz
     xor a, a
@@ -2556,7 +2566,7 @@ L_02_5da8::
 .L_02_5db0:
     call L_02_6127
     jr nz, .L_02_5dbd
-    call StepLfsr
+    call Random
     and a, $78
     ret nz
     jr .L_02_5dc7
@@ -2585,12 +2595,12 @@ L_02_5dd1::
 .L_02_5de9:
     call L_02_6127
     jr nz, .L_02_5df7
-    call StepLfsr
+    call Random
     and a, $78
     ret nz
     jp L_02_5fd2
 .L_02_5df7:
-    call StepLfsr
+    call Random
     ld b, a
     ld a, [$c530]
     and a, b
@@ -2610,7 +2620,7 @@ L_02_5e11::
 .L_02_5e19:
     call L_02_6127
     jr nz, .L_02_5e27
-    call StepLfsr
+    call Random
     and a, $38
     ret nz
     jp L_02_5fd2
@@ -2649,7 +2659,7 @@ L_02_5e46::
     ld l, c
     call L_02_6127
     jr nz, .L_02_5e70
-    call StepLfsr
+    call Random
     and a, $38
     ret nz
     xor a, a
@@ -2681,7 +2691,7 @@ L_02_5e9b::
 .L_02_5ea3:
     call L_02_61ad
     jr nz, .L_02_5eb4
-    call StepLfsr
+    call Random
     and a, $78
     jr nz, .L_02_5eb3
     xor a, a
@@ -3042,7 +3052,7 @@ L_02_60a0::
     ld a, [$c55e]
     or a, a
     jr z, .L_02_60af
-    call StepLfsr
+    call Random
     jr .L_02_60b1
 .L_02_60af:
     ldh a, [hPlayerCell]
@@ -3057,7 +3067,7 @@ L_02_60a0::
     ld a, [wTwoPlayer]
     or a, a
     ret z
-    ld a, [$c537]
+    ld a, [wTransitionState]
     bit 1, a
     ret nz
     push hl
@@ -3121,7 +3131,7 @@ L_02_60a0::
     cp a, e
     jr c, .L_02_6118
     jr nz, .L_02_6125
-    call StepLfsr
+    call Random
     and a, $10
     jr nz, .L_02_6125
 .L_02_6118:
@@ -3149,7 +3159,7 @@ L_02_6127::
     pop hl
     or a, b
     ld b, a
-    ld a, [$c537]
+    ld a, [wTransitionState]
     rrca
     jr c, .L_02_6159
     ldh a, [hPlayerCell]
@@ -3174,7 +3184,7 @@ L_02_6127::
     or a, $ff
     ret
 .L_02_6162:
-    ld a, [$c537]
+    ld a, [wTransitionState]
     and a, $02
     ret nz
     ld a, $01
@@ -3237,7 +3247,7 @@ L_02_61ad::
     pop hl
     or a, b
     ld b, a
-    ld a, [$c537]
+    ld a, [wTransitionState]
     rrca
     jr c, .L_02_61ef
     ldh a, [hPlayerCell]
@@ -3270,7 +3280,7 @@ L_02_61ad::
     or a, $ff
     ret
 .L_02_61f8:
-    ld a, [$c537]
+    ld a, [wTransitionState]
     and a, $02
     ret nz
     ld a, $01
@@ -3569,7 +3579,7 @@ L_02_62fd::
     ld [de], a
 .L_02_6378:
     pop hl
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     ret z
     ld a, [wRecordsSwapped]
@@ -3608,7 +3618,7 @@ L_02_63a9::
     ld a, l
     and a, $f0
     ld l, a
-    call StepLfsr
+    call Random
     and a, $03
     ld c, a
     ld b, a
@@ -3838,7 +3848,7 @@ L_02_6489::
     ld a, [$c55e]
     or a, a
     jr z, .L_02_64e0
-    call StepLfsr
+    call Random
     jr .L_02_64e2
 .L_02_64e0:
     ldh a, [$ff97]
@@ -3895,10 +3905,10 @@ L_02_6489::
 .L_02_6521:
     ldh a, [hPlayerCell]
     push af
-    ld a, [$c533]
+    ld a, [wActivePlayer]
     push af
     ld a, c
-    ld [$c533], a
+    ld [wActivePlayer], a
     ld a, [hl+]
     ld c, a
     ld a, [hl-]
@@ -3917,7 +3927,7 @@ L_02_6489::
     ld de, $1adc
     call L_00_060e
     pop af
-    ld [$c533], a
+    ld [wActivePlayer], a
     pop af
     ldh [hPlayerCell], a
     pop hl

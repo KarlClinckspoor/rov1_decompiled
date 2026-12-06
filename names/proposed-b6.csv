@@ -1,0 +1,78 @@
+bank,addr,name,comment
+0,1a2e,LinkBootSerialHandler,"boot serial RX (vector $c550): SB->wLinkRxByte, set wLinkRxFlag; re-arm external clock SB=0 unless wLinkRxRearm!=0"
+0,1a47,LinkMasterSerialHandler,"master RX (LYC-clocked): SB->wLinkRxByte and wLinkCmdByte, advance rLYC by $10; ignore $00 and $CF"
+0,1a68,LinkSlaveSerialHandler,"slave RX+TX: enqueue received byte unless wLinkInhibit, reply with wJoyTx then clear it, re-arm external clock"
+0,1a25,LongDelay,busy-wait 255 x Delay256 (0:0739); also used at boot and death
+3,7a4d,LinkBootHandshake,"send $FF internal-clock, poll wLinkRxByte for $40; hit->role slave + wTwoPlayer, timeout->send $40 external, stay master"
+3,7a3a,LinkAcceptBootPartner,if a boot byte arrived (wLinkRxFlag!=0) set wTwoPlayer=$80 and wSfxMute=$80; A=flag
+3,7af3,LinkExchangeRecordBytes,"send C bytes from HL and receive C into DE one serial byte each (2000-poll timeout); A=$FF on timeout, Z on success"
+3,7210,.NegotiateTwoPlayer,"2P start: send $F0, wait $F0/$F1, flip role bit on timeout and retry; then exchange records"
+3,7262,.NegotiateAck,send $F1 and wait for the partner's $F1 before the record swap
+3,7282,.NegotiateSwapRecords,exchange the 64-byte record ($d100<->$d140) and 3 initials ($d183<->$d189) via LinkExchangeRecordBytes
+3,72c5,.NegotiateSetPositions,"final $F1 ack, then set start scroll/position by role (master $30, slave $08)"
+1,4000,TwoPlayerMainLoop,slave main loop: dequeue link commands and dispatch; on empty queue wait VBlank and run the per-frame sprite update
+1,467b,LinkWaitQueueByte,"block until a queue byte is available, return it in A (spins on LinkPollQueueByte)"
+1,4683,LinkPollQueueByte,"non-blocking dequeue: A=byte, Z=queue empty; advances wEventQueueRead"
+1,4692,LinkReceiveBlock,"receive C bytes from the queue into [HL], rolling checksum in D (rlc d + byte); C=0 means 256"
+1,46a2,LinkSendRecordByte,"encode A (xor $80, escape $4F->$4E) into wJoyTx then wait for it to be sent (falls into LinkWaitJoyTxSent)"
+1,46aa,LinkWaitJoyTxSent,spin until wJoyTx is consumed by the slave RX; on ~$2000-loop timeout force-send A via SB/SC=$80
+1,46c8,LinkRequestRecordExchange,"if dialog idle/matching set wDialogState=A, wLinkCooldown=30, wJoyTx=$CC and send it"
+1,4644,LinkFinishFrame,advance the creature-slot copy loop; when done run per-frame updates and restart TwoPlayerMainLoop
+1,4ffa,LinkDelay,fixed busy-wait 16 x Delay256; also used at boot
+0,14bd,LinkShowWaitForPartnerScreen,"draw ""Please wait for the <champion> [who has fallen!]"" + partner initials; 2P only"
+0,3b10,LinkWaitSerialByte,"master: poll rLYC change / wLinkRxByte!=$ff, return the received byte in A"
+0,3b0a,LinkReadRecordByte,LinkWaitSerialByte then xor $80 (decode a record byte)
+0,3b27,LinkPauseAndShowPartner,"2P master: queue $F8 twice, drain, stop the serial clock (STAT=0) before a blocking dialog"
+0,3b4b,LinkResumeSerial,2P master: restore STAT=$40 and send two $F7 idle bytes to release the partner
+0,3b70,LinkDelay16,B=$10 then LinkDelayB
+0,3b72,LinkDelayB,B x LinkDelay busy-wait
+0,3afe,LinkQueueBlock,queue C bytes from [HL] with rolling checksum D (TX side of LinkReceiveBlock)
+0,3bcc,LinkQueueCreatureSpawn,encode a $d3xx creature slot into a $B0|flags command + type/cell/flags bytes
+0,3f56,LinkQueueRemoveItem,when records swapped queue $AC + item id so the partner removes it too
+0,08c1,LinkQueueCreatureMove,2P: queue $E0|direction from wScrollDir to step the partner's creatures
+0,043d,PlayMusicLinked,"music trampoline: 2P master queues $80/$AF + id for the partner, then plays locally; slave skips"
+0,0a02,LinkSlaveRequestDialog,"slave: store talk id in wTalkRecord, wDialogState=1, request record exchange ($CC)"
+1,4037,.DispatchLoop,dequeue head: poll a command byte and test it against the dispatch table
+1,4160,.CheckFa,"command $FA: move player to cell, redraw map + scroll"
+1,417d,.CheckF9,command $F9: place tile at cell + load its graphics
+1,419d,.CheckF8,"command $F8: show wait-for-partner screen, wait for $F7"
+1,41b1,.CheckF6,command $F6: place tile at cell
+1,41cc,.CheckF5,"command $F5: partner fallen (set wPartnerFallen, clear player slot)"
+1,41dd,.CheckF4,"command $F4: hide player+partner sprites, start transition"
+1,41ee,.CheckF3,"command $F3: show sprites, end transition"
+1,4200,.CheckCd,command $CD: blank palette then show sprites
+1,420b,.CheckF2,command $F2: set partner MP + redraw MP bar
+1,421a,.CheckF1,command $F1: refresh creature slot at $d3xx
+1,422a,.CheckF0,command $F0: set partner HP + redraw HP bar
+1,4239,.CheckA8,command $A8: register an effect/item in the $c590 table
+1,4259,.CheckA9,command $A9: send own record to the master
+1,42f0,.CheckAa,command $AA: play sfx $25 and request record exchange
+1,4306,.CheckAb,"command $AB: spawn creature (cell, type)"
+1,4316,.CheckAc,command $AC: remove item from inventory
+1,433b,.CheckAd,command $AD: receive 3 complemented bytes into $d180
+1,434e,.CheckAe,"command $AE: receive 12 complemented bytes + sfx, then restart"
+1,4374,.CheckAf,command $AF: play music id
+1,4380,.CheckCf,command $CF: set talk state and request record exchange
+1,4397,.CheckCe,command $CE: invoke the bank-2 sound routine via 0:0630
+1,43a4,.CheckB0Range,commands $B0-$BF: spawn creature with full parameters
+1,4423,.CheckFcRange,commands $FC-$FF: scroll the map one cell by direction
+1,4492,.Check40Range,commands $40-$7F: set creature slot cell + movement delta
+1,44ce,.CheckE0Range,commands $E0-$EF: creature movement tick by direction
+1,4531,.CheckD0Range,commands $D0-$DF: update metatile slot at the player cell
+1,454c,.CheckA0Range,commands $A0-$AE: update player status with record-swap handling
+1,4575,.Check90Range,commands $90-$9F: refresh creature slot
+1,4589,.Check80Range,commands $80-$8F: play music for slot if its byte 3 is set
+1,45a9,.CheckIdleOrUnknown,$00/$F7 idle; otherwise drain bytes until a 0 to resync
+1,45b7,.OnQueueEmpty,"queue empty: wait VBlank, run the per-frame sprite/creature update"
+1,448f,.DispatchNext,common return to the dispatch loop
+1,41ae,.DispatchDone,jump to DispatchNext
+1,4069,.FbReceiveBlock,$FB: receive the state blocks (retry head on checksum mismatch)
+1,40d2,.FbChecksumOk,"$FB checksum matched: ack $F1, redraw the area, send $08 x16"
+1,41f2,.ShowSprites,restore sprite Y=$50 and clear wTransitionState ($F3/$CD target)
+1,429d,.A9SendRecord,"$A9: send $CC, wait, $AA, then the encoded record bytes"
+1,42c9,.A9SendRecordLoop,send the 32 record bytes via LinkSendRecordByte
+1,4322,.AcSearchLoop,$AC: search inventory + A/B items for the id
+1,4333,.AcRemoveItem,$AC: set the found slot to $FF
+1,4344,.AdReceiveLoop,$AD: receive 3 complemented bytes
+1,4357,.AeReceiveLoop,$AE: receive 12 complemented bytes
+1,45b1,.DrainUnknown,unknown command: consume bytes until a 0

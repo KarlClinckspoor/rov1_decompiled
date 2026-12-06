@@ -1,35 +1,35 @@
 {
  "bank_00": {
-  "matched": 52,
-  "attempt": 137,
-  "open": 45,
+  "matched": 69,
+  "attempt": 129,
+  "open": 36,
   "aside": 0,
   "total": 234,
-  "percent": 22.2
+  "percent": 29.5
  },
  "bank_01": {
-  "matched": 2,
-  "attempt": 23,
-  "open": 17,
-  "aside": 0,
-  "total": 42,
-  "percent": 4.8
- },
- "bank_02": {
-  "matched": 0,
-  "attempt": 79,
-  "open": 3,
-  "aside": 0,
-  "total": 82,
-  "percent": 0.0
- },
- "bank_03": {
-  "matched": 1,
-  "attempt": 23,
+  "matched": 11,
+  "attempt": 17,
   "open": 14,
   "aside": 0,
+  "total": 42,
+  "percent": 26.2
+ },
+ "bank_02": {
+  "matched": 20,
+  "attempt": 59,
+  "open": 1,
+  "aside": 0,
+  "total": 80,
+  "percent": 25.0
+ },
+ "bank_03": {
+  "matched": 4,
+  "attempt": 21,
+  "open": 13,
+  "aside": 0,
   "total": 38,
-  "percent": 2.6
+  "percent": 10.5
  },
  "bank_07": {
   "matched": 0,
@@ -40,18 +40,18 @@
   "percent": 0.0
  },
  "all": {
-  "matched": 55,
-  "attempt": 294,
-  "open": 97,
+  "matched": 104,
+  "attempt": 258,
+  "open": 82,
   "aside": 0,
-  "total": 446,
-  "percent": 12.3
+  "total": 444,
+  "percent": 23.4
  },
  "bytes": {
   "total": 131072,
   "data": 97192,
   "code": 33880,
-  "data_blocks": 128,
-  "data_blocks_named": 21
+  "data_blocks": 134,
+  "data_blocks_named": 27
  }
 }

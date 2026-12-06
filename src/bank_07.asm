@@ -410,7 +410,7 @@ L_07_4276::
     ldh [rOBP0], a
     call L_00_19f5
     call $ff80
-    call L_00_1a25
+    call LongDelay
     ld bc, $fc08
 .L_07_432b:
     ld d, $10
@@ -501,7 +501,7 @@ L_07_43af::
     push bc
     ld hl, $c020
 .L_07_43b4:
-    call StepLfsr
+    call Random
     ld b, a
     and a, $03
     jr z, .L_07_43b4
@@ -714,13 +714,13 @@ L_07_4445::
     ld a, $10
     ld [$c534], a
     ld a, $08
-    ld [$c535], a
+    ld [wTalkCell], a
 .L_07_4503:
-    ld a, [$c535]
+    ld a, [wTalkCell]
     dec a
-    ld [$c535], a
+    ld [wTalkCell], a
     jp z, .L_07_4594
-    call StepLfsr
+    call Random
     and a, $7f
     or a, $20
     ld c, a
@@ -736,16 +736,16 @@ L_07_4445::
     ret nz
     dec c
     jr nz, .L_07_4519
-    call StepLfsr
+    call Random
     and a, $03
     jr z, .L_07_455e
-    call StepLfsr
+    call Random
     and a, $01
     add a, $d8
     ld d, a
     ld e, $00
     call L_07_45f4
-    call StepLfsr
+    call Random
     and a, $07
     or a, $02
     ld c, a
@@ -764,17 +764,17 @@ L_07_4445::
     call L_07_45ac
     jr .L_07_4503
 .L_07_455e:
-    call StepLfsr
+    call Random
     and a, $10
     jr z, .L_07_4571
-    call StepLfsr
+    call Random
     and a, $07
     or a, $02
     ld c, a
     ld b, $00
     jr .L_07_4546
 .L_07_4571:
-    call StepLfsr
+    call Random
     and a, $07
     or a, $02
     ld c, a
@@ -806,7 +806,7 @@ L_07_4445::
     inc [hl]
     jp L_07_4445
 L_07_45ac::
-    ld a, [$c88b]
+    ld a, [wSoundStatus]
     or a, a
     ret nz
     jp L_00_0752

@@ -1,0 +1,6 @@
+bank,addr,name,comment
+1,46e7,SetScrollFromCell,"SCY=(A&$f0)-$40, SCX=(swap A & $f0)-$40; bank-1 copy of CenterScrollOnCell (0:$363d)"
+1,46f9,ScrollCreatureSprites,reposition the $d300 creature sprites for the current SCX/SCY; also used by the 1P loop
+1,4bab,UpdateCreatureSprites,per-frame creature OAM animation/death; enqueues $AF (death music) and $F1 (slot refresh)
+0,1717,UpdateAnimatedMetatile,at frame-count phases copy an animated metatile frame from bank 3 to VRAM
+3,6ef1,TwoPlayerGameOver,"queue $AE + 12-byte state + sfx, show the fallen-partner screen and restart"

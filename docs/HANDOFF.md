@@ -2,10 +2,14 @@
 
 **State (2026-12-06).**
 - **Rebuild:** `make compare` rebuilds the ROM byte for byte with RGBDS 1.0.
-- **Naming:** Phase A of `docs/PLAN-NAMING.md` done; B1 core names applied (55 of 446 routines). Five proposal
-  lanes (B2–B6) run per `docs/BRIEF-naming.md`; they write `names/proposed-<lane>.csv` + `names/notes-<lane>.md`,
-  the integrator applies them to `labels.csv`/`src/constants.inc`, regenerates and reviews. `docs/ENGINE.md`
-  holds the proven engine facts; `docs/NAMING.md` the conventions.
+- **Naming:** Phase A of `docs/PLAN-NAMING.md` done; B1 core names plus lanes B3 (sound) and B6 (link/2P)
+  integrated: 104 of 444 routines named. Lanes B2/B4/B5 still run per `docs/BRIEF-naming.md`; they write
+  `names/proposed-<lane>.csv` + `names/notes-<lane>.md`; `tools/merge_names.py --lanes <id> --apply` merges a
+  COMPLETED lane (cross-lane rows wait in `names/hold-*-cross.csv`). `docs/ENGINE.md` holds the proven engine
+  facts, `docs/FINDINGS.md` the bugs/quirks, `docs/NAMING.md` the conventions.
+- **Local labels:** lanes may propose `.CamelCase` locals; the emitter qualifies cross-scope references
+  (`Owner.local`) and the encoder accepts lowercase labels. A label address must be an instruction start —
+  `gb_dis.py` warns about names it cannot emit (0:`$2945` was mid-instruction; see FINDINGS 8).
 - **Maps:** every area map decodes from the ROM (`tools/rov_maps.py`), and the decoded cells match the game's own
   map buffer in the emulator.
 - **Editable data:** maps, talk text and the graphics sheets can be edited in `assets/` and rebuilt with `make`

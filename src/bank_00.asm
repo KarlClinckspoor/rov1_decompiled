@@ -58,7 +58,7 @@ ReadJoypad::  ; read rP1 (both halves) into C: buttons low nibble
     ldh [$ff8c], a
     or a, $08
     ld b, a
-    ld a, [$c53e]
+    ld a, [wLinkInhibit]
     or a, a
     jr z, .L_00_018e
     ld b, $00
@@ -339,7 +339,7 @@ L_00_02fa::
     or a, a
     jr z, .L_00_0306
     ret
-StepLfsr::  ; advance the 32-bit shift register at hLfsr0-hLfsr3 ($ff92-$ff95): right shift
+Random::  ; advance the 32-bit LFSR at hLfsr0-hLfsr3 ($ff92-$ff95): right shift
     push hl
     push bc
     ld c, $92
@@ -443,7 +443,7 @@ L_00_03ab::
     pop bc
     pop de
     pop hl
-    jp L_02_4000
+    jp LcdBlinkLoop
 L_00_03c3::
     ld a, l
     and a, $f0
@@ -522,16 +522,16 @@ PlayMusic::  ; A = song id; call the bank-2 music driver (2:$4151 via 2:$4010) w
     ld a, $02
     ld [rROMB], a
     pop af
-    call L_02_4010
+    call PlayMusicSaveRegs
     ld a, $01
     ld [rROMB], a
     ret
-L_00_043d::
+PlayMusicLinked::  ; music trampoline: 2P master queues $80/$AF + id for the partner
     push af
     ld a, [wTwoPlayer]
     or a, a
     jr z, PlayMusic
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     jr z, .L_00_046d
     ld a, [wRecordsSwapped]
@@ -562,7 +562,7 @@ L_00_046f::
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_048f
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     jr z, .L_00_048f
     ld a, $f9
@@ -705,7 +705,7 @@ L_00_055c::
     ret z
     call L_00_04ef
     ret z
-    ld a, [$c537]
+    ld a, [wTransitionState]
     rrca
     jr c, .L_00_0575
     ldh a, [hPlayerCell]
@@ -718,7 +718,7 @@ L_00_055c::
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_0591
-    ld a, [$c537]
+    ld a, [wTransitionState]
     and a, $02
     jr nz, .L_00_0591
     push bc
@@ -751,7 +751,7 @@ L_00_055c::
     ld a, [$c544]
     or a, a
     ret z
-    call StepLfsr
+    call Random
     and a, $30
     jr nz, .L_00_05be
     or a, $ff
@@ -993,9 +993,9 @@ L_00_0708::
     jp L_00_1ae6
 L_00_071b::
     ld a, $83
-    ld [$c88b], a
+    ld [wSoundStatus], a
 L_00_0720::
-    ld a, [$c88b]
+    ld a, [wSoundStatus]
     or a, a
     ret z
     ld a, $02
@@ -1003,7 +1003,7 @@ L_00_0720::
     push hl
     push de
     push bc
-    call L_02_401a
+    call UpdateSound
     pop bc
     pop de
     pop hl
@@ -1156,7 +1156,7 @@ L_00_0809::
     ld [$c531], a
     ldh a, [hPlayerCell]
     push af
-    ld a, [$c533]
+    ld a, [wActivePlayer]
     push af
     ld a, c
     ldh [hPlayerCell], a
@@ -1167,7 +1167,7 @@ L_00_0809::
     jr z, .L_00_0835
     and a, $f0
     push hl
-    ld [$c533], a
+    ld [wActivePlayer], a
     ld a, [$c530]
     ld b, a
     ld a, $f0
@@ -1178,7 +1178,7 @@ L_00_0809::
     jr .L_00_0819
 .L_00_0835:
     pop af
-    ld [$c533], a
+    ld [wActivePlayer], a
     pop af
     ldh [hPlayerCell], a
     ret
@@ -1269,18 +1269,18 @@ L_00_083d::
     ld [$d178], a
 .L_00_08c0:
     ret
-L_00_08c1::
+LinkQueueCreatureMove::  ; 2P: queue $E0|direction from wScrollDir to step the partner's creatures
     ld a, [wTwoPlayer]
     or a, a
     jr z, L_00_08d5
-    ld a, [$c51d]
+    ld a, [wScrollDir]
     and a, $f0
     jr z, L_00_08d5
     swap a
     or a, $e0
     call QueueEventByte
 L_00_08d5::
-    ld a, [$c51d]
+    ld a, [wScrollDir]
     ld hl, $c008
     ld bc, $2600
     rla
@@ -1509,15 +1509,15 @@ UpdatePlayerCell::  ; hPlayerCell ($ff91) and $ff97 = the cell at the screen cen
     ldh [hPlayerCell], a
     ldh [$ff97], a
     ret
-L_00_0a02::
+LinkSlaveRequestDialog::  ; slave: store talk id in wTalkRecord
     push af
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     jr nz, .L_00_0a13
     pop af
-    ld [$c50b], a
+    ld [wTalkRecord], a
     ld a, $01
-    jp L_01_46c8
+    jp LinkRequestRecordExchange
 .L_00_0a13:
     pop af
 L_00_0a14::
@@ -1541,7 +1541,7 @@ L_00_0a14::
     jr .L_00_0a4f
 .L_00_0a32:
     push bc
-    call L_00_3b27
+    call LinkPauseAndShowPartner
     pop bc
     call L_00_3f9c
     ld d, $fe
@@ -1635,7 +1635,7 @@ L_00_0a14::
     ldh [rLCDC], a
     call L_00_137c
     call L_00_01b5
-    call L_00_3b4b
+    call LinkResumeSerial
     call L_00_035e
 .L_00_0af9:
     pop bc
@@ -1675,7 +1675,7 @@ L_00_0b16::
     cp a, $2c
     jr nc, .L_00_0b3d
     push hl
-    call L_00_0a02
+    call LinkSlaveRequestDialog
     pop hl
     ld e, $00
     jp L_00_0c76
@@ -1868,7 +1868,7 @@ L_00_0b16::
     pop de
     ld a, b
 .L_00_0c73:
-    call L_00_043d
+    call PlayMusicLinked
 L_00_0c76::
     push de
     ld a, $ff
@@ -1930,7 +1930,7 @@ L_00_0c76::
     ld a, [wRecordsSwapped]
     or a, a
     jr nz, .L_00_0ce0
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     jr z, .L_00_0ce0
     ldh a, [$ff96]
@@ -1975,7 +1975,7 @@ L_00_0d09::
     cp a, $ff
     jr nz, .L_00_0d1f
 .L_00_0d12:
-    call StepLfsr
+    call Random
     ld e, a
     ld d, $c6
     ld a, [de]
@@ -2059,7 +2059,7 @@ L_00_0d6b::
     ld a, [wTwoPlayer]
     or a, a
     ret z
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $81
     ret nz
     ld a, [$c526]
@@ -2087,7 +2087,7 @@ L_00_0db4::
     adc a, $00
     ld h, a
     ld a, [hl]
-    ld [$c535], a
+    ld [wTalkCell], a
     rrca
     and a, $06
     add a, $5f
@@ -2106,11 +2106,11 @@ L_00_0db4::
     push de
     ldh a, [hPlayerCell]
     push af
-    ld a, [$c533]
+    ld a, [wActivePlayer]
     push af
     ld a, e
     ldh [hPlayerCell], a
-    ld a, [$c535]
+    ld a, [wTalkCell]
     ld b, $f0
     bit 5, a
     jr z, .L_00_0df6
@@ -2127,7 +2127,7 @@ L_00_0db4::
     rlca
     dec d
     jr nz, .L_00_0dff
-    ld [$c533], a
+    ld [wActivePlayer], a
     ld a, $f0
     ld [$c504], a
     ld a, c
@@ -2164,12 +2164,12 @@ L_00_0db4::
     ld a, c
     call L_00_2dd8
     pop af
-    ld [$c533], a
+    ld [wActivePlayer], a
     pop af
     ldh [hPlayerCell], a
     pop de
     pop hl
-    ld a, [$c535]
+    ld a, [wTalkCell]
     ld c, a
     and a, $80
     rrca
@@ -2854,15 +2854,15 @@ L_00_1227::
     ldh a, [hBitBuffer]
     jp QueueEventByte
 .L_00_1263:
-    call L_00_3b27
+    call LinkPauseAndShowPartner
     pop af
     call ShowTalkRecord
-    jp L_00_3b4b
+    jp LinkResumeSerial
 .L_00_126d:
     pop af
 ShowTalkRecord::  ; show talk record A: portrait
     and a, $7f
-    ld [$c535], a
+    ld [wTalkCell], a
     ld b, a
     rlca
     add a, $f9
@@ -2970,7 +2970,7 @@ ShowTalkRecord::  ; show talk record A: portrait
     ld a, $8f
     ldh [rLCDC], a
     call L_00_01b5
-    ld a, [$c535]
+    ld a, [wTalkCell]
     or a, a
     jr nz, .L_00_1369
     ld a, [wTwoPlayer]
@@ -3241,7 +3241,7 @@ L_00_1445::
     ld a, $01
     ld [rROMB], a
     ret
-L_00_14bd::
+LinkShowWaitForPartnerScreen::  ; draw "Please wait for the <champion> [who has fallen!]" + partner initials; 2P only
     ld d, $fe
     call L_00_034a
     ld a, $01
@@ -3251,10 +3251,10 @@ L_00_14bd::
     ldh [hBitBuffer], a
     ld hl, D_01_7f98
     call PrintString
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     jr z, .L_00_14e9
-    ld a, [$c537]
+    ld a, [wTransitionState]
     and a, $02
     jr z, .L_00_14ef
 .L_00_14e1:
@@ -3262,7 +3262,7 @@ L_00_14bd::
     call PrintString
     jr .L_00_14f4
 .L_00_14e9:
-    ld a, [$c7e6]
+    ld a, [wPartnerFallen]
     or a, a
     jr nz, .L_00_14e1
 .L_00_14ef:
@@ -3421,7 +3421,7 @@ ApplyTriggers::  ; apply every area record keyed A (FORMATS.md 5): replace cell 
 .L_00_15dd:
     push bc
     ld a, $0d
-    call L_00_043d
+    call PlayMusicLinked
     xor a, a
     ld [$c525], a
     ld [$c52c], a
@@ -3652,7 +3652,7 @@ L_00_1717::
     ld l, a
     ld c, $40
     call WaitLY145
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $81
     call z, $ff80
     ld a, $03
@@ -3723,7 +3723,7 @@ L_00_1786::
     xor a, a
     ld [hl+], a
     push bc
-    call L_00_3bcc
+    call LinkQueueCreatureSpawn
     pop bc
 .L_00_17c9:
     pop hl
@@ -3943,7 +3943,7 @@ L_00_1926::
     push hl
     ld l, e
     ld h, d
-    ld de, $4000
+    ld de, TwoPlayerMainLoop
     ld a, [$d133]
     ld b, a
     inc b
@@ -3958,7 +3958,7 @@ L_00_1926::
     ld d, a
     jr .L_00_195c
 .L_00_1969:
-    ld a, [$c533]
+    ld a, [wActivePlayer]
     rlca
     jr nc, .L_00_1979
     ld a, e
@@ -3989,7 +3989,7 @@ L_00_1926::
     jr z, .L_00_199d
     ld de, $bcbe
 .L_00_199d:
-    ld a, [$c533]
+    ld a, [wActivePlayer]
     and a, $20
     ld b, a
     jr z, .L_00_19a8
@@ -4052,7 +4052,7 @@ L_00_19f5::
     ld [rROMB], a
     ret
 PlayQueuedSfx::  ; if $d1f5 is non-zero play it as an effect id (falls into PlaySfx)
-    ld a, [$d1f5]
+    ld a, [wSfxQueuedId]
     or a, a
     ret z
     jr PlaySfx
@@ -4067,25 +4067,25 @@ PlaySfx::  ; A = effect id; call the bank-2 sfx driver at 2:$40d3 with bank 2 ma
     ld a, $02
     ld [rROMB], a
     pop af
-    call L_02_40d3
+    call StartSfx
     ld a, $01
     ld [rROMB], a
     pop bc
     ret
-L_00_1a25::
+LongDelay::  ; busy-wait 255 x Delay256 (0:0739); also used at boot and death
     ld b, $ff
 .L_00_1a27:
     call Delay256
     dec b
     jr nz, .L_00_1a27
     ret
-L_00_1a2e::
+LinkBootSerialHandler::  ; boot serial RX (vector $c550): SB->wLinkRxByte
     push af
     ldh a, [rSB]
-    ld [$c514], a
+    ld [wLinkRxByte], a
     ld a, $01
-    ld [$c512], a
-    ld a, [$c515]
+    ld [wLinkRxFlag], a
+    ld a, [wLinkRxRearm]
     or a, a
     jr nz, .L_00_1a45
     ldh [rSB], a
@@ -4094,17 +4094,17 @@ L_00_1a2e::
 .L_00_1a45:
     pop af
     reti
-L_00_1a47::
+LinkMasterSerialHandler::  ; master RX (LYC-clocked): SB->wLinkRxByte and wLinkCmdByte
     push af
     xor a, a
     ldh [rSC], a
     ldh a, [rSB]
-    ld [$c514], a
+    ld [wLinkRxByte], a
     or a, a
     jr z, .L_00_1a5a
     cp a, $cf
     jr z, .L_00_1a66
-    ld [$c518], a
+    ld [wLinkCmdByte], a
 .L_00_1a5a:
     ldh a, [rLYC]
     add a, $10
@@ -4116,19 +4116,19 @@ L_00_1a47::
 .L_00_1a66:
     pop af
     reti
-L_00_1a68::
+LinkSlaveSerialHandler::  ; slave RX+TX: enqueue received byte unless wLinkInhibit
     push af
     push hl
-    ld a, [$c53e]
+    ld a, [wLinkInhibit]
     or a, a
     jr nz, .L_00_1a8f
-    ld a, [$c553]
+    ld a, [wLinkBulkRx]
     or a, a
     jr nz, .L_00_1a81
     ldh a, [rSB]
     or a, a
     jr nz, .L_00_1a81
-    ld a, [$c514]
+    ld a, [wLinkRxByte]
     or a, a
     jr z, .L_00_1a8f
 .L_00_1a81:
@@ -4139,7 +4139,7 @@ L_00_1a68::
     ld h, $cc
     ldh a, [rSB]
     ld [hl], a
-    ld [$c514], a
+    ld [wLinkRxByte], a
 .L_00_1a8f:
     ld a, [wJoyTx]
     ldh [rSB], a
@@ -4153,7 +4153,7 @@ L_00_1a68::
 StatHandler::  ; STAT interrupt (two-player link pump): send the next ring-buffer byte ($cc00
     push af
     push hl
-    ld a, [$c53e]
+    ld a, [wLinkInhibit]
     or a, a
     jr nz, .L_00_1ac1
     ld hl, wEventQueueRead
@@ -4225,7 +4225,7 @@ L_00_1ae6::
     di
     ld a, $ff
     ld [wTwoPlayer], a
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     jr z, .L_00_1b3f
     xor a, a
@@ -4234,14 +4234,14 @@ L_00_1ae6::
     ldh [rSTAT], a
     ld a, $0b
     ldh [rIE], a
-    ld de, $1a47
-    call L_00_1a25
+    ld de, LinkMasterSerialHandler
+    call LongDelay
     jr .L_00_1b47
 .L_00_1b3f:
     ldh [rSC], a
     xor a, a
     ldh [rSB], a
-    ld de, $1a68
+    ld de, LinkSlaveSerialHandler
 .L_00_1b47:
     ld hl, $c551
     ld a, e
@@ -4249,9 +4249,9 @@ L_00_1ae6::
     ld a, d
     ld [hl], a
     ei
-    call L_01_4ffa
+    call LinkDelay
     xor a, a
-    ld [$c518], a
+    ld [wLinkCmdByte], a
     ldh [$ff8c], a
     ld [wJoyTx], a
     ld a, $03
@@ -4259,12 +4259,12 @@ L_00_1ae6::
     call L_03_6fdb
     ld a, $01
     ld [rROMB], a
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $81
     jr z, L_00_1b7b
     ld [wDmaInhibit], a
-    ld [$c514], a
-    jp L_01_4000
+    ld [wLinkRxByte], a
+    jp TwoPlayerMainLoop
 .L_00_1b78:
     call PlayQueuedSfx
 L_00_1b7b::
@@ -4292,7 +4292,7 @@ L_00_1b7b::
     ld [$c52b], a
     ld a, c
     ldh [$ff8c], a
-    ld a, [$c537]
+    ld a, [wTransitionState]
     rrca
     jr nc, .L_00_1bcc
     xor a, a
@@ -4315,7 +4315,7 @@ L_00_1b7b::
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_1bec
-    ld a, [$c518]
+    ld a, [wLinkCmdByte]
     cp a, $ce
     jr nz, .L_00_1bef
     xor a, a
@@ -4347,41 +4347,41 @@ L_00_1b7b::
     call QueueEventByte
     dec c
     jr nz, .L_00_1c09
-    call L_00_14bd
+    call LinkShowWaitForPartnerScreen
     ld a, $a9
     call QueueEventByte
     call WaitEventQueueEmpty
     ld a, $01
-    ld [$c53e], a
+    ld [wLinkInhibit], a
     xor a, a
-    ld [$c518], a
+    ld [wLinkCmdByte], a
 .L_00_1c25:
-    ld a, [$c518]
+    ld a, [wLinkCmdByte]
     cp a, $cc
     jr nz, .L_00_1c25
     call L_00_035e
     xor a, a
-    ld [$c53e], a
+    ld [wLinkInhibit], a
 .L_00_1c33:
-    call L_00_3b10
+    call LinkWaitSerialByte
     cp a, $aa
     jr nz, .L_00_1c33
-    call L_00_3b0a
+    call LinkReadRecordByte
     ld [$d166], a
-    call L_00_3b0a
+    call LinkReadRecordByte
     ld [$d165], a
     ld hl, wPartnerRecord
     ld c, $20
 .L_00_1c4b:
-    call L_00_3b0a
+    call LinkReadRecordByte
     ld [hl+], a
     dec c
     jr nz, .L_00_1c4b
-    call L_00_3b0a
+    call LinkReadRecordByte
     ld [$d169], a
-    call L_00_3b0a
+    call LinkReadRecordByte
     ld [$d167], a
-    call L_00_3b0a
+    call LinkReadRecordByte
     cp a, $ff
     jr z, .L_00_1c85
     cp a, $36
@@ -4403,21 +4403,21 @@ L_00_1b7b::
     call L_00_1445
 .L_00_1c85:
     ld b, $07
-    call L_00_3b72
+    call LinkDelayB
     call WaitLY145
     xor a, a
-    ld [$c518], a
+    ld [wLinkCmdByte], a
     ld [$c51e], a
     jp .L_00_1dde
 .L_00_1c97:
-    ld a, [$c517]
+    ld a, [wAreaSyncPending]
     or a, a
     jp z, .L_00_1dde
     xor a, a
-    ld [$c517], a
+    ld [wAreaSyncPending], a
     ldh [rBGP], a
     ldh [rOBP0], a
-    ld a, [$c537]
+    ld a, [wTransitionState]
     cp a, $06
     jr nz, .L_00_1d15
     ld a, [$d000]
@@ -4479,7 +4479,7 @@ L_00_1b7b::
     ld a, e
     ld [$d001], a
     xor a, a
-    ld [$c537], a
+    ld [wTransitionState], a
     ld a, $cd
     call QueueEventByte
 .L_00_1d15:
@@ -4492,7 +4492,7 @@ L_00_1b7b::
     dec c
     jr nz, .L_00_1d17
 .L_00_1d22:
-    call L_01_4ffa
+    call LinkDelay
     ld a, $fb
     call QueueEventByte
     call WaitEventQueueEmpty
@@ -4511,7 +4511,7 @@ L_00_1b7b::
     ld [hl-], a
     ld c, $00
     ld d, $00
-    call L_00_3afe
+    call LinkQueueBlock
     call WaitEventQueueEmpty
     ld hl, $d001
     pop af
@@ -4523,37 +4523,37 @@ L_00_1b7b::
     or a, b
     ldh [hBitBuffer], a
     ld h, $c6
-    call L_00_3afe
+    call LinkQueueBlock
     call WaitEventQueueEmpty
     ld hl, $c5b0
     ld c, $10
-    call L_00_3afe
+    call LinkQueueBlock
     ld hl, hSlotGfx
     ld c, $10
-    call L_00_3afe
+    call LinkQueueBlock
     ld hl, $c53b
     ld c, $01
-    call L_00_3afe
+    call LinkQueueBlock
     ld hl, $c580
     ld c, $10
-    call L_00_3afe
+    call LinkQueueBlock
     ld hl, $c539
     ld c, $01
-    call L_00_3afe
+    call LinkQueueBlock
     ld hl, hBitBuffer
     ld c, $01
-    call L_00_3afe
+    call LinkQueueBlock
     ld hl, wAreaId
     ld c, $01
-    call L_00_3afe
+    call LinkQueueBlock
     ld hl, $c55c
     ld c, $01
-    call L_00_3afe
+    call LinkQueueBlock
     call WaitEventQueueEmpty
     ld a, d
     call QueueEventByte
 .L_00_1da6:
-    call L_00_3b10
+    call LinkWaitSerialByte
     ld b, a
     and a, $f0
     cp a, $f0
@@ -4577,9 +4577,9 @@ L_00_1b7b::
     ld a, $40
     ldh [rSTAT], a
     xor a, a
-    ld [$c518], a
+    ld [wLinkCmdByte], a
 .L_00_1dd1:
-    ld a, [$c518]
+    ld a, [wLinkCmdByte]
     cp a, $08
     jr nz, .L_00_1dd1
     ld a, $e4
@@ -4605,11 +4605,11 @@ L_00_1b7b::
     ldh a, [$ff8d]
     bit 3, a
     jr z, .L_00_1e3b
-    call L_00_3b27
+    call LinkPauseAndShowPartner
     ld a, $ff
     ld [$c547], a
     call L_00_0f3a
-    call L_00_3b4b
+    call LinkResumeSerial
     ld a, [$c547]
     cp a, $35
     jr nz, .L_00_1e1e
@@ -4639,20 +4639,20 @@ L_00_1e3f::
     ld a, [wTwoPlayer]
     or a, a
     jr nz, L_00_1e61
-    ld a, [$c7ea]
+    ld a, [wSfxMute]
     xor a, $01
     push af
     ld a, $25
     jr nz, .L_00_1e54
-    ld a, [$d1f5]
+    ld a, [wSfxQueuedId]
 .L_00_1e54:
     push af
     xor a, a
-    ld [$c7ea], a
+    ld [wSfxMute], a
     pop af
     call PlaySfx
     pop af
-    ld [$c7ea], a
+    ld [wSfxMute], a
 L_00_1e61::
     ldh a, [$ff8c]
     bit 1, a
@@ -4855,7 +4855,7 @@ L_00_1f5f::
     add a, h
     ldh [rSCY], a
     ld a, $1c
-    call L_00_043d
+    call PlayMusicLinked
 L_00_1fe7::
     xor a, a
     ldh [rBGP], a
@@ -4880,7 +4880,7 @@ L_00_1fe7::
     jp QueueEventByte
 L_00_2012::
     ld a, $1c
-    call L_00_043d
+    call PlayMusicLinked
 L_00_2017::
     ld a, c
     and a, $0f
@@ -4903,7 +4903,7 @@ L_00_2039::
     ld a, [$d13d]
     or a, a
     jp nz, L_00_1f5f
-    ld a, [$c537]
+    ld a, [wTransitionState]
     rrca
     ret c
     ld b, $00
@@ -4920,7 +4920,7 @@ L_00_2039::
     ldh a, [$ff8c]
     and a, $f0
     jr z, .L_00_2063
-    ld [$c533], a
+    ld [wActivePlayer], a
 .L_00_2063:
     ldh a, [hPlayerCell]
     ld [$c523], a
@@ -4985,7 +4985,7 @@ L_00_2039::
     ld a, b
     ld c, $00
     ld d, c
-    ld [$c51d], a
+    ld [wScrollDir], a
     rla
     jr nc, .L_00_20da
     ldh a, [rSCY]
@@ -5110,7 +5110,7 @@ L_00_2039::
     ld a, e
     ldh [rSCX], a
     xor a, a
-    ld [$c51d], a
+    ld [wScrollDir], a
 .L_00_21a3:
     call UpdatePlayerCell
     ld c, a
@@ -5176,11 +5176,11 @@ L_00_2039::
     ldh [$ff96], a
     call L_00_2996
     jr z, .L_00_21b3
-    call L_00_08c1
+    call LinkQueueCreatureMove
     ld a, [$c548]
     or a, a
     jr z, .L_00_221f
-    call L_00_08c1
+    call LinkQueueCreatureMove
 .L_00_221f:
     ld a, [$c505]
     and a, $f0
@@ -5203,11 +5203,11 @@ L_00_2039::
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_225b
-    ld a, [$c537]
+    ld a, [wTransitionState]
     cp a, $06
     jr nz, .L_00_225b
     xor a, a
-    ld [$c537], a
+    ld [wTransitionState], a
     ld a, $f3
     call QueueEventByte
 .L_00_225b:
@@ -5232,7 +5232,7 @@ L_00_2039::
     ld a, [$c524]
     cp a, l
     jr z, .L_00_229e
-    ld a, [$c537]
+    ld a, [wTransitionState]
     cp a, $82
     ld a, l
     jr z, .L_00_229e
@@ -5262,7 +5262,7 @@ L_00_22a3::
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_22ca
-    ld a, [$c537]
+    ld a, [wTransitionState]
     rrca
     jr nc, .L_00_22c7
     call L_00_3fdc
@@ -5404,23 +5404,23 @@ L_00_22a3::
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_23d1
-    ld a, [$d16d]
+    ld a, [wPartnerStartX]
     or a, a
     jr z, .L_00_23bd
     cp a, $0f
     jr nz, .L_00_23c2
 .L_00_23bd:
     xor a, $0f
-    ld [$d16d], a
+    ld [wPartnerStartX], a
 .L_00_23c2:
-    ld a, [$d16e]
+    ld a, [wPartnerStartY]
     or a, a
     jr z, .L_00_23cc
     cp a, $0f
     jr nz, .L_00_23d1
 .L_00_23cc:
     xor a, $0f
-    ld [$d16e], a
+    ld [wPartnerStartY], a
 .L_00_23d1:
     call ClearSprites
     call EnterArea
@@ -5455,7 +5455,7 @@ L_00_22a3::
     ld a, [$c7d3]
     or a, a
     jr z, .L_00_241f
-    ld a, [$d1f5]
+    ld a, [wSfxQueuedId]
     cp a, $24
     call z, PlaySfx20
 .L_00_241f:
@@ -5506,7 +5506,7 @@ SplitAreaPairs::  ; copy A (cell; value) pairs from HL: bit 7 of the value clear
 EnterArea::  ; load the area wAreaId of set wAreaSet (or the two-player set) and set up its map
     call L_00_3eb6
     call UpdatePlayerCell
-    call StepLfsr
+    call Random
     ld [$c7e2], a
     ld a, [wTwoPlayer]
     or a, a
@@ -5517,7 +5517,7 @@ EnterArea::  ; load the area wAreaId of set wAreaSet (or the two-player set) and
 .L_00_246b:
     ld a, $ff
     ld [$c524], a
-    ld [$c517], a
+    ld [wAreaSyncPending], a
     ld hl, $d300
     xor a, a
     ld c, a
@@ -5683,11 +5683,11 @@ EnterArea::  ; load the area wAreaId of set wAreaSet (or the two-player set) and
     xor a, a
     ld [$c7e1], a
     ld hl, $d000
-    ld a, [$d16d]
+    ld a, [wPartnerStartX]
     ld d, a
-    ld a, [$d16e]
+    ld a, [wPartnerStartY]
     ld e, a
-    ld a, [$c537]
+    ld a, [wTransitionState]
     or a, a
     jr z, .L_00_25e6
     cp a, $82
@@ -5715,7 +5715,7 @@ EnterArea::  ; load the area wAreaId of set wAreaSet (or the two-player set) and
     sub a, $40
     ldh [rSCY], a
 .L_00_25be:
-    ld a, [$c537]
+    ld a, [wTransitionState]
     cp a, $01
     jr nz, .L_00_25c8
     ld [$c7e1], a
@@ -5725,13 +5725,13 @@ EnterArea::  ; load the area wAreaId of set wAreaSet (or the two-player set) and
     or a, d
     ld b, a
     ld a, $06
-    ld [$c537], a
+    ld [wTransitionState], a
     call UpdatePlayerCell
     ldh a, [hPlayerCell]
     cp a, b
     jr z, .L_00_25e6
     xor a, a
-    ld [$c537], a
+    ld [wTransitionState], a
     ld [$c7e1], a
     ld a, $f3
     call QueueEventByte
@@ -5955,7 +5955,7 @@ EnterArea::  ; load the area wAreaId of set wAreaSet (or the two-player set) and
     cp a, $ff
     jr nz, .L_00_274b
 .L_00_273e:
-    call StepLfsr
+    call Random
     ld e, a
     ld d, $c6
     ld a, [de]
@@ -6441,14 +6441,14 @@ L_00_2996::
     jr .L_00_2a0d
 .L_00_2a00:
     ld a, [hl]
-    call L_00_3f56
+    call LinkQueueRemoveItem
     ld a, $ff
     ld [hl], a
     push bc
     call L_00_04c1
     ld a, $1a
 .L_00_2a0d:
-    call L_00_043d
+    call PlayMusicLinked
     pop bc
     push bc
     ld l, c
@@ -6537,7 +6537,7 @@ L_00_2996::
     pop af
     jr z, .L_00_2ae6
     ld a, $12
-    call L_00_043d
+    call PlayMusicLinked
     ld a, c
     ld [$c541], a
     ld a, [bc]
@@ -6609,7 +6609,7 @@ L_00_2afd::
     ld a, [wRecordsSwapped]
     or a, a
     jr z, .L_00_2b16
-    ld a, [$c537]
+    ld a, [wTransitionState]
     rrca
     jr c, .L_00_2b16
     ld a, [$c529]
@@ -6620,7 +6620,7 @@ L_00_2afd::
     jr z, .L_00_2b78
 .L_00_2b16:
     ld hl, $d001
-    ld a, [$c537]
+    ld a, [wTransitionState]
     bit 1, a
     jr z, .L_00_2b22
     ld l, $11
@@ -6776,7 +6776,7 @@ L_00_2bd5::
     ldh [rOBP0], a
     call WaitLY145
     call $ff80
-    call L_00_1a25
+    call LongDelay
     call LcdOff
     ld a, $e4
     ldh [rBGP], a
@@ -6972,13 +6972,13 @@ L_00_2d0b::
     jp SwapPlayerAndPartner
 L_00_2d23::
     ld b, $00
-    ld a, [$c533]
+    ld a, [wActivePlayer]
     push af
     ld a, [$c559]
-    ld [$c533], a
+    ld [wActivePlayer], a
     call L_00_2d37
     pop af
-    ld [$c533], a
+    ld [wActivePlayer], a
     ret
 L_00_2d37::
     ld a, [hl]
@@ -7037,7 +7037,7 @@ L_00_2d37::
     ld l, a
     ld h, $d1
     ld a, c
-    call L_00_3f56
+    call LinkQueueRemoveItem
     ld a, $ff
     ld [hl], a
     push bc
@@ -7046,11 +7046,11 @@ L_00_2d37::
     jr .L_00_2daa
 .L_00_2da3:
     ld a, c
-    call L_00_3f56
+    call LinkQueueRemoveItem
     ld a, $ff
     ld [hl], a
 .L_00_2daa:
-    ld a, [$c533]
+    ld a, [wActivePlayer]
     ld e, a
     ld a, $80
     bit 7, e
@@ -7066,7 +7066,7 @@ L_00_2d37::
     jr nz, .L_00_2dc4
     ld a, e
 .L_00_2dc4:
-    ld [$c533], a
+    ld [wActivePlayer], a
     ld a, [$c55e]
     or a, a
     jr z, .L_00_2dd7
@@ -7104,7 +7104,7 @@ L_00_2dd8::
     cp a, $05
     jr nz, .L_00_2e13
     ld hl, $48e0
-    ld de, $4000
+    ld de, TwoPlayerMainLoop
     ld a, $08
     jr .L_00_2e65
 .L_00_2e13:
@@ -7123,7 +7123,7 @@ L_00_2dd8::
     ld e, $05
 .L_00_2e2d:
     ld hl, $3880
-    call StepLfsr
+    call Random
     and a, $30
     add a, $10
     ld d, a
@@ -7259,7 +7259,7 @@ L_00_2dd8::
     ld a, e
     and a, $0f
     ld e, a
-    ld a, [$c533]
+    ld a, [wActivePlayer]
     ld c, a
     and a, $f0
     ret z
@@ -7406,7 +7406,7 @@ L_00_2dd8::
     ld a, [$c534]
     ld [de], a
     pop de
-    call L_00_3bcc
+    call LinkQueueCreatureSpawn
     ld l, e
     ld a, [$c504]
     ld b, a
@@ -7426,14 +7426,14 @@ L_00_2dd8::
     push de
     ld a, [$c543]
     cp a, $ff
-    call nz, L_00_043d
+    call nz, PlayMusicLinked
     call L_00_13e8
     call L_00_1926
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_3042
     ld b, $ff
-    ld a, [$c533]
+    ld a, [wActivePlayer]
     or a, $08
 .L_00_3031:
     inc b
@@ -7783,7 +7783,7 @@ L_00_30cc::
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_321c
-    ld a, [$c537]
+    ld a, [wTransitionState]
     rrca
     jr c, .L_00_31ef
 .L_00_321c:
@@ -7850,7 +7850,7 @@ L_00_30cc::
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_3280
-    ld a, [$c537]
+    ld a, [wTransitionState]
     and a, $02
     jr z, .L_00_3280
     ld a, e
@@ -7981,7 +7981,7 @@ L_00_30cc::
     jr z, .L_00_3371
     swap a
     ld b, a
-    call StepLfsr
+    call Random
     and a, b
     jr nz, .L_00_3371
     ld b, $09
@@ -8125,15 +8125,15 @@ L_00_342b::
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_3460
-    ld a, [$c537]
+    ld a, [wTransitionState]
     and a, $02
     ld [$c50a], a
     ld a, $81
     call L_00_3aa8
-    call L_00_3b27
+    call LinkPauseAndShowPartner
     xor a, a
     call ShowTalkRecord
-    call L_00_3b4b
+    call LinkResumeSerial
     call L_01_50c3
     ld a, [$c7dc]
     inc a
@@ -8286,7 +8286,7 @@ L_00_3518::
     ld [rROMB], a
     jp L_03_6ef1
 .L_00_3562:
-    ld a, [$c537]
+    ld a, [wTransitionState]
     and a, $01
     ld [$c50a], a
     call nz, L_00_3fdc
@@ -8494,7 +8494,7 @@ L_00_364e::
     ld [de], a
     ret
 L_00_367b::
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $81
     jr z, .L_00_3693
     ld a, [wDmaInhibit]
@@ -8747,7 +8747,7 @@ L_00_37c7::
     ld a, [wTwoPlayer]
     inc a
     ret nz
-    ld a, [$c537]
+    ld a, [wTransitionState]
     bit 1, a
     ret nz
     ld a, $7f
@@ -8822,7 +8822,7 @@ L_00_3804::
     push de
     or a, b
     ld b, a
-    ld a, [$c518]
+    ld a, [wLinkCmdByte]
     ld c, a
     and a, $f0
     cp a, $c0
@@ -8958,7 +8958,7 @@ L_00_3880::
     swap a
     or a, d
     ld c, a
-    ld a, [$c537]
+    ld a, [wTransitionState]
     rrca
     jr c, .L_00_391f
     ldh a, [hPlayerCell]
@@ -8992,7 +8992,7 @@ L_00_3880::
     swap a
     or a, d
     ld d, a
-    ld a, [$c537]
+    ld a, [wTransitionState]
     rrca
     jr c, .L_00_394e
     ldh a, [hPlayerCell]
@@ -9066,7 +9066,7 @@ L_00_3880::
     jr nz, .L_00_39f5
     ld l, a
     call L_00_3a90
-    ld a, [$c537]
+    ld a, [wTransitionState]
     cp a, $81
     ld a, l
     jr z, .L_00_39ce
@@ -9185,12 +9185,12 @@ L_00_3a90::
     ld [$d12e], a
     ret
 L_00_3a9d::
-    ld [$c537], a
+    ld [wTransitionState], a
     call L_01_514a
     ld a, $f4
     jp QueueEventByte
 L_00_3aa8::
-    ld [$c537], a
+    ld [wTransitionState], a
     push af
     ldh a, [rSCX]
     ld [$c7dd], a
@@ -9232,7 +9232,7 @@ L_00_3ac7::
 WaitEventQueueEmpty::  ; spin until the event queue is drained ($c51a == $c519); returns at once if $c53e is non-zero
     ld hl, wEventQueueRead
 .L_00_3af3:
-    ld a, [$c53e]
+    ld a, [wLinkInhibit]
     or a, a
     ret nz
     dec l
@@ -9240,39 +9240,39 @@ WaitEventQueueEmpty::  ; spin until the event queue is drained ($c51a == $c519);
     cp a, [hl]
     jr nz, .L_00_3af3
     ret
-L_00_3afe::
+LinkQueueBlock::  ; queue C bytes from [HL] with rolling checksum D (TX side of LinkReceiveBlock)
     ld a, [hl+]
     call QueueEventByte
     rlc d
     add a, d
     ld d, a
     dec c
-    jr nz, L_00_3afe
+    jr nz, LinkQueueBlock
     ret
-L_00_3b0a::
-    call L_00_3b10
+LinkReadRecordByte::  ; LinkWaitSerialByte then xor $80 (decode a record byte)
+    call LinkWaitSerialByte
     xor a, $80
     ret
-L_00_3b10::
+LinkWaitSerialByte::  ; master: poll rLYC change / wLinkRxByte!=$ff
     ldh a, [rLYC]
     ld b, a
     ld a, $ff
-    ld [$c514], a
+    ld [wLinkRxByte], a
 .L_00_3b18:
     ldh a, [rLYC]
     cp a, b
     jr nz, .L_00_3b23
-    ld a, [$c514]
+    ld a, [wLinkRxByte]
     inc a
     jr z, .L_00_3b18
 .L_00_3b23:
-    ld a, [$c514]
+    ld a, [wLinkRxByte]
     ret
-L_00_3b27::
+LinkPauseAndShowPartner::  ; 2P master: queue $F8 twice
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_00_3b48
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $81
     jr nz, .L_00_3b48
     ld a, $f8
@@ -9285,29 +9285,29 @@ L_00_3b27::
     call Delay256
 .L_00_3b48:
     jp L_00_01b5
-L_00_3b4b::
+LinkResumeSerial::  ; 2P master: restore STAT=$40 and send two $F7 idle bytes to release the partner
     ld a, [wTwoPlayer]
     or a, a
     ret z
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $81
     ret nz
     ld a, $40
     ldh [rSTAT], a
-    call L_01_4ffa
+    call LinkDelay
     ld a, $f7
     call QueueEventByte
     call WaitEventQueueEmpty
-    call L_00_3b70
+    call LinkDelay16
     ld a, $f7
     call QueueEventByte
     call WaitEventQueueEmpty
-L_00_3b70::
+LinkDelay16::  ; B=$10 then LinkDelayB
     ld b, $10
-L_00_3b72::
-    call L_01_4ffa
+LinkDelayB::  ; B x LinkDelay busy-wait
+    call LinkDelay
     dec b
-    jr nz, L_00_3b72
+    jr nz, LinkDelayB
     ret
 L_00_3b79::
     ld a, [$c7e5]
@@ -9364,8 +9364,8 @@ L_00_3bb7::
     ret nz
 .L_00_3bc8:
     ld a, e
-    jp L_00_043d
-L_00_3bcc::
+    jp PlayMusicLinked
+LinkQueueCreatureSpawn::  ; encode a $d3xx creature slot into a $B0|flags command + type/cell/flags bytes
     ld a, [wTwoPlayer]
     or a, a
     ret z
@@ -9483,7 +9483,7 @@ L_00_3c1e::
     call L_01_51bf
     ret z
     ld a, $21
-    call L_00_043d
+    call PlayMusicLinked
     ldh a, [$ff8c]
     ld b, a
     ld a, [$c525]
@@ -9540,7 +9540,7 @@ L_00_3cba::
     jr z, .L_00_3cd1
 .L_00_3ccc:
     ld a, $04
-    jp L_00_043d
+    jp PlayMusicLinked
 .L_00_3cd1:
     call L_01_51af
     jr z, .L_00_3ccc
@@ -9561,13 +9561,13 @@ L_00_3cf2::
     call L_01_51af
     jr nz, .L_00_3cfc
     ld a, $04
-    jp L_00_043d
+    jp PlayMusicLinked
 .L_00_3cfc:
     call L_00_3dac
     call L_00_13e8
     ld a, $17
     ld [$c53d], a
-    jp L_00_043d
+    jp PlayMusicLinked
 L_00_3d0a::
     ld hl, $c7c0
 .L_00_3d0d:
@@ -9575,7 +9575,7 @@ L_00_3d0a::
     or a, a
     ret z
     ld c, a
-    call StepLfsr
+    call Random
     cp a, $a4
     jr nz, .L_00_3d0d
     push hl
@@ -9593,7 +9593,7 @@ L_00_3d1f::
     jr nz, .L_00_3d35
 .L_00_3d30:
     ld a, $04
-    jp L_00_043d
+    jp PlayMusicLinked
 .L_00_3d35:
     ld a, c
     ld [$c55e], a
@@ -9603,7 +9603,7 @@ L_00_3d1f::
     call L_00_3d60
     call L_00_13e8
     ld a, $17
-    jp L_00_043d
+    jp PlayMusicLinked
 L_00_3d4c::
     ld a, [$c55e]
     or a, a
@@ -9630,7 +9630,7 @@ L_00_3d71::
     call L_01_51af
     jr nz, .L_00_3d7b
     ld a, $04
-    jp L_00_043d
+    jp PlayMusicLinked
 .L_00_3d7b:
     ld a, [wHpMax]
     ld c, a
@@ -9644,7 +9644,7 @@ L_00_3d71::
     call L_00_138b
     call L_00_13e8
     ld a, $17
-    jp L_00_043d
+    jp PlayMusicLinked
 L_00_3d96::
     call L_00_3dbb
     jr z, .L_00_3da2
@@ -9654,7 +9654,7 @@ L_00_3d96::
     jr z, .L_00_3da7
 .L_00_3da2:
     ld a, $04
-    jp L_00_043d
+    jp PlayMusicLinked
 .L_00_3da7:
     ld b, h
     ld c, l
@@ -9664,7 +9664,7 @@ L_00_3dac::
     ld l, a
     ld h, $d1
     ld a, [hl]
-    call L_00_3f56
+    call LinkQueueRemoveItem
     ld a, $ff
     ld [hl], a
     jp L_00_04c1
@@ -9678,7 +9678,7 @@ L_00_3dbb::
     and a, $0f
     ld c, a
     ld d, $10
-    ld a, [$c533]
+    ld a, [wActivePlayer]
     rlca
     jr nc, .L_00_3dd5
     ld a, c
@@ -9732,7 +9732,7 @@ L_00_3dfd::
     jr nz, .L_00_3e16
 .L_00_3e11:
     ld a, $04
-    jp L_00_043d
+    jp PlayMusicLinked
 .L_00_3e16:
     ld a, $02
     ld [$c7d2], a
@@ -9741,7 +9741,7 @@ L_00_3dfd::
     call z, L_00_3dac
     call L_00_13e8
     ld a, $17
-    jp L_00_043d
+    jp PlayMusicLinked
 L_00_3e29::
     ld a, [$c53c]
     ld l, a
@@ -9898,7 +9898,7 @@ L_00_3eb6::
     ld de, Entry
     jp L_00_3e46
 L_00_3f06::
-    ld a, [$c510]
+    ld a, [wLinkRole]
     cp a, $80
     jr nz, .L_00_3f15
     ld a, $36
@@ -9911,7 +9911,7 @@ L_00_3f06::
     jr z, .L_00_3f31
     ld a, $36
     ld [$c7e3], a
-    call L_00_3b4b
+    call LinkResumeSerial
     call PlaySfx25
     ld a, $03
     ld [rROMB], a
@@ -9921,7 +9921,7 @@ L_00_3f06::
     ld a, $22
     call PlaySfx
     ld a, $17
-    call L_00_043d
+    call PlayMusicLinked
     ld d, $00
     ld a, $77
     call SetPlayerCellAndCenter
@@ -9932,7 +9932,7 @@ L_00_3f06::
     xor a, a
     ld [wAreaSet], a
     jp L_00_22a3
-L_00_3f56::
+LinkQueueRemoveItem::  ; when records swapped queue $AC + item id so the partner removes it too
     push af
     ld a, [wRecordsSwapped]
     or a, a

@@ -23,8 +23,8 @@ citing routine names from `labels.csv`. Grows with each naming lane (PLAN-NAMING
 - **sure.** Two consumers: `StatHandler` (0:`$1A9F`, the STAT interrupt) sends the next byte over serial
   (`rSB`/`rSC` = `$81`), or `$F7` when the queue is empty; and the two-player loop 1:`$4000` dequeues and
   dispatches commands (`$FB` …). `WaitEventQueueEmpty` (0:`$3AF0`) spins until drained, unless `$C53E` ≠ 0.
-- **open.** Which producers run in one player: none of the 34 call sites ran in the one-player coverage,
-  so the queue looks like a two-player/link facility that one-player code never feeds.
+- **sure (B6).** All 34 producers are two-player/link-only: none ran in one-player coverage. The command
+  bytes they enqueue are the protocol table in `names/notes-b6.md` (33 commands, probed dispatch).
 
 ## Joypad
 
@@ -34,13 +34,13 @@ citing routine names from `labels.csv`. Grows with each naming lane (PLAN-NAMING
 - **open.** The exact edge/hold semantics of `$FF8C`/`$FF8D`/`$C525`: the main loop mixes scroll bits into
   `$FF8C`, so a probe of the flags alone is not enough. B4 to settle.
 
-## The shift register at $FF92
+## The random number generator
 
-- **sure.** `StepLfsr` (0:`$030F`) right-shifts the 32-bit value at `$FF92-$FF95` and adds `$0DD48BB4` on
-  carry; init seeds it `$93 $B7 $0D $D4`. A and flags are preserved.
-- **open.** No routine reads the state (searched every traced bank). 25 callers, many in the sound driver.
-  Either a reader hides in indirect accesses or the calls are timing padding. Do not call it "random"
-  until a reader is found.
+- **sure.** `Random` (0:`$030F`) right-shifts the 32-bit LFSR at `$FF92-$FF95`, adds `$0DD48BB4` on carry,
+  and **returns A = the pre-shift low byte** (it pushes AF after loading `$FF92`); flags are preserved.
+  Init seeds it `$93 $B7 $0D $D4`. The creature AI (bank 2, `$580B`+) masks the result (`and $3c`,
+  `and $03`) for random choices; the sound driver never calls it. (B3 resolved the earlier "no reader"
+  open question: the readers use the return value, not the memory.)
 
 ## Link cable and two-player (B6 expands)
 
@@ -57,15 +57,42 @@ citing routine names from `labels.csv`. Grows with each naming lane (PLAN-NAMING
   external-clock arm and deadlock); staggered boots exchange against SB=0 from the RX re-arm, not `$40`.
   Real hardware breaks the symmetry with boot-time jitter and both-internal-clock sampling. Coverage
   reaches the two-player code by forcing the negotiated state instead (`tools/coverage.py --scenarios`).
-- **sure.** After negotiation, 3:`$7210` exchanges `$F0`/`$F1`, flips the role bit on timeout, and compares
-  the two 64-byte player records (`$D100` vs `$D140`, 3:`$7AF3`) before the game starts.
-  `SwapPlayerAndPartner` (0:`$0965`) exchanges the records and flips `wRecordsSwapped` (`$C51C`).
+- **sure.** After negotiation, 3:`$7210` (`.NegotiateTwoPlayer` in the boot init) exchanges `$F0`/`$F1`,
+  flips the role bit on timeout, then both sides run `LinkExchangeRecordBytes` (3:`$7AF3`) to swap the
+  64-byte record (`$D100`↔`$D140`) and 3 initials (`$D183`↔`$D189`), ack `$F1`, and set start positions
+  by role. `SwapPlayerAndPartner` (0:`$0965`) exchanges the records and flips `wRecordsSwapped` (`$C51C`);
+  HP/MP/item/talk/music forwarding gates on it (the local HUD then shows the partner's character).
+- **sure (B6, probed dispatch).** The slave loop `TwoPlayerMainLoop` (1:`$4000`) dequeues command bytes and
+  dispatches 33 commands (`names/notes-b6.md` has the byte→meaning→producer→consumer table): `$FB` area
+  sync with checksum, `$FA`/`$40`/`$FC` movement/scroll, `$F9`/`$F6`/`$D0` tiles, `$F0`/`$F2` HP/MP,
+  `$80`/`$AF` music, `$AB`/`$B0` spawn, `$AC` remove item, `$A9`/`$AA`/`$AD`/`$AE`/`$CC` record exchange,
+  `$F3`/`$F4`/`$CD` transitions, `$F5` partner fallen, `$F8` wait screen. Range commands use `and` masks;
+  the `$E0` test leaves A masked, so `$D0/$A0/$90/$80` are ranges too. Unknown commands drain to a `0`.
+  Record bytes travel encoded (xor `$80`, escape `$4F`→`$4E`); `$CE` means "pause the serial clock" on the
+  master but "invoke a bank-2 sound routine" in the slave queue.
+- **sure.** Two-player areas load from bank 6 (`AreaLengthsTwoPlayer`); `EnterArea` sets
+  `wAreaSyncPending` and the master sends `$FB`; the visited-area bitmap lives at `$CD60+`.
 
-## Sound (B3 expands)
+## Sound (B3)
 
-- **sure.** Two bank-0 trampolines into bank 2: `PlayMusic` (0:`$042E` → 2:`$4010` → 2:`$4151`) and
-  `PlaySfx` (0:`$1A13` → 2:`$40D3`). The sfx driver keeps the current id in `$C88C` and a queued id in
-  `$D1F5` (`PlayQueuedSfx`, 0:`$1A06`); ids `$23`/`$25`/`$27` bypass the queue. `$C7EA` ≠ 0 mutes sfx.
+Bank 2 is two subsystems: the sound driver (`$4000-$4988`, 20 routines) and the creature AI
+(`$580B-$65AD`, B4's scope). Full detail in `names/notes-b3.md`; the shape:
+
+- **sure.** Entries: `PlayMusic` (0:`$042E`) → `PlayMusicSaveRegs` (2:`$4010`) → `StartMusic` (2:`$4151`);
+  `PlaySfx` (0:`$1A13`) → `StartSfx` (2:`$40D3`). Both look up `SoundIdTable` (2:`$4D24`, 41×9 bytes:
+  priority + 4 channel pointers); music checks per-channel priority (`hMusicPriority`), sfx queues the id
+  in `wSfxQueuedId` (ids `$23/$25/$27` bypass) and `wSfxMute` silences it.
+- **sure.** Per frame, 0:`$0720` (gated on `wSoundStatus`) calls `UpdateSound` (2:`$401A`): reset on bit 7,
+  start queued sfx/music, `TickChannelTimers` per active channel, then `UpdateSoundHardware` (2:`$4687`)
+  writes NR10-NR52 (probed: NR13=`$2C`, NR14=`$80` trigger).
+- **sure.** Three-level sequences: id table → pointer arrays (end marker `$FFXX`: `$80` loop, `$00-$7F`
+  chain) → opcode streams (`<$80` note + duration, `$80-$FE` command via the 2:`$4432` table, `$FF` end).
+  Commands: `$8n` note/noise control, `$9n` instrument, `$An` define instrument, `$Bn` direct frequency,
+  `$Cn` sub-commands (volume, bend, loops, call), `$Dn/$En` pitch bend. Channel state: `wMusicChannels`/
+  `wSfxChannels` (4×4 bytes), `wSoundPitchBlocks` (8×8), flags `wSoundChannelFlags`, durations
+  `hSoundNoteDuration`. `NoteFrequencyTable` 2:`$49B1` = 77 words (C2-E7).
+- **open.** `ApplyPitchBend` reads a bend pointer table at 2:`$4400` that is traced code (see
+  `docs/FINDINGS.md`); the `$C3` loop-forever reading and the vestigial NR51 shadow are unverified.
 
 ## Maps on screen (B2 expands)
 
