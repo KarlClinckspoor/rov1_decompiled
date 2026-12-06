@@ -9,7 +9,7 @@ L_01_4000::
     ldh [$ff8d], a
     ld a, [$c7e4]
     or a, a
-    call z, L_00_0153
+    call z, ReadJoypad
     ld a, [$c537]
     or a, a
     jr z, .L_01_402d
@@ -33,9 +33,9 @@ L_01_4000::
     xor a, a
     call L_01_46c8
 .L_01_4037:
-    ld a, [$c51a]
+    ld a, [wEventQueueRead]
     ld b, a
-    ld a, [$c519]
+    ld a, [wEventQueueWrite]
     sub a, b
     bit 7, a
     jr z, .L_01_4047
@@ -93,7 +93,7 @@ L_01_4000::
     jr z, .L_01_40d2
     call L_01_4ffa
     ld a, $f0
-    ld [$c53f], a
+    ld [wJoyTx], a
     call L_01_46aa
 .L_01_40c9:
     call L_01_467b
@@ -104,17 +104,17 @@ L_01_4000::
     call L_01_4ffa
     call L_01_4ffa
     ld a, $f1
-    ld [$c53f], a
+    ld [wJoyTx], a
     call L_01_46aa
     ld a, $f1
-    ld [$c53f], a
+    ld [wJoyTx], a
     call L_01_46aa
     xor a, a
-    ld [$c53f], a
+    ld [wJoyTx], a
     ld [$c553], a
     ldh a, [hBitBuffer]
     call L_01_46e7
-    call L_00_078f
+    call LcdOff
     ld hl, $d300
     ld c, a
 .L_01_40fb:
@@ -125,11 +125,11 @@ L_01_4000::
     ld a, [$c71f]
     and a, $0f
     ld [$c71f], a
-    call L_00_1595
+    call ClearSprites
     call DrawAreaMap
     call L_00_1557
     call L_00_1537
-    call L_00_1512
+    call RestoreMapAfterDialog
     ei
     xor a, a
     ldh [rSB], a
@@ -139,20 +139,20 @@ L_01_4000::
     ld [wDmaInhibit], a
     ld a, $e7
     ldh [rLCDC], a
-    ld hl, $cc00
+    ld hl, wEventQueue
     xor a, a
 .L_01_412c:
     ld [hl], a
     inc l
     jr nz, .L_01_412c
     di
-    ld a, [$c519]
-    ld [$c51a], a
+    ld a, [wEventQueueWrite]
+    ld [wEventQueueRead], a
     ei
     ld c, $10
 .L_01_413a:
     ld a, $08
-    ld [$c53f], a
+    ld [wJoyTx], a
     call L_01_46aa
     call L_01_4ffa
     dec c
@@ -176,9 +176,9 @@ L_01_4000::
     jr nz, .L_01_417d
     call L_01_467b
     call L_01_46e7
-    call L_00_09ed
+    call UpdatePlayerCell
     call L_01_4956
-    ldh a, [$ff91]
+    ldh a, [hPlayerCell]
     ld l, a
     ld h, $c6
     ld a, [hl]
@@ -262,7 +262,7 @@ L_01_4000::
     cp a, $f2
     jr nz, .L_01_421a
     call L_01_467b
-    ld [$d129], a
+    ld [wMp], a
     call L_00_13e8
     jr .L_01_41ae
 .L_01_421a:
@@ -278,7 +278,7 @@ L_01_4000::
     cp a, $f0
     jr nz, .L_01_4239
     call L_01_467b
-    ld [$d127], a
+    ld [wHp], a
     call L_00_138b
     jr .L_01_4227
 .L_01_4239:
@@ -321,7 +321,7 @@ L_01_4000::
 .L_01_427f:
     dec a
     jr nz, .L_01_428a
-    call L_00_126e
+    call ShowTalkRecord
     call L_01_50c3
     jr .L_01_429d
 .L_01_428a:
@@ -330,18 +330,18 @@ L_01_4000::
     ld a, [$c535]
     ldh [hBitBuffer], a
     ld a, [$c50b]
-    call L_00_126e
+    call ShowTalkRecord
     jr .L_01_429d
 .L_01_429a:
     call L_00_0f3a
 .L_01_429d:
-    ld de, $c53f
+    ld de, wJoyTx
     ld a, $cc
     ld [de], a
     call L_01_46aa
     ld c, $06
 .L_01_42a8:
-    call L_00_02ea
+    call WaitVBlank
     dec c
     jr nz, .L_01_42a8
     xor a, a
@@ -353,16 +353,16 @@ L_01_4000::
     call L_01_46a2
     ld a, [$d125]
     call L_01_46a2
-    ld hl, $d100
+    ld hl, wPlayerRecord
     ld c, $20
 .L_01_42c9:
     ld a, [hl+]
     call L_01_46a2
     dec c
     jr nz, .L_01_42c9
-    ld a, [$d129]
+    ld a, [wMp]
     call L_01_46a2
-    ld a, [$d127]
+    ld a, [wHp]
     call L_01_46a2
     ld a, [$c547]
     call L_01_46a2
@@ -376,7 +376,7 @@ L_01_4000::
     jr nz, .L_01_4306
     xor a, a
     ld [$c7ea], a
-    call L_00_1a11
+    call PlaySfx25
     ld a, $02
     ld [$c7ea], a
     call L_01_46c8
@@ -395,7 +395,7 @@ L_01_4000::
     jr nz, .L_01_433b
     call L_01_467b
     ld e, $20
-    ld hl, $d100
+    ld hl, wPlayerRecord
 .L_01_4322:
     cp a, [hl]
     jr z, .L_01_4333
@@ -440,7 +440,7 @@ L_01_4000::
     ld [$c7e3], a
     xor a, a
     ld [$c7ea], a
-    call L_00_1a11
+    call PlaySfx25
     ld a, $01
     ld [$c7ea], a
     jp L_00_0708
@@ -448,7 +448,7 @@ L_01_4000::
     cp a, $af
     jr nz, .L_01_4380
     call L_01_467b
-    call L_00_042d
+    call PlayMusicPreserveAf
     jr .L_01_4303
 .L_01_4380:
     cp a, $cf
@@ -738,7 +738,7 @@ L_01_4000::
     cp a, $d0
     jr nz, .L_01_454c
     call L_01_467b
-    ldh [$ff91], a
+    ldh [hPlayerCell], a
     ld a, b
     and a, $0f
     ld hl, $c5b0
@@ -746,7 +746,7 @@ L_01_4000::
     ld l, a
     ld e, $00
     call L_00_0c76
-    call L_00_09ed
+    call UpdatePlayerCell
     jr .L_01_4507
 .L_01_454c:
     cp a, $a0
@@ -755,7 +755,7 @@ L_01_4000::
     push af
     and a, $04
     push bc
-    call z, L_00_0965
+    call z, SwapPlayerAndPartner
     pop bc
     ld a, b
     ld b, $80
@@ -772,7 +772,7 @@ L_01_4000::
     call L_00_1926
     pop af
     and a, $04
-    call z, L_00_0965
+    call z, SwapPlayerAndPartner
     jr .L_01_4507
 .L_01_4575:
     cp a, $90
@@ -804,7 +804,7 @@ L_01_4000::
     inc a
     jr z, .L_01_45a6
     ld a, c
-    call L_00_042d
+    call PlayMusicPreserveAf
 .L_01_45a6:
     jp .L_01_4037
 .L_01_45a9:
@@ -931,7 +931,7 @@ L_01_4644::
     ld e, l
     dec e
     dec e
-    call L_00_0662
+    call Clear8Bytes
 .L_01_4671:
     ld a, l
     add a, $08
@@ -947,7 +947,7 @@ L_01_467b::
     pop hl
     ret
 L_01_4683::
-    ld hl, $c51a
+    ld hl, wEventQueueRead
     ld a, [hl-]
     cp a, [hl]
     ret z
@@ -984,7 +984,7 @@ L_01_46aa::
 .L_01_46ad:
     ld hl, RstReset
 .L_01_46b0:
-    ld a, [$c53f]
+    ld a, [wJoyTx]
     or a, a
     jr z, .L_01_46c5
     inc hl
@@ -1017,7 +1017,7 @@ L_01_46c8::
     ld a, $1e
     ld [$c7e4], a
     ld a, $cc
-    ld [$c53f], a
+    ld [wJoyTx], a
     jr L_01_46aa
 L_01_46e7::
     ld b, a
@@ -1836,18 +1836,18 @@ L_01_4a61::
     cp a, $70
     jr c, .L_01_4b61
     ld a, $cf
-    ld [$c53f], a
+    ld [wJoyTx], a
 .L_01_4b6c:
     ldh a, [rSTAT]
     and a, $03
     cp a, $01
     jr nz, .L_01_4b6c
     di
-    ld a, [$c53f]
+    ld a, [wJoyTx]
     or a, a
     jr z, .L_01_4b8b
     xor a, a
-    ld [$c53f], a
+    ld [wJoyTx], a
     ei
     jr .L_01_4b4d
 .L_01_4b82:
@@ -1860,6 +1860,7 @@ L_01_4a61::
     di
 .L_01_4b8c:
     jp $d800
+L_01_4b8f::
     ld a, [$c54e]
     ld l, a
     ld a, [$c54f]
@@ -2152,7 +2153,7 @@ L_01_4bab::
     ld [hl], a
     pop hl
     ld a, $02
-    call L_00_042d
+    call PlayMusicPreserveAf
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_01_4d47
@@ -2160,9 +2161,9 @@ L_01_4bab::
     cp a, $80
     jr z, .L_01_4d47
     ld a, $af
-    call L_00_064a
+    call QueueEventByte
     ld a, $02
-    call L_00_064a
+    call QueueEventByte
 .L_01_4d47:
     jp .L_01_4bae
 .L_01_4d4a:
@@ -2173,9 +2174,9 @@ L_01_4bab::
     cp a, $80
     jr z, .L_01_4d60
     ld a, $f1
-    call L_00_064a
+    call QueueEventByte
     ld a, l
-    call L_00_064a
+    call QueueEventByte
 .L_01_4d60:
     xor a, a
     ld [hl], a
@@ -2582,14 +2583,14 @@ DrawAreaMap::  ; draw wAreaMap into the BG map shadow $c100 and load the slot gr
     ld a, [hl]
     cp a, $19
     jr nz, .L_01_4f9a
-    call L_00_0680
+    call CellToBgAddress
     ld a, c
     ld [hl], a
     jr .L_01_4fc4
 .L_01_4f9a:
     cp a, $1b
     jr nz, .L_01_4fa8
-    call L_00_0680
+    call CellToBgAddress
     set 5, l
     ld a, c
     inc a
@@ -2598,7 +2599,7 @@ DrawAreaMap::  ; draw wAreaMap into the BG map shadow $c100 and load the slot gr
 .L_01_4fa8:
     cp a, $1a
     jr nz, .L_01_4fb6
-    call L_00_0680
+    call CellToBgAddress
     ld a, c
     xor a, $02
     inc l
@@ -2607,7 +2608,7 @@ DrawAreaMap::  ; draw wAreaMap into the BG map shadow $c100 and load the slot gr
 .L_01_4fb6:
     cp a, $1c
     jr nz, .L_01_4fc4
-    call L_00_0680
+    call CellToBgAddress
     ld a, c
     xor a, $02
     inc l
@@ -2661,7 +2662,7 @@ L_01_4ffa::
     push bc
     ld c, $10
 .L_01_4ffd:
-    call L_00_0739
+    call Delay256
     dec c
     jr nz, .L_01_4ffd
     pop bc
@@ -2794,7 +2795,7 @@ L_01_506a::
     ld [hl], a
     dec e
     dec e
-    call L_00_0662
+    call Clear8Bytes
 .L_01_50b1:
     ld a, l
     add a, $08
@@ -2806,7 +2807,7 @@ L_01_506a::
     call WaitLY145
     jp $ff80
 L_01_50c3::
-    call L_00_19e8
+    call RestoreHpMp
 L_01_50c6::
     ld a, $7c
     ld [$c002], a
@@ -2815,7 +2816,7 @@ L_01_50c6::
     xor a, a
     ld [$c003], a
     ld [$c007], a
-    ld hl, $d100
+    ld hl, wPlayerRecord
     ld c, $20
 .L_01_50dc:
     ld a, [hl]
@@ -2863,7 +2864,7 @@ L_01_5124::
     ld a, [hl+]
     cp a, b
     ret z
-    ld hl, $d100
+    ld hl, wPlayerRecord
     ld c, $20
 .L_01_5132:
     ld a, [hl+]
@@ -2957,18 +2958,18 @@ L_01_519d::
 L_01_51af::
     ld b, $08
 L_01_51b1::
-    ld a, [$d129]
+    ld a, [wMp]
     or a, a
     ret z
     sub a, b
     jr nc, .L_01_51ba
     xor a, a
 .L_01_51ba:
-    ld [$d129], a
+    ld [wMp], a
     inc a
     ret
 L_01_51bf::
-    ld a, [$c51c]
+    ld a, [wRecordsSwapped]
     or a, a
     jr z, .L_01_51d5
     ld a, [$c537]
@@ -3090,7 +3091,7 @@ L_01_5210::
     ld l, $00
 .L_01_5262:
     push hl
-    call L_00_0680
+    call CellToBgAddress
     ld a, [hl]
     srl a
     srl a
@@ -3117,7 +3118,7 @@ L_01_5210::
     jr nz, .L_01_5262
     jr .L_01_522a
 L_01_528b::
-    call L_00_1595
+    call ClearSprites
     ld a, $f0
     ld [$c000], a
     ld [$c004], a
@@ -3139,11 +3140,11 @@ L_01_528b::
     ld [$c00e], a
     call WaitLY145
     call $ff80
-    ldh a, [$ff91]
+    ldh a, [hPlayerCell]
     ld l, a
     ld h, $0a
     call L_00_046f
-    ldh a, [$ff91]
+    ldh a, [hPlayerCell]
     ld b, a
     ld hl, rP1
     and a, $0f
@@ -3256,7 +3257,7 @@ L_01_528b::
     call L_00_1adf
     call L_00_167c
     call L_00_0696
-    call L_00_09ed
+    call UpdatePlayerCell
     pop hl
     xor a, a
     ldh [$ff90], a
@@ -3331,10 +3332,10 @@ L_01_528b::
     push bc
     push de
     ld l, e
-    ldh a, [$ff91]
+    ldh a, [hPlayerCell]
     cp a, e
     jr nz, .L_01_5403
-    call L_00_0680
+    call CellToBgAddress
     ld a, h
     sub a, $29
     ld h, a
@@ -3342,7 +3343,7 @@ L_01_528b::
     call PutMetatile
     jr .L_01_5406
 .L_01_5403:
-    call L_01_544e
+    call RedrawCell
 .L_01_5406:
     pop de
     pop bc
@@ -3378,17 +3379,17 @@ L_01_528b::
     or a, a
     ld a, $10
     jp z, .L_01_538d
-    ldh a, [$ff91]
+    ldh a, [hPlayerCell]
     ld l, a
-    call L_01_544e
+    call RedrawCell
     ld de, $c008
-    call L_00_0662
+    call Clear8Bytes
     ld a, $50
     ld [$c000], a
     ld [$c004], a
     ret
-L_01_544e::
-    call L_00_0680
+RedrawCell::  ; redraw one map cell: CellToBgAddress then the tile copy at 1:$546c (rov-dx single-cell redraw)
+    call CellToBgAddress
     ld e, l
     ld a, h
     sub a, $29
@@ -3415,7 +3416,7 @@ L_01_546c::
     ld [de], a
     ret
 L_01_5472::
-    call L_00_078f
+    call LcdOff
     ld hl, $9000
     ld de, $d800
     ld bc, $0400
@@ -3485,7 +3486,7 @@ L_01_5472::
     ldh [rLCDC], a
     call L_00_01b5
     call L_00_137c
-    call L_00_078f
+    call LcdOff
     ld de, $9000
     ld hl, $d800
     ld bc, $0400

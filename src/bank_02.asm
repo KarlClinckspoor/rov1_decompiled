@@ -9,7 +9,7 @@ L_02_4000::
     ldh [rLCDC], a
     ld c, $ff
 .L_02_4008:
-    call L_00_0739
+    call Delay256
     dec c
     jr nz, .L_02_4008
     jr z, L_02_4000
@@ -757,7 +757,10 @@ L_02_4440::
     ld h, [hl]
     ld l, a
     jp hl
-    INCBIN "assets/bank_02/4450.bin"
+    dw L_02_454f
+    dw L_02_455b
+    dw L_02_4571
+    INCBIN "assets/bank_02/4456.bin"
 L_02_4460::
     ld a, b
     and a, $0f
@@ -934,6 +937,7 @@ L_02_453b::
     inc hl
     ld [hl], d
     jp L_02_4299
+L_02_454f::
     ld a, [de]
     inc de
     ld [$c888], a
@@ -960,6 +964,7 @@ L_02_455b::
     inc hl
     ld [hl], d
     jp L_02_434a
+L_02_4571::
     xor a, a
     ldh [$ffc0], a
     ld a, [de]
@@ -1001,6 +1006,7 @@ L_02_455b::
     inc hl
     ld [hl], d
     jp L_02_434a
+L_02_45a8::
     ld a, c
     add a, $da
     ld l, a
@@ -1685,6 +1691,7 @@ L_02_584e::
     ld l, a
     jr nc, L_02_580e
     ret
+L_02_5856::
     call L_02_62ae
     jr z, .L_02_5866
     call L_02_62b5
@@ -1697,7 +1704,7 @@ L_02_584e::
 .L_02_5866:
     call L_02_6127
     jr nz, .L_02_5875
-    call L_00_030f
+    call StepLfsr
     and a, $3c
     jr nz, .L_02_5875
     call L_02_5fd2
@@ -1708,13 +1715,14 @@ L_02_584e::
     xor a, a
     ld [$c536], a
     jp L_02_62b5
+L_02_5884::
     call L_02_62ae
     jr z, .L_02_588c
     jp L_02_62b5
 .L_02_588c:
     call L_02_6127
     jr nz, .L_02_5898
-    call L_00_030f
+    call StepLfsr
     and a, $3c
     jr z, .L_02_589d
 .L_02_5898:
@@ -1723,16 +1731,17 @@ L_02_584e::
 .L_02_589d:
     call L_02_63a9
     jp L_02_62b5
+L_02_58a3::
     call L_02_62ae
     jr z, .L_02_58ab
     jp L_02_62b5
 .L_02_58ab:
-    call L_00_030f
+    call StepLfsr
     and a, $03
     jr nz, .L_02_5902
     push hl
 .L_02_58b3:
-    call L_00_030f
+    call StepLfsr
     ld e, a
     ld d, $c6
     ld a, [de]
@@ -1758,7 +1767,7 @@ L_02_584e::
     jr nz, .L_02_58d1
     ld a, $13
     push de
-    ld de, $042d
+    ld de, PlayMusicPreserveAf
     call L_00_060e
     pop de
     ld a, [wTwoPlayer]
@@ -1768,9 +1777,9 @@ L_02_584e::
     and a, $f0
     swap a
     or a, $80
-    call L_00_064a
+    call QueueEventByte
     ld a, $13
-    call L_00_064a
+    call QueueEventByte
 .L_02_58f5:
     dec l
     dec l
@@ -1787,6 +1796,7 @@ L_02_584e::
     call L_02_6489
     call L_02_63a9
     jp L_02_62b5
+L_02_590c::
     call L_02_62ae
     jr z, .L_02_5914
     jp L_02_62b5
@@ -1874,6 +1884,7 @@ L_02_584e::
     xor a, a
     ld [$c50e], a
     ret
+L_02_5985::
     call L_02_62ae
     jr z, .L_02_5995
     call L_02_62b5
@@ -1907,7 +1918,7 @@ L_02_584e::
     ld l, a
     ld a, $01
     ld [hl], a
-    ld hl, $d100
+    ld hl, wPlayerRecord
     ld c, $20
 .L_02_59bb:
     ld a, [hl+]
@@ -1930,7 +1941,7 @@ L_02_584e::
     ld [$d120], a
 .L_02_59d6:
     ld a, $03
-    ld de, $042d
+    ld de, PlayMusicPreserveAf
     call L_00_060e
     jp L_00_040f
 .L_02_59e1:
@@ -1946,20 +1957,21 @@ L_02_584e::
     call L_02_63a9
 .L_02_59f1:
     jp L_02_62b5
+L_02_59f4::
     call L_02_62ae
     jr z, .L_02_59fc
     jp L_02_62b5
 .L_02_59fc:
     call L_02_6127
     jr nz, .L_02_5a0b
-    call L_00_030f
+    call StepLfsr
     and a, $38
     jr nz, .L_02_5a0b
     jp L_02_5fd2
 .L_02_5a0b:
     ld a, $01
     ld [$c536], a
-    call L_00_030f
+    call StepLfsr
     and a, $01
     ld e, a
     call L_02_6239
@@ -1974,7 +1986,7 @@ L_02_5a25::
     jr z, .L_02_5a2d
     jp L_02_62b5
 .L_02_5a2d:
-    call L_00_030f
+    call StepLfsr
     and a, $38
     jr nz, .L_02_5a38
     xor a, a
@@ -1982,7 +1994,7 @@ L_02_5a25::
 .L_02_5a38:
     ld a, $01
     ld [$c536], a
-    call L_00_030f
+    call StepLfsr
     and a, $01
     ld e, a
     call L_02_6239
@@ -1992,6 +2004,7 @@ L_02_5a25::
     xor a, a
     ld [$c536], a
     jp L_02_62b5
+L_02_5a52::
     call L_02_62ae
     jr z, .L_02_5a5a
     jp L_02_62b5
@@ -2042,6 +2055,7 @@ L_02_5a25::
 .L_02_5a9d:
     call L_02_641f
     jp L_02_62b5
+L_02_5aa3::
     call L_02_62ae
     jr z, .L_02_5aab
     jp L_02_62b5
@@ -2095,6 +2109,7 @@ L_02_5a25::
 .L_02_5af6:
     call L_02_641f
     jp L_02_62b5
+L_02_5afc::
     call L_02_62ae
     jr z, .L_02_5b04
     jp L_02_62b5
@@ -2197,7 +2212,7 @@ L_02_5a25::
 .L_02_5b7b:
     ld a, $01
     ld [$c544], a
-    call L_00_030f
+    call StepLfsr
     and a, $10
     jr z, .L_02_5b8c
     call L_02_63a9
@@ -2209,6 +2224,7 @@ L_02_5a25::
     xor a, a
     ld [$c544], a
     jp L_02_62b5
+L_02_5b98::
     ld h, $d0
     sub a, $02
     ld l, a
@@ -2221,6 +2237,7 @@ L_02_5a25::
 .L_02_5baa:
     xor a, a
     jp L_02_6489
+L_02_5bae::
     ld h, $d0
     sub a, $02
     ld l, a
@@ -2233,6 +2250,7 @@ L_02_5a25::
 .L_02_5bc0:
     ld a, $01
     jp L_02_6489
+L_02_5bc5::
     call L_02_62ae
     jr z, .L_02_5bcd
     jp L_02_62b5
@@ -2251,7 +2269,7 @@ L_02_5a25::
     ld a, [hl]
     or a, a
     jr nz, .L_02_5bf3
-    ldh a, [$ff91]
+    ldh a, [hPlayerCell]
     cp a, l
     jr z, .L_02_5bf3
     ldh a, [$ff97]
@@ -2266,14 +2284,14 @@ L_02_5a25::
     pop hl
     call L_02_6127
     jr nz, .L_02_5c03
-    call L_00_030f
+    call StepLfsr
     and a, $30
     jr nz, .L_02_5c03
     jp L_02_5fd2
 .L_02_5c03:
     ld a, $1d
     ld [$c536], a
-    call L_00_030f
+    call StepLfsr
     bit 4, a
     jr nz, .L_02_5c17
     and a, $01
@@ -2286,6 +2304,7 @@ L_02_5a25::
     xor a, a
     ld [$c536], a
     jp L_02_62b5
+L_02_5c21::
     call L_02_62ae
     jr z, .L_02_5c29
     jp L_02_62b5
@@ -2300,7 +2319,7 @@ L_02_5a25::
     ld a, [hl]
     or a, a
     jr z, .L_02_5c43
-    call L_00_030f
+    call StepLfsr
     and a, $38
     jr z, .L_02_5c43
     pop hl
@@ -2341,6 +2360,7 @@ L_02_5a25::
 .L_02_5c6f:
     call L_02_641f
     jp L_02_62b5
+L_02_5c75::
     call L_02_62ae
     jr z, .L_02_5c7d
     jp L_02_62b5
@@ -2372,6 +2392,7 @@ L_02_5a25::
     call L_02_63a9
 .L_02_5ca8:
     jp L_02_62b5
+L_02_5cab::
     ld h, $d0
     ld d, h
     sub a, $02
@@ -2399,7 +2420,7 @@ L_02_5a25::
     or a, a
     jr z, L_02_5cd7
     ld a, $ce
-    call L_00_064a
+    call QueueEventByte
 L_02_5cd7::
     ld hl, $c580
     ld a, [$c539]
@@ -2427,7 +2448,7 @@ L_02_5cd7::
     ld de, $04d5
     jp L_00_060e
 L_02_5cfd::
-    call L_00_030f
+    call StepLfsr
     and a, $30
     jr nz, L_02_5d14
     call L_02_6127
@@ -2440,12 +2461,14 @@ L_02_5cfd::
     jp L_02_6489
 L_02_5d14::
     ret
+L_02_5d15::
     push af
     ld a, $02
-    jr .L_02_5d1c
+    jr L_02_5d1c
+L_02_5d1a::
     push af
     xor a, a
-.L_02_5d1c:
+L_02_5d1c::
     ld [$c535], a
     pop af
     call L_02_62ae
@@ -2454,7 +2477,7 @@ L_02_5d14::
 .L_02_5d28:
     call L_02_6127
     jr nz, .L_02_5d37
-    call L_00_030f
+    call StepLfsr
     and a, $7c
     ret nz
     xor a, a
@@ -2495,13 +2518,14 @@ L_02_5d14::
     pop hl
     call L_02_641f
     jp L_02_62b5
+L_02_5d6c::
     call L_02_62ae
     jr z, .L_02_5d74
     jp L_02_62b5
 .L_02_5d74:
     call L_02_6127
     jr nz, .L_02_5d83
-    call L_00_030f
+    call StepLfsr
     and a, $78
     ret nz
     xor a, a
@@ -2514,6 +2538,7 @@ L_02_5d14::
 .L_02_5d8d:
     call L_02_641f
     jp L_02_62b5
+L_02_5d93::
     push af
     ld a, $0b
     ld [$c50e], a
@@ -2531,7 +2556,7 @@ L_02_5da8::
 .L_02_5db0:
     call L_02_6127
     jr nz, .L_02_5dbd
-    call L_00_030f
+    call StepLfsr
     and a, $78
     ret nz
     jr .L_02_5dc7
@@ -2545,6 +2570,7 @@ L_02_5da8::
     ld [$c536], a
     ld [$c50e], a
     jp L_02_6489
+L_02_5dd1::
     ld e, $18
     jr .L_02_5ddb
     INCBIN "assets/bank_02/5dd5.bin"
@@ -2559,12 +2585,12 @@ L_02_5da8::
 .L_02_5de9:
     call L_02_6127
     jr nz, .L_02_5df7
-    call L_00_030f
+    call StepLfsr
     and a, $78
     ret nz
     jp L_02_5fd2
 .L_02_5df7:
-    call L_00_030f
+    call StepLfsr
     ld b, a
     ld a, [$c530]
     and a, b
@@ -2577,13 +2603,14 @@ L_02_5da8::
 .L_02_5e0b:
     call L_02_641f
     jp L_02_62b5
+L_02_5e11::
     call L_02_62ae
     jr z, .L_02_5e19
     jp L_02_62b5
 .L_02_5e19:
     call L_02_6127
     jr nz, .L_02_5e27
-    call L_00_030f
+    call StepLfsr
     and a, $38
     ret nz
     jp L_02_5fd2
@@ -2601,6 +2628,7 @@ L_02_5da8::
     ld [$c536], a
     ld [$c50e], a
     jp L_02_62b5
+L_02_5e46::
     call L_02_62ae
     jr z, .L_02_5e4e
     jp L_02_62b5
@@ -2621,7 +2649,7 @@ L_02_5da8::
     ld l, c
     call L_02_6127
     jr nz, .L_02_5e70
-    call L_00_030f
+    call StepLfsr
     and a, $38
     ret nz
     xor a, a
@@ -2646,13 +2674,14 @@ L_02_5da8::
     ld [$c536], a
     ld [$c50e], a
     jp L_02_62b5
+L_02_5e9b::
     call L_02_62ae
     jr z, .L_02_5ea3
     jp L_02_62b5
 .L_02_5ea3:
     call L_02_61ad
     jr nz, .L_02_5eb4
-    call L_00_030f
+    call StepLfsr
     and a, $78
     jr nz, .L_02_5eb3
     xor a, a
@@ -2667,6 +2696,7 @@ L_02_5da8::
 .L_02_5ebe:
     call L_02_641f
     jp L_02_62b5
+L_02_5ec4::
     ld h, $d0
     sub a, $02
     ld l, a
@@ -2679,6 +2709,7 @@ L_02_5da8::
 .L_02_5ed6:
     xor a, a
     jp L_02_6489
+L_02_5eda::
     ld h, $d0
     and a, $f0
     or a, $09
@@ -2707,6 +2738,7 @@ L_02_5da8::
     jp L_00_03c3
 .L_02_5eff:
     ret
+L_02_5f00::
     call L_02_62ae
     jr z, .L_02_5f08
     jp L_02_62b5
@@ -2842,7 +2874,7 @@ L_02_5fbf::
     ld de, $04ef
     call L_00_060e
     jr z, .L_02_5fd0
-    ldh a, [$ff91]
+    ldh a, [hPlayerCell]
     cp a, l
     jr z, .L_02_5fd0
     ldh a, [$ff97]
@@ -3010,10 +3042,10 @@ L_02_60a0::
     ld a, [$c55e]
     or a, a
     jr z, .L_02_60af
-    call L_00_030f
+    call StepLfsr
     jr .L_02_60b1
 .L_02_60af:
-    ldh a, [$ff91]
+    ldh a, [hPlayerCell]
 .L_02_60b1:
     ld c, a
     and a, $0f
@@ -3089,7 +3121,7 @@ L_02_60a0::
     cp a, e
     jr c, .L_02_6118
     jr nz, .L_02_6125
-    call L_00_030f
+    call StepLfsr
     and a, $10
     jr nz, .L_02_6125
 .L_02_6118:
@@ -3120,7 +3152,7 @@ L_02_6127::
     ld a, [$c537]
     rrca
     jr c, .L_02_6159
-    ldh a, [$ff91]
+    ldh a, [hPlayerCell]
     ld c, a
     sub a, b
     or a, a
@@ -3208,7 +3240,7 @@ L_02_61ad::
     ld a, [$c537]
     rrca
     jr c, .L_02_61ef
-    ldh a, [$ff91]
+    ldh a, [hPlayerCell]
     ld c, a
     sub a, b
     or a, a
@@ -3407,7 +3439,7 @@ L_02_62b5::
     set 4, b
 .L_02_62eb:
     ld a, b
-    call L_00_064a
+    call QueueEventByte
     dec l
     dec l
     dec l
@@ -3418,7 +3450,7 @@ L_02_62b5::
     inc l
     inc l
     inc l
-    call L_00_064a
+    call QueueEventByte
 L_02_62fd::
     push hl
     dec l
@@ -3540,7 +3572,7 @@ L_02_62fd::
     ld a, [$c510]
     cp a, $80
     ret z
-    ld a, [$c51c]
+    ld a, [wRecordsSwapped]
     or a, a
     ret nz
     ld a, [hl+]
@@ -3565,7 +3597,7 @@ L_02_62fd::
     ld l, a
     ld h, $c6
     ld a, [hl]
-    ld de, $15c3
+    ld de, ApplyTriggers
     call L_00_060e
     pop bc
     pop de
@@ -3576,7 +3608,7 @@ L_02_63a9::
     ld a, l
     and a, $f0
     ld l, a
-    call L_00_030f
+    call StepLfsr
     and a, $03
     ld c, a
     ld b, a
@@ -3806,7 +3838,7 @@ L_02_6489::
     ld a, [$c55e]
     or a, a
     jr z, .L_02_64e0
-    call L_00_030f
+    call StepLfsr
     jr .L_02_64e2
 .L_02_64e0:
     ldh a, [$ff97]
@@ -3861,7 +3893,7 @@ L_02_6489::
     jr c, .L_02_6521
     ld c, $40
 .L_02_6521:
-    ldh a, [$ff91]
+    ldh a, [hPlayerCell]
     push af
     ld a, [$c533]
     push af
@@ -3872,7 +3904,7 @@ L_02_6489::
     ld a, [hl-]
     swap a
     or a, c
-    ldh [$ff91], a
+    ldh [hPlayerCell], a
     ld a, l
     add a, $0a
     ld l, a
@@ -3887,7 +3919,7 @@ L_02_6489::
     pop af
     ld [$c533], a
     pop af
-    ldh [$ff91], a
+    ldh [hPlayerCell], a
     pop hl
     ret
 L_02_6552::
@@ -3958,6 +3990,42 @@ D_02_65ae::
     INCBIN "assets/bank_02/65ae.bin"
 D_02_65b7::
     INCBIN "assets/bank_02/65b7.bin"
+    dw L_02_5856
+    dw L_02_590c
+    dw L_02_58a3
+    dw L_02_5985
+    dw L_02_59f4
+    dw L_02_5a52
+    dw L_02_5afc
+    dw L_02_5b98
+    dw L_02_5bc5
+    dw L_02_5c21
+    dw L_02_5cab
+    dw L_02_5d1a
+    dw L_02_5d15
+    dw L_02_5d6c
+    dw L_02_5e9b
+    dw L_02_5ec4
+    dw L_02_5eda
+    dw L_02_5a25
+    dw L_02_5bae
+    dw L_02_5da8
+    dw L_02_5f00
+    dw L_02_5d93
+    dw L_02_5e11
+    dw L_02_5884
+    INCBIN "assets/bank_02/65eb.bin"
+    dw L_02_5c75
+    dw L_02_5aa3
+    dw L_02_5e46
+    dw L_02_6598
+    dw L_02_65a7
+    dw L_02_65a7
+    dw L_02_6598
+    dw L_02_65a7
+    dw L_02_65a7
+    dw L_02_65a7
+    INCBIN "assets/bank_02/6605.bin"
 D_02_6833::
     INCBIN "assets/bank_02/6833.bin"
 D_02_6b33::

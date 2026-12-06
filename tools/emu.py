@@ -438,42 +438,46 @@ class GB:
         return 16
 
     # ---- frame loop ----
+    def tick(self):
+        """One instruction with its cycle, serial and LCD timing (the body of run_frame)."""
+        if self.coverage is not None:
+            self.coverage.add((self.bank if self.pc >= 0x4000 and self.pc < 0x8000 else 0, self.pc))
+        if self.pc in self.breaks:
+            self.hits.append((self.frame, self.pc, self.a))
+        c = self.step()
+        self.cyc += c
+        self.line_cyc += c
+        if self.serial_t:
+            self.serial_t -= c
+            if self.serial_t <= 0:
+                self.serial_t = 0
+                pt = self.partner
+                if pt is not None and (pt.io[2] & 0x81) == 0x80:     # partner armed with the external clock
+                    self.io[1] = pt.io[1]
+                    pt.io[1] = self.serial_out
+                    pt.io[2] &= 0x7F
+                    pt.io[0x0F] |= 0x08
+                else:
+                    self.io[1] = 0xFF
+                self.io[2] &= 0x7F
+                self.io[0x0F] |= 0x08
+        if not self.io[0x40] & 0x80:                 # LCD off: LY stays 0, no VBlank
+            self.io[0x44] = 0
+            self.line_cyc = 0
+            return c
+        if self.line_cyc >= 456:
+            self.line_cyc -= 456
+            self.io[0x44] = (self.io[0x44] + 1) % 154
+            if self.io[0x44] == 144:
+                self.io[0x0F] |= 0x01
+        self.update_stat()
+        return c
+
     def run_frame(self):
         target = 70224
         t = 0
         while t < target:
-            if self.coverage is not None:
-                self.coverage.add((self.bank if self.pc >= 0x4000 and self.pc < 0x8000 else 0, self.pc))
-            if self.pc in self.breaks:
-                self.hits.append((self.frame, self.pc, self.a))
-            c = self.step()
-            t += c
-            self.cyc += c
-            self.line_cyc += c
-            if self.serial_t:
-                self.serial_t -= c
-                if self.serial_t <= 0:
-                    self.serial_t = 0
-                    pt = self.partner
-                    if pt is not None and (pt.io[2] & 0x81) == 0x80:     # partner armed with the external clock
-                        self.io[1] = pt.io[1]
-                        pt.io[1] = self.serial_out
-                        pt.io[2] &= 0x7F
-                        pt.io[0x0F] |= 0x08
-                    else:
-                        self.io[1] = 0xFF
-                    self.io[2] &= 0x7F
-                    self.io[0x0F] |= 0x08
-            if not self.io[0x40] & 0x80:                 # LCD off: LY stays 0, no VBlank
-                self.io[0x44] = 0
-                self.line_cyc = 0
-                continue
-            if self.line_cyc >= 456:
-                self.line_cyc -= 456
-                self.io[0x44] = (self.io[0x44] + 1) % 154
-                if self.io[0x44] == 144:
-                    self.io[0x0F] |= 0x01
-            self.update_stat()
+            t += self.tick()
         self.frame += 1
 
     def update_stat(self):

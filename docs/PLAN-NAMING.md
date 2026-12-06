@@ -4,6 +4,12 @@ Written 2026-12-05. The card (`docs/progress.svg`, `tools/progress.py`) turns a 
 name instead of the tracer's `L_bb_aaaa`. Today 19 of 412 routines are named. This plan gets the other 393 named,
 with names that are true. Nothing here has been started, and no workers have been issued.
 
+**Revised 2026-12-06.** Phase A is done (xref, probe, NAMING.md, the honest card, coverage scenarios) and B1 named
+the core bank-0 utilities: 55 of **446** routines are named. The total grew from 412 to 446 because a tracer bug
+hid routines that coverage traced before `orphan_scan` ran (dispatch-table entries, mostly bank 2): they had no
+label at all. Fixed in `tools/gb_dis.py`; the per-bank counts in §2 are therefore lower bounds, bank 2 especially.
+Phase B runs as five parallel proposal lanes (B2–B6, `docs/BRIEF-naming.md`); the integrator applies and reviews.
+
 ## 1. What "done" means
 
 A routine counts as done when:

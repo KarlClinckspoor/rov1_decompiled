@@ -71,6 +71,119 @@ def visit(start, todo, walk, seed):
     return cov, reads
 
 
+def force_call(g, bank, addr):
+    """Call a routine from the main loop's halt (as tools/probe.py --force). The caller keeps playing.
+    Used for screens the normal route never reaches (ending, two-player-only screens)."""
+    for _ in range(200000):
+        g.tick()
+        if g.halted:
+            break
+    g.halted = False
+    g.push(g.pc)
+    g.pc = addr
+    if addr >= 0x4000:
+        g.bank = bank
+
+
+def scenarios(start, walk, seed):
+    """States the area walk never reaches: title variants, menus, shops, death, ending, save, two-player.
+    Each starts from a copy of the overworld state (or a fresh boot for the title variants)."""
+    rng = random.Random(seed + 9000)
+    cov = set()
+    _play, _wander = globals()["play"], globals()["wander"]   # the safe wrappers below shadow these names
+
+    def play(g, steps):        # a forced state can crash: keep the coverage gathered so far
+        try:
+            _play(g, steps)
+        except RuntimeError as e:
+            print(f"  scenario crash: {e}", flush=True)
+
+    def wander(g, frames, rng=rng):
+        try:
+            _wander(g, frames, rng)
+        except RuntimeError as e:
+            print(f"  scenario crash: {e}", flush=True)
+
+    # title variants: every champion, every difficulty, initials cycled with a/b/up/down
+    for champ in range(4):
+        for diff in range(3):
+            g = GB(open(os.path.join(ROOT, "baserom.gb"), "rb").read())
+            g.coverage = set()
+            steps = [(700, None), (60, "start"), (60, None)]
+            steps += [(10, "left")] * champ + [(60, None)]
+            steps += [(60, "start"), (60, None)]
+            steps += [(6, "a"), (6, "b"), (6, "up"), (6, "down"), (60, None)]
+            steps += [(60, "start"), (60, None)]
+            steps += [(10, "up")] * diff + [(60, None)]
+            steps += [(60, "start"), (300, None), (60, "a"), (200, None)]
+            play(g, steps)
+            cov.update(g.coverage)
+            wander(g, 200, rng)
+            cov.update(g.coverage)
+
+    g = copy.deepcopy(start)
+    # menus: start and select screens, navigated and cancelled
+    for btn in ("start", "select"):
+        for nav in (("down", "a"), ("up", "a"), ("down", "down", "a"), ("a",), ("b",)):
+            g2 = copy.deepcopy(g)
+            g2.coverage = set()
+            play(g2, [(30, btn), (30, None)])
+            for k in nav:
+                play(g2, [(6, k), (20, None)])
+            play(g2, [(60, None), (6, "b"), (60, None), (6, "b"), (60, None)])
+            cov.update(g2.coverage)
+    # shops: walk around and talk (a) in every shop area
+    for flag, area in ((0, 0x1D), (0, 0x1E), (0, 0x20), (0, 0x21), (1, 0x0F), (1, 0x45)):
+        g2 = copy.deepcopy(start)
+        g2.coverage = set()
+        g2.wr(0xC561, area)
+        g2.wr(0xD13E, flag)
+        play(g2, [(40, "up"), (200, None)])
+        wander(g2, walk, rng)
+        cov.update(g2.coverage)
+    # death: low HP in a dungeon, wait to be killed, then the death screen and Lord British
+    g2 = copy.deepcopy(start)
+    g2.coverage = set()
+    g2.wr(0xC561, 0x18)
+    g2.wr(0xD13E, 0)
+    play(g2, [(40, "up"), (200, None)])
+    g2.wr(0xD127, 1)
+    play(g2, [(2500, None)])
+    wander(g2, 600, rng)
+    cov.update(g2.coverage)
+    # ending: all runes recovered, then the castle; and the ending screen forced directly
+    g2 = copy.deepcopy(start)
+    g2.coverage = set()
+    g2.wr(0xD135, 0xFF)
+    g2.wr(0xC561, 0x00)
+    play(g2, [(40, "up"), (200, None)])
+    wander(g2, walk, rng)
+    cov.update(g2.coverage)
+    g2 = copy.deepcopy(start)
+    g2.coverage = set()
+    force_call(g2, 7, 0x4A2A)
+    wander(g2, 900, rng)
+    cov.update(g2.coverage)
+    # two-player: the link handshake needs real-hardware timing jitter (see docs/HANDOFF.md), so force the
+    # negotiated state: wTwoPlayer=$80, role $C510=$81 (master), then enter the two-player main loop
+    g2 = copy.deepcopy(start)
+    g2.coverage = set()
+    g2.wr(0xC511, 0x80)
+    g2.wr(0xC510, 0x81)
+    g2.wr(0xC7EA, 0x80)
+    force_call(g2, 1, 0x4000)
+    wander(g2, 1500, rng)
+    cov.update(g2.coverage)
+    g2 = copy.deepcopy(start)
+    g2.coverage = set()
+    g2.wr(0xC511, 0x80)
+    g2.wr(0xC510, 0x80)
+    force_call(g2, 0, 0x14BD)
+    wander(g2, 600, rng)
+    cov.update(g2.coverage)
+    return cov
+
+
 def ranges(cells):
     out = []
     for b, a in sorted(cells):
@@ -88,6 +201,8 @@ def main():
     ap.add_argument("--walk", type=int, default=900)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    ap.add_argument("--scenarios", action="store_true",
+                    help="also play the title variants, menus, shops, death, ending and forced two-player states")
     a = ap.parse_args()
     rng = random.Random(a.seed)
     gb = GB(open(a.rom, "rb").read())
@@ -106,6 +221,10 @@ def main():
         for c, r in pool.starmap(visit, [(start, ch, a.walk, a.seed + i) for i, ch in enumerate(chunks)]):
             cov |= c
             reads |= r
+    if a.scenarios:
+        n0 = len(cov)
+        cov |= scenarios(start, a.walk, a.seed)
+        print(f"scenarios: +{len(cov) - n0} instruction starts")
     rom_cov = sorted((b, pc) for b, pc in cov if pc < 0x8000)
     with open(os.path.join(ROOT, "coverage.csv"), "w", newline="\n") as f:
         f.write("# bank,addr -- instruction starts executed in tools/emu.py by tools/coverage.py (addresses only)\nbank,addr\n")

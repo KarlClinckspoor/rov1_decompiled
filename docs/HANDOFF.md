@@ -1,7 +1,11 @@
 # Handoff: read this first
 
-**State (2026-12-04).**
+**State (2026-12-06).**
 - **Rebuild:** `make compare` rebuilds the ROM byte for byte with RGBDS 1.0.
+- **Naming:** Phase A of `docs/PLAN-NAMING.md` done; B1 core names applied (55 of 446 routines). Five proposal
+  lanes (B2–B6) run per `docs/BRIEF-naming.md`; they write `names/proposed-<lane>.csv` + `names/notes-<lane>.md`,
+  the integrator applies them to `labels.csv`/`src/constants.inc`, regenerates and reviews. `docs/ENGINE.md`
+  holds the proven engine facts; `docs/NAMING.md` the conventions.
 - **Maps:** every area map decodes from the ROM (`tools/rov_maps.py`), and the decoded cells match the game's own
   map buffer in the emulator.
 - **Editable data:** maps, talk text and the graphics sheets can be edited in `assets/` and rebuilt with `make`
@@ -22,7 +26,9 @@
 | `python3 -I tools/gb_dis.py --check` / `--write` | Trace and emit `src/`, `assets/`, `assets.txt`; round-trip check with the in-repo encoder |
 | `python3 -I tools/where.py 1:4ecd` | What the tracer made of an address, and the label that owns it |
 | `python3 -I tools/emu.py --frames N --press F:btn:H --shot N` | Headless emulator (MBC2), screenshots in `build/shots/` |
-| `python3 -I tools/coverage.py [--areas 18,119] [--walk F]` | Play every area and write `coverage.csv` (code that ran), used by gb_dis |
+| `python3 -I tools/coverage.py [--areas 18,119] [--walk F] [--scenarios]` | Play every area and write `coverage.csv` (code that ran), used by gb_dis; `--scenarios` adds title variants, menus, shops, death, ending and forced two-player states |
+| `python3 -I tools/xref.py [0:064a \| --ram d135 \| --order]` | Call graph and RAM cross-reference: callers, callees, RAM/IO reads and writes, source; work order leaves-first |
+| `python3 -I tools/probe.py 0:15c3 --area 0:19 --force --regs a=32` | Break at a routine's entry (or force-call it from the main loop's halt), run to its return, dump changed RAM/IO with writer PCs |
 | `python3 -I tools/rov_maps.py --png --json build/maps.json` | Decode and render all areas (`build/maps/`, not committed: game art) |
 | `python3 -I tools/rov_font.py --json build/font.json` | The text font as an ASCII atlas (`build/font.png`) and character map (FORMATS §8) |
 | `python3 -I tools/assets_build.py extract` / `build` / `check` | Editable data in `assets/`: maps as text, talk text, graphics as PNG; `make` rebuilds the pieces from them |
@@ -54,9 +60,11 @@ Inputs to the disassembler: `labels.csv` (names), `seeds.csv`, `ptables.csv`, `n
 
 ## Next steps
 
-1. Done: the full coverage run (12,144 instruction starts, all 188 areas) is folded in; only 30 traced bytes are also
-   read as data, all explained. Next: classify the
-   rest of banks 1–3 and 7.
+1. Done: the full coverage run (12,795 instruction starts: all 188 areas plus the scenarios) is folded in.
+   A tracer bug fixed on 2026-12-06: routines that coverage traced before `orphan_scan` ran (dispatch-table
+   entries, `jp hl` targets) got no label at all — 34 routines were invisible, mostly bank 2. The routine total
+   is 446, not 412. Next: integrate the B2–B6 lane proposals, review a sample of each against the code, then B7
+   (leftovers, dead code) and the audit.
 2. Done: the 5-byte records (triggers, §5), object types (§4), header bit 3 (picks the object tables). Open: slot
    bits 6/7.
 3. Done: overworld layout, area names (`areas.csv`), objects, talk texts (`docs/FORMATS.md` §4–7). Types `$48-$67`
@@ -78,4 +86,12 @@ Inputs to the disassembler: `labels.csv` (names), `seeds.csv`, `ptables.csv`, `n
 ## Loose ends
 
 - The two-player set (bank 6, 82 areas) has no place names in `areas.csv` yet.
-- `D_00_1adc`: 3 bytes between the VBlank handler and `jp EnterArea`, probably an untraced instruction.
+- `L_00_1adc` (was `D_00_1adc`): 3 bytes between the VBlank handler and `jp EnterArea`, now traced as code;
+   what they do is still open.
+- The link handshake cannot be reproduced in `tools/emu.py`: its serial model exchanges bytes only when exactly
+   one side uses the internal clock, so two emulated instances never negotiate (simultaneous boots deadlock in
+   the external-clock arm; staggered boots exchange against SB=0 from the RX re-arm). Real hardware breaks the
+   symmetry with boot jitter. Coverage forces the negotiated state instead; B6 reads the protocol statically.
+- `StepLfsr` (0:`$030F`) advances a 32-bit shift register at `$FF92-$FF95` that no routine reads (searched).
+   25 callers, many in the sound driver. Do not call it "random" until a reader is found.
+- The joypad edge/hold semantics of `$FF8C`/`$FF8D`/`$C525` are open: the main loop mixes scroll bits into `$FF8C`.

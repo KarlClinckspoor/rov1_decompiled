@@ -77,7 +77,8 @@ def classify():
             if not code:
                 data.append(dict(bank=bank, addr=addr, name=n, named=not m))
                 continue
-            status = 'matched' if not m else 'attempt' if (bank, addr) in done else 'open'
+            real = not m and not n.startswith(('Unk', 'Maybe'))   # a guess is not a name (PLAN-NAMING A5)
+            status = 'matched' if real else 'attempt' if (bank, addr) in done else 'open'
             rows.append(dict(bank=bank, addr=addr, name=n, status=status))
         flat += sorted(rows, key=lambda r: r['addr'])
     return flat, data
@@ -142,10 +143,28 @@ def svg(flat):
     return '\n'.join(out) + '\n'
 
 
+def lint():
+    """labels.csv: no duplicate names, every named row carries a comment (PLAN-NAMING A5)."""
+    problems, seen = [], {}
+    with open(os.path.join(ROOT, 'labels.csv'), newline='') as f:
+        for r in csv.DictReader(f):
+            name = r['name'].strip()
+            if name in seen:
+                problems.append(f"duplicate name {name} ({seen[name]} and {r['bank']}:{r['addr']})")
+            seen[name] = f"{r['bank']}:{r['addr']}"
+            if not (r.get('comment') or '').strip():
+                problems.append(f"{r['bank']}:{r['addr']} {name} has no comment")
+    return problems
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--check', action='store_true')
     args = ap.parse_args()
+    problems = lint()
+    if problems:
+        print('labels.csv lint:', *problems, sep='\n  ')
+        sys.exit(1)
     flat, data = classify()
     result = {}
     for bank in range(BANKS):

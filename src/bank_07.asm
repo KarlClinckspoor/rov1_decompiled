@@ -189,7 +189,7 @@ L_07_4000::
     ld a, [$c000]
     cp a, $a0
     jr nz, .L_07_4159
-    call L_00_078f
+    call LcdOff
     ld de, $9800
     ld hl, $da00
     ld bc, $0400
@@ -247,7 +247,7 @@ L_07_41e3::
     ld [$c521], a
     ldh a, [rSCY]
     ld [$c520], a
-    call L_00_078f
+    call LcdOff
     xor a, a
     ldh [rSCX], a
     ldh [rSCY], a
@@ -417,7 +417,7 @@ L_07_4276::
 .L_07_432d:
     push bc
     push de
-    call L_00_0153
+    call ReadJoypad
     pop de
     pop bc
     ldh a, [$ff8d]
@@ -501,7 +501,7 @@ L_07_43af::
     push bc
     ld hl, $c020
 .L_07_43b4:
-    call L_00_030f
+    call StepLfsr
     ld b, a
     and a, $03
     jr z, .L_07_43b4
@@ -720,7 +720,7 @@ L_07_4445::
     dec a
     ld [$c535], a
     jp z, .L_07_4594
-    call L_00_030f
+    call StepLfsr
     and a, $7f
     or a, $20
     ld c, a
@@ -729,23 +729,23 @@ L_07_4445::
 .L_07_4519:
     call L_07_45cd
     push bc
-    call L_00_0153
+    call ReadJoypad
     pop bc
     ldh a, [$ff8d]
     or a, a
     ret nz
     dec c
     jr nz, .L_07_4519
-    call L_00_030f
+    call StepLfsr
     and a, $03
     jr z, .L_07_455e
-    call L_00_030f
+    call StepLfsr
     and a, $01
     add a, $d8
     ld d, a
     ld e, $00
     call L_07_45f4
-    call L_00_030f
+    call StepLfsr
     and a, $07
     or a, $02
     ld c, a
@@ -764,17 +764,17 @@ L_07_4445::
     call L_07_45ac
     jr .L_07_4503
 .L_07_455e:
-    call L_00_030f
+    call StepLfsr
     and a, $10
     jr z, .L_07_4571
-    call L_00_030f
+    call StepLfsr
     and a, $07
     or a, $02
     ld c, a
     ld b, $00
     jr .L_07_4546
 .L_07_4571:
-    call L_00_030f
+    call StepLfsr
     and a, $07
     or a, $02
     ld c, a
@@ -858,6 +858,7 @@ L_07_45f4::
     jr nz, .L_07_45f7
     call L_07_45cd
     jp $ff80
+L_07_4602::
     ld a, d
     cp a, $07
     jr z, .L_07_4608
@@ -869,7 +870,7 @@ L_07_45f4::
     jr nz, .L_07_4614
     ld hl, D_07_7c89
 .L_07_4614:
-    call L_00_01c2
+    call PrintString
     ld a, $8f
     ldh [rLCDC], a
     call L_00_01b5
@@ -942,7 +943,7 @@ L_07_45f4::
 .L_07_46bc:
     ld c, $1e
     call L_00_184a
-    call L_00_078f
+    call LcdOff
     ld de, $8000
     ld hl, $d800
     ld bc, $0400
@@ -1184,7 +1185,7 @@ L_07_47d6::
     jr nz, .L_07_4844
     call L_07_4a1b
     ld hl, D_07_7cbf
-    call L_00_01c2
+    call PrintString
     ld a, $e7
     ldh [rLCDC], a
     call L_00_19f5
@@ -1227,7 +1228,7 @@ L_07_47d6::
     call L_07_491f
     ret nz
     call L_00_19f5
-    call L_00_078f
+    call LcdOff
     call L_07_4a1b
     xor a, a
     ldh [rSCY], a
@@ -1236,7 +1237,7 @@ L_07_48bb::
     push hl
     push de
     push bc
-    call L_00_0153
+    call ReadJoypad
     pop bc
     pop de
     pop hl
@@ -1258,7 +1259,7 @@ L_07_48c8::
     ld a, $20
     ldh [rWY], a
     pop hl
-    call L_00_01c2
+    call PrintString
     jp L_00_19f5
 L_07_48ee::
     ld de, $9b00
@@ -1484,12 +1485,12 @@ L_07_4a2a::
     ld a, $13
     ld [$c50d], a
     ld hl, D_07_7f5d
-    call L_00_01c2
+    call PrintString
     ld a, $81
     ldh [rLCDC], a
     call L_00_01b5
     call L_07_4b64
-    call L_00_078f
+    call LcdOff
     ld de, $9700
     ld hl, $8b10
     ld bc, $0010
@@ -1659,7 +1660,7 @@ L_07_4b90::
     call L_00_19f5
     jp $ff80
 L_07_4bab::
-    call L_00_078f
+    call LcdOff
     call L_07_4a1b
     call L_00_18b8
     call L_00_19f5
@@ -1705,7 +1706,7 @@ L_07_4bab::
     xor a, a
 .L_07_4bfe:
     push af
-    call L_00_078f
+    call LcdOff
     call L_07_4a1b
     pop af
     ret
@@ -1759,7 +1760,7 @@ L_07_4c54::
     ldh [rLCDC], a
     ld c, $ff
     call L_00_184a
-    call L_00_078f
+    call LcdOff
     call L_07_4a1b
     ld hl, D_07_7ebd
     call L_07_4c9a
@@ -1773,9 +1774,9 @@ L_07_4c54::
     ret
 L_07_4c9a::
     ld bc, $7e20
-    ld de, $cc00
+    ld de, wEventQueue
     call L_00_18db
-    jp L_00_01c2
+    jp PrintString
 D_07_4ca6::
     INCBIN "assets/bank_07/4ca6.bin"
 D_07_50c6::

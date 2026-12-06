@@ -82,7 +82,7 @@ L_03_6e90::
     jr z, .L_03_6ea4
     ld hl, D_03_7b9a
 .L_03_6ea4:
-    call L_00_01c2
+    call PrintString
     ld hl, $d1c2
     pop af
     jr nz, .L_03_6eb3
@@ -127,17 +127,17 @@ L_03_6e90::
     ret
 L_03_6ef1::
     ld a, $ae
-    call L_00_064a
+    call QueueEventByte
     ld c, $0c
     ld hl, $d180
 .L_03_6efb:
     ld a, [hl+]
     cpl
-    call L_00_064a
+    call QueueEventByte
     dec c
     jr nz, .L_03_6efb
     ld a, [$c7e3]
-    call L_00_064a
+    call QueueEventByte
 L_03_6f09::
     xor a, a
     ldh [rNR52], a
@@ -149,7 +149,7 @@ L_03_6f09::
     ldh [$ff96], a
     ld a, [$d133]
     ld [$c7eb], a
-    ld hl, $d100
+    ld hl, wPlayerRecord
     ld de, $d800
 .L_03_6f25:
     ld a, [hl+]
@@ -201,7 +201,7 @@ L_03_6f09::
     ld d, $fe
     call L_00_034a
     ld hl, D_03_7bb5
-    call L_00_01c2
+    call PrintString
     ld de, $9d06
     ld hl, $c5c6
     push hl
@@ -216,7 +216,7 @@ L_03_6f09::
 .L_03_6f9a:
     call L_03_78e4
     ld hl, D_03_7bb5
-    call L_00_01c2
+    call PrintString
     pop hl
     ld de, $9da6
     call L_03_78e4
@@ -338,7 +338,7 @@ L_03_7008::
     inc c
     dec b
     jr nz, .L_03_7074
-    ld hl, $ff92
+    ld hl, hLfsr0
     ld a, $93
     ld [hl+], a
     ld a, $b7
@@ -376,7 +376,7 @@ L_03_7008::
     call L_00_073e
     ld a, [wTwoPlayer]
     ld [$c7ea], a
-    call L_00_078f
+    call LcdOff
     di
     ld hl, $9800
     ld b, $08
@@ -482,7 +482,7 @@ L_03_7008::
 .L_03_71a8:
     call L_03_7555
 .L_03_71ab:
-    call L_00_078f
+    call LcdOff
     call L_03_6fc7
     ld de, $8680
     ld bc, $0180
@@ -528,7 +528,7 @@ L_03_7008::
     ld d, $ff
     call L_00_034a
     ld hl, D_03_7f22
-    call L_00_01c2
+    call PrintString
     ld a, $89
     ldh [rLCDC], a
 .L_03_7210:
@@ -605,8 +605,8 @@ L_03_7008::
     cp a, $f1
     jr nz, .L_03_7265
     ldh [rLY], a
-    ld hl, $d100
-    ld de, $d140
+    ld hl, wPlayerRecord
+    ld de, wPartnerRecord
     ld c, $40
     call L_03_7af3
     jr nz, .L_03_7280
@@ -659,7 +659,7 @@ L_03_7008::
     ld a, $e4
     ldh [rBGP], a
     call L_00_035e
-    call L_00_078f
+    call LcdOff
 .L_03_72ff:
     ld a, [$d12d]
     ld d, a
@@ -987,7 +987,7 @@ L_03_7515::
     ld d, $ff
     call L_00_034a
     ld hl, D_03_7b1f
-    call L_00_01c2
+    call PrintString
     ld a, $8f
     ldh [rLCDC], a
     call L_00_01b5
@@ -998,7 +998,7 @@ L_03_7515::
     ld [hl], a
     push hl
 .L_03_7535:
-    call L_00_0153
+    call ReadJoypad
     ldh a, [$ff8d]
     or a, a
     jr z, .L_03_7535
@@ -1044,12 +1044,12 @@ L_03_7555::
     ld [hl+], a
     ld [hl+], a
     ld c, $20
-    ld hl, $d140
+    ld hl, wPartnerRecord
 .L_03_758b:
     ld [hl+], a
     dec c
     jr nz, .L_03_758b
-    ld hl, $d100
+    ld hl, wPlayerRecord
     ld c, $1f
     dec a
 .L_03_7595:
@@ -1061,7 +1061,7 @@ L_03_7555::
     ld a, $36
     ld [$d11f], a
     ld a, $80
-    ld [$d140], a
+    ld [wPartnerRecord], a
     ld a, $02
     ld [$d12b], a
     ld a, $52
@@ -1134,11 +1134,11 @@ L_03_7555::
     ld a, d
     ld [$d122], a
     ld a, e
-    ld [$d128], a
-    ld [$d127], a
+    ld [wHpMax], a
+    ld [wHp], a
     ld a, b
-    ld [$d12a], a
-    ld [$d129], a
+    ld [wMpMax], a
+    ld [wMp], a
     ld a, c
     ld [$d132], a
     ld a, h
@@ -1153,7 +1153,7 @@ L_03_7555::
     ld d, $ff
     call L_00_034a
     ld hl, D_03_7b42
-    call L_00_01c2
+    call PrintString
     ld hl, $d183
     ld de, $9d0c
     ld c, $03
@@ -1170,7 +1170,7 @@ L_03_7555::
     push af
     call L_03_7793
     pop af
-    call L_00_0205
+    call PutCharTile
     inc l
     dec c
     jr nz, .L_03_767a
@@ -1197,7 +1197,7 @@ L_03_7555::
     push hl
     push de
     push bc
-    call L_00_0153
+    call ReadJoypad
     pop bc
     pop de
     pop hl
@@ -1292,7 +1292,7 @@ L_03_7555::
 .L_03_7741:
     call WaitLY145
     ld a, [hl]
-    call L_00_0205
+    call PutCharTile
     dec e
 .L_03_7749:
     ldh a, [$ff8c]
@@ -1326,7 +1326,7 @@ L_03_7555::
     ld d, $ff
     call L_00_034a
     ld hl, D_03_7e53
-    call L_00_01c2
+    call PrintString
     ld a, $8d
     ldh [rLCDC], a
     call L_00_01b5
@@ -1493,7 +1493,7 @@ L_03_784e::
     ld a, [wTwoPlayer]
     or a, a
     ret z
-    ld hl, $d100
+    ld hl, wPlayerRecord
     ld c, $1f
     ld a, $ff
 .L_03_785a:
@@ -1503,7 +1503,7 @@ L_03_784e::
     ld [$d125], a
     ld a, $36
     ld [$d11f], a
-    call L_00_19e8
+    call RestoreHpMp
     ld a, [$d133]
     or a, a
     jr nz, .L_03_7878
@@ -1544,7 +1544,7 @@ L_03_78ad::
     call L_03_74da
     push af
     jr nz, .L_03_78c1
-    ld a, [$d127]
+    ld a, [wHp]
     ld e, a
     ld a, [$d121]
     or a, e
@@ -1553,7 +1553,7 @@ L_03_78ad::
     or a, $ff
     ret
 .L_03_78c1:
-    ld hl, $d100
+    ld hl, wPlayerRecord
     xor a, a
 .L_03_78c5:
     ld [hl], a
@@ -1583,7 +1583,7 @@ L_03_78d4::
 L_03_78e4::
     call L_00_06bd
     ld a, $30
-    call L_00_0205
+    call PutCharTile
     inc e
     inc e
     inc e
@@ -1599,7 +1599,7 @@ L_03_78f2::
     ldh [hBitBuffer], a
     ld de, $9ce5
     ld hl, D_03_7c06
-    call L_00_01c2
+    call PrintString
     call L_00_187b
     ld a, $10
     ld hl, $9c45
@@ -1641,7 +1641,7 @@ L_03_78f2::
     call WaitLY145
     call $ff80
 .L_03_795f:
-    call L_00_0153
+    call ReadJoypad
     ldh a, [$ff8d]
     or a, a
     jr z, .L_03_795f
@@ -1678,7 +1678,7 @@ L_03_78f2::
     ldh [rOBP0], a
     ret
 L_03_799a::
-    call L_00_078f
+    call LcdOff
     ld hl, $9ce5
     ld c, $05
 .L_03_79a2:
@@ -1703,7 +1703,7 @@ L_03_799a::
     jr nz, .L_03_79a2
     ld hl, D_03_7c06
     ld de, $9ce5
-    call L_00_01c2
+    call PrintString
     ld a, $8f
     ldh [rLCDC], a
     ret
@@ -1757,7 +1757,7 @@ L_03_79fc::
     ldh [rSCY], a
     ld b, $14
 .L_03_7a09:
-    call L_00_0739
+    call Delay256
     dec b
     jr nz, .L_03_7a09
     dec c
@@ -1784,7 +1784,7 @@ L_03_7a21::
     ldh [rSCX], a
     ld b, $14
 .L_03_7a2e:
-    call L_00_0739
+    call Delay256
     dec b
     jr nz, .L_03_7a2e
     dec c
@@ -1847,7 +1847,7 @@ L_03_7a91::
     ld d, $ff
     call L_00_034a
     ld hl, D_03_7f31
-    call L_00_01c2
+    call PrintString
     ld a, $8d
     ldh [rLCDC], a
     call L_00_01b5
@@ -1862,7 +1862,7 @@ L_03_7a91::
     push bc
     push hl
 .L_03_7ab8:
-    call L_00_0153
+    call ReadJoypad
     ldh a, [$ff8d]
     or a, a
     jr z, .L_03_7ab8

@@ -10,7 +10,7 @@ bank,addr,name,comment
 0,01a9,WaitVBlankCopy64,wait for LY 145 then copy 64 bytes from DE to HL
 0,02dc,WaitLY145,return at once if LCDC is 0; else wait for LY 145 and clear hVBlankFlag
 0,066b,PutMetatile,write a 2x2 metatile at HL: tiles A A+2 / A+1 A+3 (column first); returns A+4
-0,1a9f,StatHandler,
+0,1a9f,StatHandler,STAT interrupt (two-player link pump): send the next ring-buffer byte ($cc00, read index $c51a) over serial; $f7 when the queue is empty
 0,1acb,VBlankHandler,OAM DMA through $ff80 unless wDmaInhibit is 1; sets hVBlankFlag
 0,1ae2,Start,di; SP=$cfff; bank 3 init
 0,2438,SplitAreaPairs,copy A (cell; value) pairs from HL: bit 7 of the value clear -> warp list at DE; set -> object list at $c5(B)
@@ -39,3 +39,40 @@ bank,addr,name,comment
 3,60c0,FontUpper,28 tiles copied to VRAM tile $a0 (0:$2ce2): C-Z, then . ? , !
 3,6280,FontLower,28 tiles copied to VRAM tile $40 (0:$034a): a-z, then two more ($5a, $5b = | the apostrophe)
 3,6440,Unk_03_6440,9 bytes between FontLower and the wave table at $6449; use unknown
+0,064a,QueueEventByte,enqueue A into the event ring buffer wEventQueue (write index $c519); spins while full (read index $c51a); drained by StatHandler (serial TX) and the two-player loop
+0,0153,ReadJoypad,read rP1 (both halves) into C: buttons low nibble, directions high; update the $ff8c/$ff8d press flags, $c525 and wJoyTx (the joypad byte sent over the link)
+0,030f,StepLfsr,advance the 32-bit shift register at hLfsr0-hLfsr3 ($ff92-$ff95): right shift, add $0dd48bb4 on carry; A and flags preserved; seeded $d40db793 at init; no reader found yet (open)
+0,0680,CellToBgAddress,HL = BG map shadow address of cell L: $c100 + row*32 + col*2 (L = row*16 + col)
+0,042d,PlayMusicPreserveAf,push af, then PlayMusic (0:$042e)
+0,042e,PlayMusic,A = song id; call the bank-2 music driver (2:$4151 via 2:$4010) with bank 2 mapped, return with bank 1
+0,09ed,UpdatePlayerCell,hPlayerCell ($ff91) and $ff97 = the cell at the screen centre (SCX+$40, SCY+$40)
+0,1a06,PlayQueuedSfx,if $d1f5 is non-zero play it as an effect id (falls into PlaySfx)
+0,1a0d,PlaySfx20,A = $20, then PlaySfx
+0,1a11,PlaySfx25,A = $25, then PlaySfx
+0,1a13,PlaySfx,A = effect id; call the bank-2 sfx driver at 2:$40d3 with bank 2 mapped, return with bank 1
+0,0205,PutCharTile,A = ASCII code -> VRAM tile index written at DE, DE++ (FORMATS.md 8)
+0,0739,Delay256,burn about 1 ms: 256 decrement loops
+0,0965,SwapPlayerAndPartner,exchange the 64-byte player records wPlayerRecord/wPartnerRecord and flip wRecordsSwapped (two-player)
+0,2cfa,ItemIconAddress,DE = InventoryIcons (3:$4b00) + A*64: the item picture frame
+0,30bd,FindFreeSlotD300,DE = the first zero 8-byte slot in $d300-$d3ff
+0,2bc9,Copy64Blocks,copy B blocks of 64 bytes from DE to HL
+0,363b,SetPlayerCellAndCenter,hPlayerCell = A, then CenterScrollOnCell
+0,363d,CenterScrollOnCell,SCY = row*16 - $40, SCX = col*16 - $40 of cell A: centre the screen on the cell
+0,02ea,WaitVBlank,wait for one VBlank (hVBlankFlag); returns at once if the LCD is off
+0,0662,Clear8Bytes,zero 8 bytes at DE (within one page)
+0,1595,ClearSprites,zero shadow OAM $c008-$c09f and byte 3 of every used creature slot ($d003 + 16k)
+0,15c1,FirePlayerCellTriggers,A = [$ff96] (the cell under the player), then ApplyTriggers
+0,15c3,ApplyTriggers,apply every area record keyed A (FORMATS.md 5): replace cell values or place objects
+0,19e8,RestoreHpMp,HP = max HP ($d128 -> $d127), MP = max MP ($d12a -> $d129)
+0,3af0,WaitEventQueueEmpty,spin until the event queue is drained ($c51a == $c519); returns at once if $c53e is non-zero
+0,3c8e,HandleSpecialCellUnderPlayer,C = player cell, A = its value, then HandleSpecialCell
+0,3c93,HandleSpecialCell,dispatch on the cell value A with C = cell: the step-on effects of special graphics
+0,02b9,SelectProgressString,A must be $03: skip hBitBuffer zero-terminated strings at HL, return the first byte of the next (FORMATS.md 6)
+0,02cc,SelectTwoPlayerString,A must be $04: in a two-player game skip to the string after the next $04; return its first byte (FORMATS.md 6)
+0,01c2,PrintString,print the zero-terminated string at HL with control codes ($01 text, $02 wait VBlank, $03 progress, $04 two-player; FORMATS.md 6)
+0,126e,ShowTalkRecord,show talk record A: portrait, name and keyed strings (FORMATS.md 6)
+0,2945,LoadSpriteFrames,load 16x16 sprite frames into VRAM from PeopleGfx or CreatureGfx by bit 6 (FORMATS.md 4)
+0,2821,SpawnCreatures,spawn the area's creatures from its object list (FORMATS.md 4)
+0,078f,LcdOff,wait for LY 145 then clear rLCDC (LCD off, LY stays 0)
+1,544e,RedrawCell,redraw one map cell: CellToBgAddress then the tile copy at 1:$546c (rov-dx single-cell redraw)
+0,1512,RestoreMapAfterDialog,restore the map screen after a full-screen overlay (intro, dialog, warp): CopyBytes + 0:$167c + the scroll-strip update 1:$4956 (rov-dx)

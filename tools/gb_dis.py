@@ -255,11 +255,24 @@ class Rom:
         for (b, a) in self.dwords:
             if (b, a + 2) not in self.code_bytes:
                 cands.add((b, a + 2))
+        # coverage can trace an orphan before this scan runs (dispatch-table entries, jp hl): its start
+        # then sits in code_bytes already, so find executed starts whose predecessor is a terminator
+        for (b, a) in self.cov:
+            if (b, a) in self.targets or (b, a) not in self.insns:
+                continue
+            for n in (1, 2, 3):
+                p = self.insns.get((b, a - n))
+                if p and p[0] == n and p[1] in TERM:
+                    cands.add((b, a))
+                    break
         found = 0
         for b, a in sorted(cands):
             if b not in CODE_BANKS or not ((a < BANK) if b == 0 else (BANK <= a < 2 * BANK)) or self.known_data(b, a):
                 continue
-            if self.plausible(b, a) and self.try_run(b, a):
+            if (b, a) in self.insns:                      # already traced: an executed post-terminator start
+                self.targets[(b, a)] = "code"
+                found += 1
+            elif self.plausible(b, a) and self.try_run(b, a):
                 found += 1
         return found
 
