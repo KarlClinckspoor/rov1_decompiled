@@ -9,9 +9,10 @@ the core bank-0 utilities. The total grew from 412 to 446 because a tracer bug h
 before `orphan_scan` ran (dispatch-table entries, mostly bank 2): they had no label at all. Fixed in
 `tools/gb_dis.py`; the per-bank counts in §2 are therefore lower bounds, bank 2 especially.
 Phase B runs as five parallel proposal lanes (B2–B6, `docs/BRIEF-naming.md`); the integrator applies and reviews.
-**B3 and B6 integrated:** 104 of **444** routines named (the total moved again as named local labels stopped
-counting as routines and two auto-globals became locals). Bank 2 turned out to be two subsystems: 20 sound
-routines and 55 creature-AI routines (B4's scope). See `docs/ENGINE.md`, `docs/FINDINGS.md`, `names/notes-b*.md`.
+**B2–B6 integrated:** 365 of **445** routines named (82%). Bank 2 turned out to be two subsystems: 20 sound
+routines and 55 creature-AI routines; the per-type AI behaviour handlers fell between B3 and B4 and are B7's
+scope, with B3's decoded dispatch table (`build/b3/tables-decoded.txt`) and B4's slot layout as input.
+See `docs/ENGINE.md`, `docs/FINDINGS.md`, `names/notes-b*.md`.
 
 ## 1. What "done" means
 

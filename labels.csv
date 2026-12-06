@@ -42,7 +42,7 @@ bank,addr,name,comment
 0,064a,QueueEventByte,enqueue A into the event ring buffer wEventQueue (write index $c519); spins while full (read index $c51a); drained by StatHandler (serial TX) and the two-player loop
 0,0153,ReadJoypad,read rP1 (both halves) into C: buttons low nibble, directions high; update the $ff8c/$ff8d press flags, $c525 and wJoyTx (the joypad byte sent over the link)
 0,030f,Random,advance the 32-bit LFSR at hLfsr0-hLfsr3 ($ff92-$ff95): right shift, add $0dd48bb4 on carry; returns A = the pre-shift low byte (the random value), flags preserved; creature AI masks it (and $3c / and $03) for random choices
-0,0680,CellToBgAddress,HL = BG map shadow address of cell L: $c100 + row*32 + col*2 (L = row*16 + col)
+0,0680,CellToBgAddress,HL = BG map shadow address of cell L: $c100 + row*64 + col*2 (L = row*16 + col; each cell is 2x2 tiles)
 0,042d,PlayMusicPreserveAf,push af, then PlayMusic (0:$042e)
 0,042e,PlayMusic,A = song id; call the bank-2 music driver (2:$4151 via 2:$4010) with bank 2 mapped, return with bank 1
 0,09ed,UpdatePlayerCell,hPlayerCell ($ff91) and $ff97 = the cell at the screen centre (SCX+$40, SCY+$40)
@@ -186,3 +186,288 @@ bank,addr,name,comment
 1,4344,.AdReceiveLoop,$AD: receive 3 complemented bytes
 1,4357,.AeReceiveLoop,$AE: receive 12 complemented bytes
 1,45b1,.DrainUnknown,unknown command: consume bytes until a 0
+0,0d09,PlaceObject,place object B at cell A ($FF=random free cell; B=0 does nothing): dispatches creature / placed tile / shop price (FORMATS 5)
+0,0d6b,SpawnCreatureAtCell,spawn creature type A at cell E: count occupied slots into $C526; set table $C509; call SpawnCreatures; 2P sync
+0,27e4,CellToBgAddressFromE,HL = $C100 + row*64 + col*2 for cell E; same as CellToBgAddress (0:0680) but cell in E instead of L
+0,3eb6,MarkAreaEntered,on first entry set the area's bit in the visited bitmap (2P $cd60, 1P set 1 $d140; the set-0 base is open)
+0,3fef,EncodeAreaId,A = wAreaId | $80 when set 1; the encoded form compared against $C500 and stored in $C50F
+0,28e8,LoadCreatureSprite,load a creature's sprite frames into VRAM $8800+n*128 (dedup via $C580); bit6=PeopleGfx else CreatureGfx; bit7=large (6 frames). A=sprite byte HL=slot
+0,2996,HandleSpecialCellStep,react to a special cell graphic: pick up items ($03/$10/$11) / push boulders ($12/$05) / open screens ($3F). cross-lane B4
+0,12a4,.FindKeyedString,local in ShowTalkRecord: skip zero-terminated strings until one whose key is $FF or equals C (the speaker's cell)
+0,137c,WaitForButtonPress,loop WaitLY145 + ReadJoypad until $FF8C (a fresh button press) is nonzero
+0,138b,UpdateHpDisplay,WaitLY145 then draw the HP hearts at $9D00 from $D127/$D128; in 2P queue HP to the partner instead
+0,0255,PrintTextWordWrap,print text at HL to VRAM at DE with word wrap at right column $C50D; handles control $01/$03
+0,1f79,.ArrowFloorPush,local in L_00_1f5f: on graphic $25-$28 scroll the player 2 cells left/right/up/down if the destination is free and passable
+0,167c,AnimateWater,advance frame counters and copy the next water frame (bank 3 $5B00-$5E00) into the VRAM slots of graphics 0B/0D/24/36
+0,046f,DrawGraphicAtCell,draw graphic H at cell L: find/alloc a slot then PutMetatile to shadow and VRAM; 2P sync. cross-lane shared
+0,3696,AllocGraphicSlot,find a free hSlotGfx slot (or reclaim via 1:5210) and load graphic D's metatile into VRAM $9000+slot*64
+0,1717,AnimateArrowFloors,at frames 5/15/20/30 of $C503 copy the next arrow-floor frame (bank 3 $5EC0-$6040) into graphics 25-28 VRAM slots
+0,16ef,AnimFrameAddress,DE = bank-3 frame base + A*64; HL = $9000 + slot C*64; address math for the water/arrow animation copies
+1,4956,UpdateScrollStrips,detect scroll half-boundary crossings from SCX/SCY and regenerate the affected VRAM edge strip via the tile program
+1,4a61,BuildAndRunTileProgram,generate a LD SP/PUSH tile-blast program at $D800 for a scroll strip (A=1/3 fill with $C53B metatile; A=2/4 copy shadow) then run it in VBlank
+1,4b45,.RunTileProgram,local in 1:4a61: save SP to $C54E; wait for VBlank / safe STAT; jp $D800
+1,4b8f,FinishTileBlast,restore SP from $C54E/$C54F; re-enable IRQ; set wDmaInhibit=2; ret. target of the generated program's final jp
+1,546c,CopyCellTilePair,copy 2 shadow tiles at HL to VRAM at DE (one row of a cell); the leaf used by RedrawCell
+1,5005,UpdateCreatureOam,build a creature's OAM sprite (position/tile/flip/animation) from its slot; HL=creature slot
+1,506a,RefreshOamAndProjectiles,per frame: clear creature OAM; animate $D300 projectiles; DMA OAM via $FF80. cross-lane B4
+1,50c3,ResetPlayerForRespawn,restore HP/MP; strip inventory to key items; update HP/MP HUD. cross-lane B4
+1,514a,ClearCreatureSlot0,clear slot 0's OAM and fill $D000-$D00F with $FF (free the first creature slot). cross-lane B4
+1,5210,ReclaimGraphicSlot,fallback when all 16 graphic slots are used: reclaim one by bit-6 variant matching and cell redraw; mechanism partly open
+1,528b,SailBoat,boat mode (step on graphic $2B in a surface area): boat sprite + joypad-driven overworld scroll; verified by screenshot
+0,1fe7,RefreshAfterMove,redraw scroll strips (1:$4956) + clear sprites (1:$506a) after the player is put on a new cell; 2P queues $40+cell
+0,2012,PlayPushSfx,A=$1c then PlaySfxLink (the boulder-push sound)
+0,2017,MovePlayerToCell,C=cell: slot0 col/row ($d000/$d001)=C, queue $fa+C, free the old player OAM via FreeCreatureOam
+0,2039,UpdatePlayerMovement,per-frame player move: speed accumulator ($c546+=$d132), direction latch, 1px scroll steps, bump, step-on triggers and warps
+0,20c1,.ScrollStep,scroll one pixel in direction B ($c505 bits 7/6/5/4 = down/up/left/right); map edge -> LeaveByEdge
+0,21d9,.LeaveByEdge,walked off the map edge: return to door area $d130/cell $d131 (WarpToArea D=1)
+0,21f6,.BumpBlocked,move blocked: BumpAttack once (twice if $c548), then redraw and run step-on handlers
+0,21b3,.StepOnCell,passable cell: HandleSpecialCell + ApplyTriggers, restore scroll, latch held direction into $c525
+0,0696,ShiftScrollForWarp,SCY/SCX += $40 with wrap in $c0..$b0 (camera shift for a non-door warp)
+0,065f,FreeCreatureOam,[HL]=0 then zero 8 shadow-OAM bytes at $c000+A (A=OAM offset); falls into Clear8Bytes
+0,22a3,WarpToArea,A=destination area D=door flag: save map, dungeon title card, door return point, set switch, EnterArea, save game, rejoin main loop
+0,2331,.SaveDoorReturn,cell graphic $2e/$13 (door): SFX $22, $d131=cell, $d130=area, spawn at cell $f7, D=1
+0,2354,.CheckSetSwitch,scan the 8 (area,cell) pairs at 1:$6878/$6880: first 4 -> set 1, last 4 -> set 0
+0,22db,.DungeonEntrance,cell $3a/$18: SFX $24, save area/cell/set ($d12b/$d12c/$d13f), show title card if in 1:$6888
+0,2387,.LoadTargetArea,wAreaId=C, ClearSprites + EnterArea (or the abyss path 1:$528b), restore screen, save
+0,3fdc,RestoreScrollFromSave,SCX=$c7dd SCY=$c7de (two-player warp restore)
+0,3fe7,RestorePlayerCellSave,hPlayerCell=$ff97=$c523 (the cell saved at move start)
+0,3b79,FindWarpAtPlayerCell,scan wWarps for hPlayerCell; A=destination area, or $ff if none ($c7e5 cooldown)
+0,3bb7,PlayWarpSfx,SFX $14/$15/$16 for cell graphic $06/$04/$07
+0,17cb,ShowDungeonTitleCard,cross-lane B5: setup LCD/font then 1:$4602 title card, restore HUD
+0,3cb4,.ToggleGate,local of HandleSpecialCell: graphic $20/$21 -> xor 1 (toggle the gate cell)
+0,3ca9,.ClearSpecialCell,local of HandleSpecialCell: graphic $31/$32/$34 -> set the cell to 0
+0,3cab,.RedrawSpecialCell,local of HandleSpecialCell: write the new cell value and redraw (RedrawCellGraphic)
+0,3c1e,HandleWaterCurrent,player on graphic $36: pull toward the nearest other $36 cell (SFX $21), then MovePlayerToCell/RefreshAfterMove
+0,3e29,UpdateFishingBobber,$c53c set and player not on $15: restore the bobber cell to water $0b
+0,3f69,HandleDamageCell,cell under player == $24: DamagePlayer(8) ($c51f=$c51c)
+0,0b16,PickUpFloorItem,step on a floor item ($c5b0[cell&$0f]): rune, shop purchase, key, potion, gold or equipment
+0,0c76,ClearFloorItemCell,remove the floor item ([HL]=$ff), redraw the cell as floor, update defense and B/A icons
+0,1445,PlaceFloorItem,B=item: store in a free $c5b0 slot, cell=$80|slot (keep bit6), draw the item icon into VRAM
+0,0a14,CollectRune,A=rune graphic $23-$2a: set wRunes bit, +8 maxHP/maxMP and +$33 speed by rune, full heal, shrine text
+0,0b02,PrintStatBonus,print "You have gained Strength/Intelligence/Dexterity!" (hBitBuffer=1/2/3) at DE
+0,04ef,CheckCellPassability,A=cell graphic: Z and A=graphic if blocked, NZ and A=$ff if passable (ImpassableGraphics, $c50e override, $c7d3 abyss)
+0,055c,CheckCellForSpawn,cell E suitable to spawn a creature? passability + player/creature occupancy + 25% StepLfsr chance ($c538)
+0,2afd,IsCreatureAtCell,C=cell A=mode: scan slots' cell and facing-adjacent cell; A=0 if found ($c528/$c538 for AI 6) else $ff
+1,516a,IsCellProjectilePassable,A&$bf in {$3d,$0b,$0c,$30,$13,$1a,$20,$21,$1d} -> Z (projectiles fly through these)
+1,51bf,IsCellOccupied2P,C=cell: Z if the partner/player (slot0 + facing) occupies it; 1P always returns $ff (free)
+1,513b,IsKeyDoorItem,A in {$1d,$1e,$1f,$33,$2e} -> Z (keys and door items, cleared on respawn)
+0,03c3,KillCreatureSlot,HL=slot pointer: free the slot ($ff x16), clear its OAM, spawn a death effect (SpawnDeathEffect); 2P queue $90|slot
+0,0922,KillCreature,C=slot offset: cell->$ff90, byte12->hBitBuffer, free slot+OAM, SpawnDeathEffect
+0,372b,RemoveCreaturesUnderPlayer,kill creatures standing on the player cell or its facing-adjacent cell (on area arrival)
+0,08d5,BumpSprites,shift every creature sprite ($c008+) 1px in direction $c51d (bits 7/6/5/4); C=count moved
+0,30cc,ResolveCombatHits,build creature facing-cell list $cd00 and projectile list $cd20, then resolve projectile hits on creatures and the player: damage, kills, score, loot
+0,342b,PlayerDeath,2P: death talk + death count ($c7dc); 1P: death screen, drop runes, respawn at dungeon entrance/castle with full HP
+0,3518,ApplyDamageToPlayerRecord,damage C to the player record (swap for 2P), defense reduce, $d008=$7f, HP-=C, queue $f0+HP, death if 0
+0,05c0,DamagePlayer,A=damage: invincibility timer ($c7d4/$c7d5=$24), ReduceDamageByDefense, HP-=C, flash, PlayerDeath if HP<=0
+0,3577,LinkSendFlash,2P: queue $a8 then A (sprite-flash event); 1P: no-op (A preserved)
+0,3589,ExpireProjectileRefs,clear $d136/$d137 (player) and slot byte15 / $d176/$d177 (partner) when their $d300 projectile is freed
+0,3615,ReduceDamageByDefense,C=damage: C -= (C>>3)*(high nibble of $d124), minimum 1 (probed: $40->$28 at defense 3)
+0,35e9,UpdateDefenseFromArmor,$d124 = defense value of equipped armor $d134 (ArmorDefenseValue)
+0,35f6,ArmorDefenseValue,A=armor item: B=max(B,D) with D=$30/$40/$20/$50 for item 0/$0a/$0b/$20 (eighths of damage reduced)
+0,364e,SpawnDeathEffect,fill a free $d300 record at DE (death animation, type $17) with cell B
+0,36db,IsProjectileActive,A=projectile ref ($d136 etc): check the $d300 record's OAM tile ($20/$10) -> Z if still active
+0,36fc,CheckProjectileImmunity,A=$ff if the creature (slot bytes12/13) is immune to projectile type $c545 (ProjectileImmunityTable) else 0
+0,3778,MarkProjectileHits,scan $d300 projectiles against cell $c541; set record byte5 bit1 on a hit
+0,37ab,ProjectileTargetCell,DE=$d300 record C=offset: B=the cell at its screen position
+0,3e6b,AwardKillScore,C=creature slot: add CreatureScoreTable[sprite graphic] to the score (player-owned kills only)
+0,3a90,SavePartnerPos,$d12d=$d000 (col) $d12e=$d001 (row) (two-player)
+0,3a89,RestorePlayerCellRegs,pop AF -> $ff97 then $ff91 (restore saved cells)
+0,3a9d,SetLinkState,$c537=A, call 1:$514a, queue $f4 (two-player state change)
+0,3aa8,SetLinkStateSaveScroll,$c537=A, save scroll to $c7dd/$c7de, hide player sprites, queue $f5+A (two-player warp)
+0,3ac7,PlayCreatureSfx,creature facing (slot bytes4/5) -> direction code, queue it and play bank2 $62fd; A=$ff
+0,1786,SpawnCellEffect,clear movement latches, redraw cell (BC), spawn a $d300 projectile type $17 there
+0,1705,FindFreeOamSlot,scan shadow OAM Y bytes ($c008+ step 8 = one 16x16 sprite pair) for a free slot; A=0/Z if found (HL=slot) else $ff
+0,1926,UpdatePlayerSpriteFrame,champion ($d133) + facing ($c533) -> load VRAM frame (3:$4000+champion*$c0) and set player OAM tiles; save blink tiles $d13a/$d13b
+0,0980,UpdatePlayerBlink,restore player ($c002) and partner ($d003) sprite tiles/attrs after the damage blink ($d13c/$d17c countdowns)
+0,37c7,UpdatePartnerMovement,cross-lane B6: 2P partner speed accumulator ($c586+=$d172) and projectile blink
+0,3804,PartnerScrollStep,cross-lane B6: partner movement step from received joypad $c518 (mirror of UpdatePlayerMovement)
+0,3880,PartnerMoveCell,cross-lane B6: partner cell move, passability, warp and step-on handlers (mirror of the player path)
+1,4bab,UpdateProjectiles,$d300 projectile engine: move by velocity, lifetime, cell/creature collision, expiry and explosion
+1,4df4,MoveProjectileSprite,decrement the velocity magnitude at HL and move the OAM Y/X by its sign
+1,4e25,AdjustProjectileDir,reflect a projectile direction byte (bit7 = sign) about the cell edge
+1,4e46,FreeProjectile,zero the 8-byte $d300 record at HL and clear its shadow OAM
+1,5187,FindBombableCells,scan the map for graphic $3c cells into the bomb list $c7c0 (0-terminated)
+1,519d,ResetToOverworld,wAreaSet=0, return area 02 cell $86, A=$33
+0,2d37,UseEquippedItem,HL=$d125/$d126 (B/A item): check cooldowns $d136-$d139, dispatch special items, then FireProjectile
+0,2dd8,FireProjectile,A=projectile/spell type ($c545): direction $c533, cell $ff91; MP cost ($c542), allocate and fill a $d300 record
+0,2d0b,UseItem2P,2P: set player cell to slot0, swap records, UseItemPartnerDir, swap back
+0,2d23,UseItemPartnerDir,2P: $c533=$c559 (partner facing), UseEquippedItem, restore $c533
+0,0802,SpawnBurst,$c530=$f0 then fall into SpawnRadialBurst (A=$f2)
+0,0809,SpawnRadialBurst,fire projectiles (FireProjectile) in 7 directions around cell C (DirectionBurstTable 1:$681f)
+0,3cba,UseFishingRod,item $2d: hook the adjacent water cell $0b (GetFacingAdjacentCell) -> bobber $15, $c53c=cell
+0,3cf2,UseWaterWalkItem,item $2e (likely): consume it, $c53d=$17 (lets the player pass water $0b cells)
+0,3d1f,UseSummonItem,item $31: spend MP (1:$51b1 B=$20), summon a creature ($c55e=MP), load CreatureGfx frames
+0,3d4c,UpdateSummon,decrement $c55e; on expiry restore the graphics (bank3 $6fc7 -> CopyCreatureGfx)
+0,3d60,CopyCreatureGfx,copy 6 blocks of 64 bytes from DE to VRAM $8680
+0,3d71,UseHealingPotion,item $32: HP += 8 (cap maxHP), DrawHpBar, SFX $17
+0,3d96,UsePickaxe,item $33 (likely): break the adjacent rock cell $12 (SpawnCellEffect)
+0,3dac,ConsumeEquippedItem,remove the B/A item (hBitBuffer=slot), notify 2P, update icons
+0,3dbb,GetFacingAdjacentCell,HL=$c600+the cell in facing direction $c533; A=$ff, or 0 if at the map edge
+0,3dfd,UseBombItem,item $34/$37: spend MP (B=8/$18), $c7d2=2 (bomb timer), consume item $34
+0,3d0a,UpdateBombs,scan the $c7c0 bomb cells; StepLfsr==$a4 chance -> SpawnBurst explosion
+0,3e41,AddScore,A=swapped flag: add D:E (BCD) to the score $d182 (or $d188 partner)
+0,3e44,AddScoreDE,add D:E (BCD, D=0) to the score
+0,3e46,AddScoreBcd,add D:E to the 3-byte BCD score at $d182 (or $d188 if A!=0), cap $999999
+0,3e66,BcdAddByte,[HL] += E + carry (BCD), HL--
+0,040f,DrawGoldHud,draw gold $d120 (BCD) as two digit tiles at $9ce0/$9ce1; skipped when wRecordsSwapped is set
+0,04d5,LoadItemIcon,A=item: copy its icon (ItemIconAddress) or a blank metatile to VRAM HL
+0,13e8,DrawMpBar,wait LY145 then draw the MP bar ($d129/$d12a); 2P queues the MP
+0,1227,TalkToAdjacentPerson,$c528 slot: if a person (byte10 bit7) ShowTalkRecord(byte10&$7f); 2P queues it
+0,3f79,IsRuneCollected,D=rune index: A=0 if the wRunes bit is set (list B only), else $ff
+0,07a4,RegisterSpriteFlash,A=OAM attribute offset: add (timer 12, offset) to the $c590 flash table if absent (probed)
+0,07ca,UpdateSpriteFlashes,every 4 frames toggle OAM attr bit4 (OBP1) of registered sprites; restore on expiry (probed)
+0,083d,UpdateFrameCounters,$c503++ (mod 32); animate water/creature sprites; decrement cooldowns $d138/$d139/$d178/$d179
+0,0db4,SpawnPriceTag,object type $68-$74: spawn the price-digit creatures via FireProjectile (PriceTagLayoutA/B 1:$7e23/$7e3a)
+0,17e7,RestoreAfterScreen,cross-lane B5: bank1, update icons, copy HUD graphics 3:$5700 -> $97c0
+1,51af,SpendMp8,B=8 then fall into SpendMp
+1,51b1,SpendMp,B=MP cost: if MP==0 return 0 (fail); MP-=B (floor 0); A=MP+1
+1,50c6,InitPlayerOnRespawn,set player OAM tiles $7c/$7e, clear keys/door items from inventory+B/A, draw HP/MP bars and icons
+1,5571,ShopBuyPrices,BCD price charged when buying a floor item (indexed by item&$7f); $99 = not for sale
+1,681f,DirectionBurstTable,7 direction bytes (&$f0) for SpawnRadialBurst: up-left up-right down-right down-left down up left
+1,685f,ImpassableGraphics,0-terminated list of cell graphics that block movement (CheckCellPassability)
+1,6826,ProjectileImmunityTable,(type,mask12,mask13) triples: creature slot bytes12/13 immunity per projectile type
+1,7e23,PriceTagLayoutA,price-tag spawn program for shop objects, list A (SpawnPriceTag)
+1,7e3a,PriceTagLayoutB,price-tag spawn program for shop objects, list B
+1,7e51,CreatureSpawnTable,creature type spawned by object $7f, indexed by cell&7 ($ff = none)
+1,7e9b,CreatureScoreTable,score awarded per creature graphic (AwardKillScore)
+1,7eb1,ItemSfxTable,SFX id per item (PlaceFloorItem / pickup)
+1,7ee9,BitMasks,bit masks $80 $40 $20 $10 $08 $04 $02 $01 (visited-area bitmap)
+3,7008,InitGame,boot init: LCD off, clear WRAM $c000-$ceff, install $c550 serial handler + OAM DMA, seed LFSR, link handshake, load save, run title attract, then continue menu or new game
+3,7368,LoadGameScreenTiles,copy the 7 shared 64-byte tile blocks (3:$4bc0,$4d00,$4f80,$5600,$5080,$5700,$5200) into VRAM $8000/$8080/$8180/$8240/$8280/$97c0/$8100
+3,73a7,StageRotatedTile,copy 64 bytes HL->$d240 scratch, set hBitMasks $ffb0-$ffb7 = 80..01, fall through to GenerateRotatedTile (A = angle)
+3,73c2,GenerateRotatedTile,A = angle index into the wave table 3:$6449 ([A] and [A+$20] = rotation coefficients); rotate the 64-byte source at $d240 by signed multiply and write 64 bytes to DE
+3,74a8,LoadTileWithRotations,copy 64 bytes HL->DE then three rotated variants (angles $10/$20/$30) at DE+$40/+$80/+$c0
+3,74da,LoadSaveRam,enable MBC2 RAM, read 254 bytes from $a000 as nibble pairs into $d100-$d1fd, verify rolling checksum; Z = valid, RAM disabled on exit
+3,7509,ReadSaveNibblePair,B = byte rebuilt from the two nibbles at [HL+] (low nibble first)
+3,7515,TitleContinueMenu,'Journey Onward / Begin a New Game' cursor at $9c86/$9cc6; any press toggles, Start confirms; A = 0 for Journey Onward (continue), $40 for Begin a New Game
+3,7555,StartNewGame,init the player record for a new game, then champion select, initials entry, difficulty select and the intro text
+3,784e,InitTwoPlayerRecord,two-player only: reset inventory/HP/A-item/scroll/area for the partner record; returns Z in one-player
+3,78ad,LoadSaveOrClear,load the save; if the checksum fails clear $d100-$d1ff; if valid but HP and $d121 are both 0 return A=$ff (dead save)
+3,6fc7,ChampionSpriteAddress,HL = 3:$4300 + (wChampion+1)*$180: the champion's six 16x16 sprite frames
+3,6fdb,LoadPartnerSprite,DE = 3:$4300 + ($d173+1)*$180; copy the six frames to $8c00 (4 blocks) and $8d80 (2 blocks)
+3,6ef1,SendRecordToPartner,queue $ae then the complement of the 12 bytes at $d180 and $c7e3 over the link (cross-lane B6)
+3,6e89,ShowHighScoresBoth,show the one-player high scores; if no button was pressed show the two-player table too
+3,6e90,ShowHighScores,A = 0 -> 'One Player High Scores' from $d192 (current entry merged in); A != 0 -> 'Two Player High Scores' from $d1c2; sort then print 8 entries
+3,6f09,GameOverSaveScore,death screen, snapshot + reload save, merge the score, save to RAM, maybe ending, print 'This Game's Over' with both scores, restart (cross-lane B4/B6)
+3,6fbb,InsertAndSortScore,copy the 6-byte entry at HL into the two-player table $d1c2 and sort it
+3,7801,SortHighScores,bubble-sort 8 entries of 6 bytes at HL descending by the first 3 bytes (the BCD score); restarts until no swap
+3,783f,CopyCurrentScoreTo1P,copy the 6-byte current score entry $d180 -> $d192
+3,7845,CopySixBytes,copy 6 bytes HL->DE
+3,78cb,BlinkCursorFrames,wait A frames while blinking the initials cursor (calls BlinkInitialsCursor each frame)
+3,78d4,BlinkInitialsCursor,C = frame counter; every 10 frames toggle the cursor tile $0b at DE+$20 (one row below the initial at DE)
+3,78e4,PrintScoreAndInitials,print the 4-digit BCD score + a trailing '0' then the 3 initials at DE (high-score row)
+3,78f2,SelectChampion,champion select: 4 portraits + description; A/Select/Right/Down = next, B/Left/Up = prev, Start confirms; wChampion = 0-3 (default 3 Shamino)
+3,799a,RedrawChampionText,clear the 5 description lines at $9ce5 and reprint D_03_7c06 for the highlighted champion
+3,79ca,DrawPortraitBlock,write a 4x4 block of tiles A..A+15 at HL, 4 rows of stride $20 (one champion portrait)
+3,79dd,SetChampionCursor,position the champion-select OAM sprites/cursor from D_03_7be2[wChampion] and the pattern at D_03_7be7
+3,79fc,UnusedScrollUp,unused: scroll SCY up 80 steps with delays then LCD off (no callers)
+3,7a12,LcdOffLocal,if the LCD is on wait for LY 145 then clear rLCDC (bank-3 copy of LcdOff)
+3,7a21,UnusedScrollLeft,unused: scroll SCX left 112 steps with delays then LCD off (no callers)
+3,7a91,SelectDifficulty,'Select Difficulty' Easy/Medium/Hard cursor; Down/B/Select/Right = next, Up/A/Left = prev, Start confirms; wDifficulty ($d1f3) = 0-2
+3,7793,ClearInitialsCursor,wait LY 145 then clear the cursor tile at DE+$20
+3,779d,MultiplySigned8,HL = A * C signed 8x8->16 (negates operands, shift-add, negates result if signs differ)
+7,4000,ShowShrine,B = shrine index; save the screen, draw the shrine pillars + champion receiving the rune, sparkle animation, restore
+7,41e3,SaveScrollLcdOff,save SCX/SCY to $c521/$c520, LCD off, scroll = 0
+7,41f6,ExpandPackedScreen,expand the packed 1bpp picture at HL into VRAM $9000 (tiles from DE) and lay out its $9800 BG map; used by shrine/death/dungeon-card
+7,4276,ShowDeathScreen,skull and crossbones with LFSR sparkles; only when $c7e3 = 0; any press restores the screen
+7,43a6,ClearShadowOam,zero $c000-$c0ff (the shadow OAM / text buffer page)
+7,43af,DeathSparkle,advance the death-screen sparkles: pick a random skull sprite and row via StepLfsr
+7,43fd,AddDeathSprite,append a sprite row from the $5d37 table indexed by $c504 to the OAM at HL
+7,442c,SetSkullSprite,A = frame; copy 9 bytes of sprite data from $5d13 + A*9 to the OAM at HL
+7,4445,TitleAttractLoop,title logo + castle background + random sparkles; on timeout cycle castle/copyright/high scores/credits then repeat
+7,45b4,DrawTileBlock20x18,copy a 20x18 tile block from HL into the BG map at $9800 (row stride $20)
+7,45cd,AttractSparkleTick,every 16 frames advance the title sparkle metatile at $984a/$984b ($c504 = frame)
+7,45f4,CopyOamPage,copy 256 bytes DE->$c000 then run the OAM DMA
+7,4602,ShowDungeonNameCard,print 'The Cavern of <name>' (D_07_7c24) or the Abyss (D_07_7c89) for dungeon D, wait 90 frames or a button (untraced fallthrough; needs a code seed)
+7,46ee,LoadShrineChampion,copy the champion sprite (or shrine graphic D_07_6d80) into $8780/$87c0 via CopySprite4Rows
+7,4751,FlipSpritePalette,toggle OAM byte 3 bit 4 (palette) for 16 sprites at $c002
+7,4761,CopySprite4Rows,copy 4 rows of 64 bytes HL->DE (stride $40 source / $10 dest) through ExpandSpriteTile
+7,4780,ExpandSpriteTile,bit-expand one 16-byte 1bpp tile at DE into 32 bytes at $d400 then interleave to HL
+7,47ae,InterleaveSpriteRow,interleave 4 pairs of bytes from DE into 16 bytes at HL (2bpp row)
+7,47c2,ReverseBits3,C = bit-reversal of B over 3 bits (calls ReverseBits1 three times)
+7,47cd,ReverseBits1,rotate B left into C twice (one bit of the reversal)
+7,47d6,ShowCredits,scroll the ending/attract credits: 'YOUR FRIENDS' and 'YOUR FOES' pages with creature sprites
+7,48bb,ReadJoypadPreserve,ReadJoypad preserving HL/DE/BC; returns A = $ff8c (held buttons)
+7,48c8,CreditsPage,draw one credits page: clear rows, load its sprite list, print its text at WY=$20
+7,48ee,CreditsWait,wait for a button or ~768 frames while ticking the credits animation
+7,491f,ScrollCredits,scroll SCY/WY by A and shift the credit sprites down 2 px per frame until WY=$90
+7,495b,ClearBgRows,zero 8 rows of 128 bytes at $9b00
+7,496e,CreditsShift,shift the credits BG columns and sprites by one step (E = step)
+7,49be,ShiftSpritePairDown,add 8 to the Y of two adjacent OAM sprites at HL
+7,49ca,ShiftSpritePairUp,subtract 8 from the Y of two adjacent OAM sprites at HL
+7,49d6,ShiftBgRowLeft,shift 15 bytes of a BG row left and insert [DE] at the end
+7,49e2,ShiftBgRowRight,shift 15 bytes of a BG row right and insert [DE] at the start
+7,49ee,LoadSpriteList,DE = $ff-terminated list of sprite bytes; load each frame from bank 1 (PeopleGfx) or 6 (CreatureGfx) by bit 7 via Copy128Banked
+7,4a1b,ClearBgMap,zero $9800-$9fff (the whole BG map)
+7,4a2a,ShowEnding,'Congratulations! ... returned the eight Runes of Virtue' + the knighting scene; waits for a button
+7,4b64,WaitButtonForever,wait (255-frame chunks) until any button is held
+7,4b6c,ChampionSpriteToVRAM,A = champion; copy its frames from 3:$7740+champ*$40 to HL via CopySprite4Rows
+7,4b79,SetSpritePaletteAll,set the low nibble of OAM byte 3 to A for 8 sprites at $c002
+7,4b7c,SetSpritePaletteAt,set the low nibble of OAM byte 3 to A for 8 sprites at HL
+7,4b90,MoveSpritesDown,add 1 to the Y of 16 sprites at $c001 every 4 frames (shrine/ending descent)
+7,4bab,AttractPictureScene,show a full-screen picture (D_07_75a8) with a diagonal wipe, wait for a button, restore
+7,4c07,ShowTitleLogo,'A Lord British Game / Ultima: Runes of Virtue / LICENSED BY NINTENDO' title card
+7,4c41,PrepareTitleScreen,set the text dictionary bank to 7, LCD on + font, reload HUD font, clear the BG map
+7,4c54,ShowCopyright,'Ultima: Runes of Virtue By ... 1991 FCI PONYCANYON Origin' copyright + credits pages
+7,4c9a,PrintExpanded,expand the string at HL through the bank-7 dictionary ($7e20) into $cc00 then PrintString
+7,437b,RestoreScrollLcdOn,restore SCX/SCY from $c521/$c520, OBP0=$e4, LCDC=$80
+7,438e,ClearVramTiles,zero 16 bytes at $9000 and 4 pages at $9800
+7,41ae,MoveSpritesUp,subtract 1 from the Y of 16 sprites at $c000 every 4 frames (shrine ascent)
+7,41c8,MoveSpritesUp2,add 2 to the Y of 16 sprites at $c000 every 4 frames
+7,45ac,PlayTitleMusicIfIdle,if no music is queued ($c88b = 0) start the title music via 0:$0752
+7,4721,ShrineSpriteStep,move the shrine champion sprite up by E until it reaches the top, then clear
+0,182b,LoadHudFontOrScores,reload FontHud into $8e40; if A = 0 on entry also show the high scores (3:$6e89); returns with bank 7
+0,1777,PrintInitials,print 3 characters from HL, a zero byte prints as 'A'
+0,184a,WaitFramesOrButton,wait C frames (WaitFrameBank7 + ReadJoypad); return early with A = $ff8c if any button is held
+0,185e,WaitFramesOrButtonMusic,like WaitFramesOrButton but pumps the music driver each frame
+0,18db,ExpandDictionaryString,expand the talk-format string at HL into DE, replacing codes $05-$12 from the dictionary in bank $c7e8
+0,10d6,StatusInputLoop,status/inventory cursor loop: Up/Down = -/+8, Left/Right = -/+1, Start = close, Select = drop, B/A = use item
+0,1106,CloseStatusScreen,LCD off, reload the game tiles (3:$7368), restore the map screen
+0,1124,StatusUseOrDropItem,Select drops the cursor item on the floor; B/A use or equip it (cross-lane B4)
+0,0796,LcdOffClearPalette,clear BGP/OBP0/OBP1 then wait LY 145 and turn the LCD off
+0,034a,LoadFontLower,set up the text overlay (0:$2bd5) then copy FontLower (3:$6280) to VRAM $9400 (tile $40)
+0,035e,RestoreGameScreen,LCD off then restore VRAM tiles from $d800/$d700/$d500/$d400 and the shadow OAM from $d200
+0,06de,SaveGameToRam,enable MBC2 RAM, write $d100-$d1fd to $a000 as nibble pairs plus a 2-byte rolling checksum, disable RAM
+0,073e,RunTitleAttract,load the bank-5 title map tiles, call the bank-7 attract loop (7:$4445), play sfx $25, return to bank 3
+0,071b,PlayMusic83,queue song $83 ($c88b) and fall through to PlayQueuedMusic
+0,3f06,UseReturnItem,use inventory item $36: one-player warps to Lord British's castle; two-player sends it to the partner (cross-lane B4/B6)
+0,3f31,ReturnToCastle,set the return point to area 02 cell $86 and warp to area 02 cell $77 (set 0)
+0,3f9c,ShowShrineTrampoline,B = shrine index; load its 64-byte graphic from 3:$5400+B*$40, call 7:$4000, restore the HUD
+0,0f3a,ShowStatusScreen,draw the portrait, rune row, 32 inventory icons, stats and score, then fall into the status cursor loop
+0,10ab,SetStatusCursor,position the 2-sprite inventory cursor at $c000 from hBitBuffer (slot 0-31) and DMA
+0,06bd,PrintBcd4,print 4 BCD digits from 2 bytes at HL to DE, suppressing leading zeros
+0,06c8,PrintBcd2,print the two BCD digits of [HL+] to DE
+0,06d0,PrintBcdDigit,print one BCD digit (A) to DE unless it is a leading zero (C bit 7)
+0,242d,StoreNibblePair,write A as two nibbles (low first) to [HL+]
+0,2425,SaveGameIfOnePlayer,call SaveGameToRam only in a one-player game
+0,17d8,ShowDeathTrampoline,bank 7, call the death screen (7:$4276), restore palettes and bank
+0,19cd,ShowEndingTrampoline,play sfx $23, bank 7, call the ending (7:$4a2a), refresh the HUD
+0,1802,LcdOnFontBank7,LCD on ($8f), load the font (0:$034a with D=$fe), switch to bank 7
+0,1811,Copy128Banked,A = bank; copy 64 bytes DE->HL twice (128 total) with the bank mapped, pumping music between
+0,187b,LoadChampionSelectGfx,copy the champion-select portrait tiles (2:$6833/$6b33) and the cursor graphic into VRAM
+0,18b8,LoadEndingTiles,copy 3:$64c9 -> $9000 and 3:$6cc9 -> $8800 (ending/scene tiles), return to bank 7
+0,19f5,WaitFrameBank7,pump the music driver, wait for LY 145, return with bank 7
+0,0766,LoadTitleMapTiles,copy the bank-5 title map tiles (5:$744b) to VRAM $9000, return to bank 7
+0,0752,PlayTitleMusic,queue the title music (0:$071b) and sfx $23 in one-player, switch to bank 7
+0,077d,SaveScrollSet20,save SCX/SCY to $c521/$c520 then set SCX=$20, SCY=0
+0,01b5,WaitJoyRelease,clear the ignore mask and wait until no button is held
+0,02fa,WaitJoyPress,wait until no button is held, then until one is pressed
+0,0720,PlayQueuedMusic,if $c88b is non-zero call the bank-2 music driver with it
+0,04c1,RefreshHudItemIcons,copy the B-item and A-item icons into the HUD window tiles $8fc0/$8f80
+2,580b,UpdateCreatureAi,cross-lane B4: ld hl=$d009 then fall into CreatureAiLoop; called from main loop 0:1e6f
+2,580e,CreatureAiLoop,cross-lane B4: iterate creature slots $d000-$d0ff; dispatch by type byte (& $7f) via table $65bb; a = slot offset on handler entry
+2,584e,CreatureAiNext,cross-lane B4: advance hl to next creature slot (+$10); loop until carry
+2,6562,UpdateCreatureMotion,cross-lane B4: ld hl=$d009 then fall into CreatureMotionLoop; called from 0:15b3
+2,6565,CreatureMotionLoop,cross-lane B4: iterate slots; dispatch via table $65f7 (mostly simple move helpers)
+2,6590,CreatureMotionNext,cross-lane B4: advance hl to next slot (+$10); loop until carry
+2,62ae,CheckCreatureActive,cross-lane B4: a = slot offset; hl=$d000+a-1; OR bytes [hl-1] and [hl]; Z = both zero (creature absent); 21 callers
+2,5fe6,FindFreeCreatureSlot,cross-lane B4: scan $d000 slots (step $10) for byte0 = $ff; two-player starts at $d010; returns free slot or $ff
+2,63c5,TryMoveCreature,cross-lane B4: hl = slot coord ptr; b = direction; compute adjacent cell; check $c6xx occupancy via CheckCellPassable; update coords on success
+2,63a9,CreatureRandomWalk,cross-lane B4: pick random direction (StepLfsr & 3); try up to 4 directions via TryMoveCreature
+2,6552,CheckCellPassable,cross-lane B4: save de to $c557/$c558; call bank-1 $055c via 0:060e trampoline; Z = passable
+2,6598,CreatureMoveStep,cross-lane B4: if CheckCreatureActive then ApplyCreatureVelocity twice (motion handler)
+2,65a7,CreatureMoveOnce,cross-lane B4: if CheckCreatureActive then ApplyCreatureVelocity once (motion handler)
+2,62fd,ApplyCreatureVelocity,cross-lane B4: integrate slot velocity bytes into position; update OAM at $c0a0; send link packets; trigger ApplyTriggers on cell change
+2,62b5,MoveCreatureAndSync,cross-lane B4: two-player link sync (QueueEventByte) then ApplyCreatureVelocity; single-player falls into ApplyCreatureVelocity
+1,46e7,SetScrollFromCell,SCY=(A&$f0)-$40, SCX=(swap A & $f0)-$40; bank-1 copy of CenterScrollOnCell (0:$363d)
+1,46f9,ScrollCreatureSprites,reposition the $d300 creature sprites for the current SCX/SCY; also used by the 1P loop

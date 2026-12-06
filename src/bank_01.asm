@@ -5,8 +5,8 @@ SECTION "bank01", ROMX[$4000], BANK[1]
 
 TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on empty queue wait VBlank and run the per-frame sprite update
     xor a, a
-    ldh [$ff8c], a
-    ldh [$ff8d], a
+    ldh [hJoyHeld], a
+    ldh [hJoyEdge], a
     ld a, [wLinkCooldown]
     or a, a
     call z, ReadJoypad
@@ -14,20 +14,20 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     or a, a
     jr z, .L_01_402d
     xor a, a
-    ldh [$ff8c], a
-    ldh [$ff8d], a
+    ldh [hJoyHeld], a
+    ldh [hJoyEdge], a
     ld a, [$d003]
     or a, a
     jr nz, .L_01_402d
-    ld a, [$d000]
+    ld a, [wCreatureSlots]
     ld b, a
     ld a, [$d001]
     swap a
     or a, b
-    call L_01_46e7
-    call L_01_4956
+    call SetScrollFromCell
+    call UpdateScrollStrips
 .L_01_402d:
-    ldh a, [$ff8d]
+    ldh a, [hJoyEdge]
     bit 3, a
     jr z, .DispatchLoop
     xor a, a
@@ -40,7 +40,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     bit 7, a
     jr z, .L_01_4047
     ld a, $ce
-    ldh [$ff8c], a
+    ldh [hJoyHeld], a
 .L_01_4047:
     call LinkPollQueueByte
     jp z, .OnQueueEmpty
@@ -58,22 +58,22 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     dec a
     ld [wDialogState], a
 .FbReceiveBlock:  ; $FB: receive the state blocks (retry head on checksum mismatch)
-    ld hl, $d000
+    ld hl, wCreatureSlots
     ld c, $00
     ld d, $00
     call LinkReceiveBlock
     ld h, $c6
     call LinkReceiveBlock
-    ld hl, $c5b0
+    ld hl, wFloorItems
     ld c, $10
     call LinkReceiveBlock
     ld hl, hSlotGfx
     ld c, $10
     call LinkReceiveBlock
-    ld hl, $c53b
+    ld hl, wScrollFillTile
     ld c, $01
     call LinkReceiveBlock
-    ld hl, $c580
+    ld hl, wOamSpriteGfx
     ld c, $10
     call LinkReceiveBlock
     ld hl, $c71f
@@ -85,7 +85,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     ld hl, wAreaId
     ld c, $01
     call LinkReceiveBlock
-    ld hl, $c55c
+    ld hl, wObjTableByHeader
     ld c, $01
     call LinkReceiveBlock
     call LinkWaitQueueByte
@@ -113,9 +113,9 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     ld [wJoyTx], a
     ld [wLinkBulkRx], a
     ldh a, [hBitBuffer]
-    call L_01_46e7
+    call SetScrollFromCell
     call LcdOff
-    ld hl, $d300
+    ld hl, wProjectileRecords
     ld c, a
 .L_01_40fb:
     ld [hl+], a
@@ -175,15 +175,15 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     cp a, $fa
     jr nz, .CheckF9
     call LinkWaitQueueByte
-    call L_01_46e7
+    call SetScrollFromCell
     call UpdatePlayerCell
-    call L_01_4956
+    call UpdateScrollStrips
     ldh a, [hPlayerCell]
     ld l, a
     ld h, $c6
     ld a, [hl]
     ldh [$ff96], a
-    call L_00_0b16
+    call PickUpFloorItem
     jr .DispatchDone
 .CheckF9:  ; command $F9: place tile at cell + load its graphics
     cp a, $f9
@@ -197,7 +197,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     ld h, a
     ld a, $01
     ld [wDmaInhibit], a
-    call L_00_046f
+    call DrawGraphicAtCell
     ld a, $02
     ld [wDmaInhibit], a
     jr .DispatchDone
@@ -209,7 +209,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     call LinkWaitQueueByte
     cp a, $f7
     jr nz, .L_01_41a4
-    call L_00_035e
+    call RestoreGameScreen
 .DispatchDone:  ; jump to DispatchNext
     jp .DispatchNext
 .CheckF6:  ; command $F6: place tile at cell
@@ -221,7 +221,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     ld b, a
     ld a, $01
     ld [wDmaInhibit], a
-    call L_00_1445
+    call PlaceFloorItem
     ld a, $02
     ld [wDmaInhibit], a
     jr .DispatchDone
@@ -231,7 +231,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     call LinkWaitQueueByte
     and a, $80
     ld [wPartnerFallen], a
-    call L_01_514a
+    call ClearCreatureSlot0
     jr .DispatchDone
 .CheckF4:  ; command $F4: hide player+partner sprites
     cp a, $f4
@@ -263,7 +263,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     jr nz, .CheckF1
     call LinkWaitQueueByte
     ld [wMp], a
-    call L_00_13e8
+    call DrawMpBar
     jr .DispatchDone
 .CheckF1:  ; command $F1: refresh creature slot at $d3xx
     cp a, $f1
@@ -271,7 +271,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     call LinkWaitQueueByte
     ld l, a
     ld h, $d3
-    call L_01_4e46
+    call FreeProjectile
 .L_01_4227:
     jp .DispatchLoop
 .CheckF0:  ; command $F0: set partner HP + redraw HP bar
@@ -279,7 +279,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     jr nz, .CheckA8
     call LinkWaitQueueByte
     ld [wHp], a
-    call L_00_138b
+    call UpdateHpDisplay
     jr .L_01_4227
 .CheckA8:  ; command $A8: register an effect/item in the $c590 table
     cp a, $a8
@@ -298,7 +298,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     jr z, .L_01_4227
 .L_01_4252:
     add a, $03
-    call L_00_07a4
+    call RegisterSpriteFlash
     jr .L_01_4227
 .CheckA9:  ; command $A9: send own record to the master
     cp a, $a9
@@ -316,13 +316,13 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     dec a
     jr nz, .L_01_427f
     ld a, [wTalkRecord]
-    call L_00_0a14
+    call CollectRune
     jr .A9SendRecord
 .L_01_427f:
     dec a
     jr nz, .L_01_428a
     call ShowTalkRecord
-    call L_01_50c3
+    call ResetPlayerForRespawn
     jr .A9SendRecord
 .L_01_428a:
     dec a
@@ -333,7 +333,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     call ShowTalkRecord
     jr .A9SendRecord
 .L_01_429a:
-    call L_00_0f3a
+    call ShowStatusScreen
 .A9SendRecord:  ; $A9: send $CC
     ld de, wJoyTx
     ld a, $cc
@@ -349,9 +349,9 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     ld a, $aa
     ld [de], a
     call LinkWaitJoyTxSent
-    ld a, [$d126]
+    ld a, [wAItem]
     call LinkSendRecordByte
-    ld a, [$d125]
+    ld a, [wBItem]
     call LinkSendRecordByte
     ld hl, wPlayerRecord
     ld c, $20
@@ -388,7 +388,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     call LinkWaitQueueByte
     ld e, a
     call LinkWaitQueueByte
-    call L_00_0d6b
+    call SpawnCreatureAtCell
     jr .L_01_4303
 .CheckAc:  ; command $AC: remove item from inventory
     cp a, $ac
@@ -402,7 +402,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     inc l
     dec e
     jr nz, .AcSearchLoop
-    ld hl, $d125
+    ld hl, wBItem
     cp a, [hl]
     jr z, .AcRemoveItem
     inc l
@@ -411,12 +411,12 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
 .AcRemoveItem:  ; $AC: set the found slot to $FF
     ld a, $ff
     ld [hl], a
-    call L_00_04c1
+    call RefreshHudItemIcons
     jr .L_01_4303
 .CheckAd:  ; command $AD: receive 3 complemented bytes into $d180
     cp a, $ad
     jr nz, .CheckAe
-    ld hl, $d180
+    ld hl, wScoreEntry
     ld c, $03
 .AdReceiveLoop:  ; $AD: receive 3 complemented bytes
     call LinkWaitQueueByte
@@ -428,7 +428,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
 .CheckAe:  ; command $AE: receive 12 complemented bytes + sfx
     cp a, $ae
     jr nz, .CheckAf
-    ld hl, $d180
+    ld hl, wScoreEntry
     ld c, $0c
 .AeReceiveLoop:  ; $AE: receive 12 complemented bytes
     call LinkWaitQueueByte
@@ -437,7 +437,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     dec c
     jr nz, .AeReceiveLoop
     call LinkWaitQueueByte
-    ld [$c7e3], a
+    ld [wGameCompleted], a
     xor a, a
     ld [wSfxMute], a
     call PlaySfx25
@@ -490,7 +490,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     push hl
     push de
     push bc
-    call L_01_4e46
+    call FreeProjectile
     pop bc
     pop de
     pop hl
@@ -599,7 +599,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     ld a, [$c006]
     ld e, a
 .L_01_4471:
-    ld a, [$c503]
+    ld a, [wFrameCounter]
     and a, $03
     jr nz, .L_01_4480
     ld a, d
@@ -615,7 +615,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     ld [$c006], a
     ld a, b
     ld [wScrollDir], a
-    call L_00_08d5
+    call BumpSprites
 .DispatchNext:  ; common return to the dispatch loop
     jp .DispatchLoop
 .Check40Range:  ; commands $40-$7F: set creature slot cell + movement delta
@@ -701,7 +701,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     ld l, $04
     ld a, [hl+]
     or a, [hl]
-    call nz, L_01_5005
+    call nz, UpdateCreatureOam
 .L_01_4507:
     jp .DispatchLoop
 .L_01_450a:
@@ -741,11 +741,11 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     ldh [hPlayerCell], a
     ld a, b
     and a, $0f
-    ld hl, $c5b0
+    ld hl, wFloorItems
     add a, l
     ld l, a
     ld e, $00
-    call L_00_0c76
+    call ClearFloorItemCell
     call UpdatePlayerCell
     jr .L_01_4507
 .CheckA0Range:  ; commands $A0-$AE: update player status with record-swap handling
@@ -769,7 +769,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
 .L_01_4566:
     ld a, b
     ld [wActivePlayer], a
-    call L_00_1926
+    call UpdatePlayerSpriteFrame
     pop af
     and a, $04
     call z, SwapPlayerAndPartner
@@ -785,7 +785,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     ld e, a
     ld a, [de]
     inc a
-    call nz, L_00_0922
+    call nz, KillCreature
     jr .L_01_45a6
 .Check80Range:  ; commands $80-$8F: play music for slot if its byte 3 is set
     cp a, $80
@@ -829,21 +829,21 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     dec a
     ld [wLinkCooldown], a
 .L_01_45ca:
-    call L_00_1717
-    call L_00_0720
+    call AnimateArrowFloors
+    call PlayQueuedMusic
     ld hl, $c000
     ld de, $d800
     ld bc, $00a0
     call CopyBytes
-    ld hl, $d000
+    ld hl, wCreatureSlots
     ld de, $d900
     ld bc, $0100
     call CopyBytes
     ld a, $01
     ld [wDmaInhibit], a
-    call L_01_506a
+    call RefreshOamAndProjectiles
     call L_01_482c
-    call L_01_46f9
+    call ScrollCreatureSprites
     ld hl, $d003
     ld d, $d8
 L_01_45fb::
@@ -870,7 +870,7 @@ L_01_4602::
     inc e
     inc e
     push hl
-    ld hl, $c590
+    ld hl, wSpriteFlashTable
     ld c, $10
 .L_01_461d:
     ld a, [hl+]
@@ -916,10 +916,10 @@ LinkFinishFrame::  ; advance the creature-slot copy loop; when done run per-fram
     jr nz, L_01_45fb
     ld a, $02
     ld [wDmaInhibit], a
-    call L_00_083d
-    call L_01_4bab
-    call L_00_0980
-    call L_00_07ca
+    call UpdateFrameCounters
+    call UpdateProjectiles
+    call UpdatePlayerBlink
+    call UpdateSpriteFlashes
     call L_00_15b3
     ld hl, $c002
     ld c, $14
@@ -1019,7 +1019,7 @@ LinkRequestRecordExchange::  ; if dialog idle/matching set wDialogState=A
     ld a, $cc
     ld [wJoyTx], a
     jr LinkWaitJoyTxSent
-L_01_46e7::
+SetScrollFromCell::  ; SCY=(A&$f0)-$40
     ld b, a
     ld hl, rSCY
     and a, $f0
@@ -1031,14 +1031,14 @@ L_01_46e7::
     sub a, $40
     ld [hl], a
     ret
-L_01_46f9::
+ScrollCreatureSprites::  ; reposition the $d300 creature sprites for the current SCX/SCY; also used by the 1P loop
     ldh a, [rSCX]
     add a, $40
     ld c, a
     ldh a, [rSCY]
     add a, $40
     ld b, a
-    ld hl, $d300
+    ld hl, wProjectileRecords
 .L_01_4706:
     push hl
     ld a, [hl+]
@@ -1185,7 +1185,7 @@ L_01_46f9::
     set 4, e
 .L_01_47ce:
     pop bc
-    call L_00_1705
+    call FindFreeOamSlot
     jr nz, .L_01_47fe
     pop af
     ld [hl+], a
@@ -1271,7 +1271,7 @@ L_01_482c::
     ldh a, [rSCY]
     add a, $40
     ld b, a
-    ld hl, $d000
+    ld hl, wCreatureSlots
     ld a, [wTransitionState]
     cp a, $06
     jr nz, .L_01_4842
@@ -1378,7 +1378,7 @@ L_01_482c::
     add a, $50
     push hl
     push af
-    call L_00_1705
+    call FindFreeOamSlot
     pop af
     ld [hl+], a
     push hl
@@ -1484,7 +1484,7 @@ L_01_482c::
     res 5, [hl]
 .L_01_4955:
     ret
-L_01_4956::
+UpdateScrollStrips::  ; detect scroll half-boundary crossings from SCX/SCY and regenerate the affected VRAM edge strip via the tile program
     ldh a, [rSCX]
     add a, $40
     swap a
@@ -1523,7 +1523,7 @@ L_01_4956::
     ld c, a
 .L_01_4998:
     ld a, l
-    call L_01_4a61
+    call BuildAndRunTileProgram
 .L_01_499c:
     pop af
     cp a, $09
@@ -1559,7 +1559,7 @@ L_01_4956::
     ld c, a
 .L_01_49d6:
     ld a, l
-    call L_01_4a61
+    call BuildAndRunTileProgram
 .L_01_49da:
     ldh a, [rSCY]
     add a, $40
@@ -1600,7 +1600,7 @@ L_01_4956::
     ld e, $18
 .L_01_4a1d:
     ld a, c
-    call L_01_4a61
+    call BuildAndRunTileProgram
 .L_01_4a21:
     pop af
     cp a, $06
@@ -1637,10 +1637,10 @@ L_01_4956::
     ld e, $18
 .L_01_4a5c:
     ld a, c
-    jp L_01_4a61
+    jp BuildAndRunTileProgram
 .L_01_4a60:
     ret
-L_01_4a61::
+BuildAndRunTileProgram::  ; generate a LD SP/PUSH tile-blast program at $D800 for a scroll strip (A=1/3 fill with $C53B metatile; A=2/4 copy shadow) then run it in VBlank
     ld hl, $d800
     cp a, $01
     jp z, .L_01_4b18
@@ -1802,7 +1802,7 @@ L_01_4a61::
     dec c
     jr nz, .L_01_4b1a
 .L_01_4b32:
-    ld a, [$c53b]
+    ld a, [wScrollFillTile]
     ld c, a
     inc a
     ld e, a
@@ -1817,6 +1817,7 @@ L_01_4a61::
     ld [hl+], a
     ld a, $4b
     ld [hl], a
+.RunTileProgram:  ; local in 1:4a61: save SP to $C54E; wait for VBlank / safe STAT; jp $D800
     ld [$c54e], sp
     ldh a, [rLCDC]
     or a, a
@@ -1860,7 +1861,7 @@ L_01_4a61::
     di
 .L_01_4b8c:
     jp $d800
-L_01_4b8f::
+FinishTileBlast::  ; restore SP from $C54E/$C54F; re-enable IRQ; set wDmaInhibit=2; ret. target of the generated program's final jp
     ld a, [$c54e]
     ld l, a
     ld a, [$c54f]
@@ -1877,8 +1878,8 @@ L_01_4b8f::
     ld [wDmaInhibit], a
 .L_01_4baa:
     ret
-L_01_4bab::
-    ld hl, $d300
+UpdateProjectiles::  ; $d300 projectile engine: move by velocity
+    ld hl, wProjectileRecords
 .L_01_4bae:
     ld a, [hl]
     or a, a
@@ -1922,10 +1923,10 @@ L_01_4bab::
     inc c
 .L_01_4be7:
     push hl
-    call L_01_4df4
+    call MoveProjectileSprite
     dec l
     inc e
-    call L_01_4df4
+    call MoveProjectileSprite
     inc l
     dec e
     pop hl
@@ -1942,7 +1943,7 @@ L_01_4bab::
     ldh a, [hBitBuffer]
     bit 5, a
     jr nz, .L_01_4c0d
-    ld a, [$c503]
+    ld a, [wFrameCounter]
     rra
     jr c, .L_01_4c15
 .L_01_4c0d:
@@ -2075,12 +2076,12 @@ L_01_4bab::
     cp a, $07
     jr nz, .L_01_4cc0
 .L_01_4cbb:
-    call L_00_1786
+    call SpawnCellEffect
     jr .L_01_4cd4
 .L_01_4cc0:
-    call L_01_516a
+    call IsCellProjectilePassable
     jr z, .L_01_4cca
-    call L_00_04ef
+    call CheckCellPassability
     jr z, .L_01_4cd4
 .L_01_4cca:
     ldh a, [hBitBuffer]
@@ -2099,9 +2100,9 @@ L_01_4bab::
     inc l
     inc l
     inc l
-    call L_01_4e25
+    call AdjustProjectileDir
     inc l
-    call L_01_4e25
+    call AdjustProjectileDir
     inc l
     set 4, [hl]
     bit 1, [hl]
@@ -2216,12 +2217,12 @@ L_01_4bab::
     or a, c
     ld c, a
     ld a, $f0
-    call L_00_0809
+    call SpawnRadialBurst
     pop hl
 .L_01_4d95:
     jp .L_01_4bb2
 .L_01_4d98:
-    ld a, [$c503]
+    ld a, [wFrameCounter]
     rra
     jr nc, .L_01_4d95
     ld a, [hl]
@@ -2287,7 +2288,7 @@ L_01_4bab::
     ld [hl], a
     pop hl
     jp .L_01_4bb2
-L_01_4df4::
+MoveProjectileSprite::  ; decrement the velocity magnitude at HL and move the OAM Y/X by its sign
     ld a, [hl]
     or a, a
     ret z
@@ -2331,7 +2332,7 @@ L_01_4df4::
     dec e
     dec e
     ret
-L_01_4e25::
+AdjustProjectileDir::  ; reflect a projectile direction byte (bit7 = sign) about the cell edge
     ld a, [hl]
     or a, a
     ret z
@@ -2362,7 +2363,7 @@ L_01_4e25::
     inc l
     inc l
     jr .L_01_4e37
-L_01_4e46::
+FreeProjectile::  ; zero the 8-byte $d300 record at HL and clear its shadow OAM
     ld a, [hl]
     or a, a
     ret z
@@ -2385,16 +2386,16 @@ L_01_4e46::
     ret
 DrawAreaMap::  ; draw wAreaMap into the BG map shadow $c100 and load the slot graphics into VRAM $9000
     ld a, $ff
-    ld [$c53a], a
-    ld [$c54a], a
-    ld [$c54c], a
-    ld [$c7d8], a
-    ld [$c7d9], a
-    ld [$c7da], a
-    ld [$c7db], a
-    ld [$c55b], a
+    ld [wWater0BSlot], a
+    ld [wWater0DSlot], a
+    ld [wAnim24Slot], a
+    ld [wArrow25Slot], a
+    ld [wArrow26Slot], a
+    ld [wArrow27Slot], a
+    ld [wArrow28Slot], a
+    ld [wAnim36Slot], a
     inc a
-    ld [$c7d3], a
+    ld [wAbyssFlag], a
     ld hl, $c100
     ld e, $00
 .L_01_4e81:
@@ -2464,7 +2465,7 @@ DrawAreaMap::  ; draw wAreaMap into the BG map shadow $c100 and load the slot gr
     cp a, $0b
     jr nz, .L_01_4ee4
     ld a, e
-    ld [$c53a], a
+    ld [wWater0BSlot], a
     xor a, a
 .L_01_4ee4:
     cp a, $0d
@@ -2475,32 +2476,32 @@ DrawAreaMap::  ; draw wAreaMap into the BG map shadow $c100 and load the slot gr
     cp a, $24
     jr nz, .L_01_4ef4
     ld a, e
-    ld [$c54c], a
+    ld [wAnim24Slot], a
 .L_01_4ef4:
     cp a, $36
     jr nz, .L_01_4efc
     ld a, e
-    ld [$c55b], a
+    ld [wAnim36Slot], a
 .L_01_4efc:
     cp a, $25
     jr nz, .L_01_4f04
     ld a, e
-    ld [$c7d8], a
+    ld [wArrow25Slot], a
 .L_01_4f04:
     cp a, $26
     jr nz, .L_01_4f0c
     ld a, e
-    ld [$c7d9], a
+    ld [wArrow26Slot], a
 .L_01_4f0c:
     cp a, $27
     jr nz, .L_01_4f14
     ld a, e
-    ld [$c7da], a
+    ld [wArrow27Slot], a
 .L_01_4f14:
     cp a, $28
     jr nz, .L_01_4f1c
     ld a, e
-    ld [$c7db], a
+    ld [wArrow28Slot], a
 .L_01_4f1c:
     push hl
     ld hl, MetatileGfx
@@ -2526,7 +2527,7 @@ DrawAreaMap::  ; draw wAreaMap into the BG map shadow $c100 and load the slot gr
     cp a, e
     jr nz, .L_01_4f3c
     inc a
-    ld [$c7d3], a
+    ld [wAbyssFlag], a
     ld hl, SurfaceGfxRemap
     ld e, $ff
 .L_01_4f4d:
@@ -2570,11 +2571,11 @@ DrawAreaMap::  ; draw wAreaMap into the BG map shadow $c100 and load the slot gr
     inc c
     dec b
     jp nz, .L_01_4ecd
-    ld a, [$c7d3]
+    ld a, [wAbyssFlag]
     or a, a
     ret z
     ld hl, wAreaMap
-    ld a, [$c53a]
+    ld a, [wWater0BSlot]
     rlca
     rlca
     ld c, a
@@ -2627,7 +2628,7 @@ L_01_4fc9::
     rlca
     rlca
     ld d, a
-    ld a, [$c54a]
+    ld a, [wWater0DSlot]
     cp a, $ff
     jr z, .L_01_4ff2
     ld hl, $c100
@@ -2654,7 +2655,7 @@ L_01_4fc9::
 .L_01_4ff2:
     pop bc
     pop af
-    ld [$c54a], a
+    ld [wWater0DSlot], a
     pop de
     pop hl
     ret
@@ -2667,7 +2668,7 @@ LinkDelay::  ; fixed busy-wait 16 x Delay256; also used at boot
     jr nz, .L_01_4ffd
     pop bc
     ret
-L_01_5005::
+UpdateCreatureOam::  ; build a creature's OAM sprite (position/tile/flip/animation) from its slot; HL=creature slot
     push hl
     ld a, l
     and a, $f0
@@ -2726,7 +2727,7 @@ L_01_5005::
     ld e, a
     pop hl
 .L_01_504f:
-    ld a, [$c503]
+    ld a, [wFrameCounter]
     and a, $07
     jr nz, .L_01_505e
     ld a, d
@@ -2749,7 +2750,7 @@ L_01_5005::
 .L_01_5068:
     pop hl
     ret
-L_01_506a::
+RefreshOamAndProjectiles::  ; per frame: clear creature OAM; animate $D300 projectiles; DMA OAM via $FF80. cross-lane B4
     ld hl, $d003
     ld d, $c0
 .L_01_506f:
@@ -2758,13 +2759,13 @@ L_01_506a::
     jr z, .L_01_507a
     or a, a
     jr z, .L_01_507a
-    call L_00_065f
+    call FreeCreatureOam
 .L_01_507a:
     ld a, l
     add a, $10
     ld l, a
     jr nc, .L_01_506f
-    ld hl, $d300
+    ld hl, wProjectileRecords
 .L_01_5083:
     ld a, [hl]
     or a, a
@@ -2806,9 +2807,9 @@ L_01_506a::
     ret z
     call WaitLY145
     jp $ff80
-L_01_50c3::
+ResetPlayerForRespawn::  ; restore HP/MP; strip inventory to key items; update HP/MP HUD. cross-lane B4
     call RestoreHpMp
-L_01_50c6::
+InitPlayerOnRespawn::  ; set player OAM tiles $7c/$7e
     ld a, $7c
     ld [$c002], a
     ld a, $7e
@@ -2820,7 +2821,7 @@ L_01_50c6::
     ld c, $20
 .L_01_50dc:
     ld a, [hl]
-    call L_01_513b
+    call IsKeyDoorItem
     jr nz, .L_01_50e5
     ld a, $ff
     ld [hl], a
@@ -2828,19 +2829,19 @@ L_01_50c6::
     inc l
     dec c
     jr nz, .L_01_50dc
-    ld a, [$d126]
-    call L_01_513b
+    ld a, [wAItem]
+    call IsKeyDoorItem
     jr nz, .L_01_50f6
     ld a, $ff
-    ld [$d126], a
+    ld [wAItem], a
 .L_01_50f6:
-    ld a, [$d125]
-    call L_01_513b
+    ld a, [wBItem]
+    call IsKeyDoorItem
     jr nz, .L_01_5103
     ld a, $ff
-    ld [$d125], a
+    ld [wBItem], a
 .L_01_5103:
-    ld a, [$d133]
+    ld a, [wChampion]
     or a, a
     jr nz, .L_01_511b
     ld b, $34
@@ -2853,11 +2854,11 @@ L_01_50c6::
     ld a, $34
     ld [hl], a
 .L_01_511b:
-    call L_00_138b
-    call L_00_13e8
-    jp L_00_04c1
+    call UpdateHpDisplay
+    call DrawMpBar
+    jp RefreshHudItemIcons
 L_01_5124::
-    ld hl, $d125
+    ld hl, wBItem
     ld a, [hl+]
     cp a, b
     ret z
@@ -2874,7 +2875,7 @@ L_01_5124::
     jr nz, .L_01_5132
     or a, $ff
     ret
-L_01_513b::
+IsKeyDoorItem::  ; A in {$1d
     cp a, $1d
     ret z
     cp a, $1e
@@ -2885,7 +2886,7 @@ L_01_513b::
     ret z
     cp a, $2e
     ret
-L_01_514a::
+ClearCreatureSlot0::  ; clear slot 0's OAM and fill $D000-$D00F with $FF (free the first creature slot). cross-lane B4
     ld a, [$d003]
     or a, a
     jr z, .L_01_515e
@@ -2901,14 +2902,14 @@ L_01_514a::
     jr nz, .L_01_515a
 .L_01_515e:
     ld c, $10
-    ld hl, $d000
+    ld hl, wCreatureSlots
     ld a, $ff
 .L_01_5165:
     ld [hl+], a
     dec c
     jr nz, .L_01_5165
     ret
-L_01_516a::
+IsCellProjectilePassable::  ; A&$bf in {$3d
     and a, $bf
     cp a, $3d
     ret z
@@ -2928,8 +2929,8 @@ L_01_516a::
     ret z
     cp a, $1d
     ret
-L_01_5187::
-    ld de, $c7c0
+FindBombableCells::  ; scan the map for graphic $3c cells into the bomb list $c7c0 (0-terminated)
+    ld de, wBombCells
     ld hl, $c601
 .L_01_518d:
     ld a, [hl]
@@ -2945,19 +2946,19 @@ L_01_5187::
     xor a, a
     ld [de], a
     ret
-L_01_519d::
+ResetToOverworld::  ; wAreaSet=0
     xor a, a
     ld b, a
     ld [wAreaSet], a
     ld a, $02
-    ld [$d130], a
+    ld [wReturnArea], a
     ld a, $86
-    ld [$d131], a
+    ld [wReturnCell], a
     ld a, $33
     ret
-L_01_51af::
+SpendMp8::  ; B=8 then fall into SpendMp
     ld b, $08
-L_01_51b1::
+SpendMp::  ; B=MP cost: if MP==0 return 0 (fail); MP-=B (floor 0); A=MP+1
     ld a, [wMp]
     or a, a
     ret z
@@ -2968,7 +2969,7 @@ L_01_51b1::
     ld [wMp], a
     inc a
     ret
-L_01_51bf::
+IsCellOccupied2P::  ; C=cell: Z if the partner/player (slot0 + facing) occupies it; 1P always returns $ff (free)
     ld a, [wRecordsSwapped]
     or a, a
     jr z, .L_01_51d5
@@ -2988,7 +2989,7 @@ L_01_51bf::
     ld a, [wTransitionState]
     and a, $02
     ret nz
-    ld a, [$d000]
+    ld a, [wCreatureSlots]
     ld b, a
     ld a, [$d001]
     swap a
@@ -3022,7 +3023,7 @@ L_01_51bf::
 .L_01_520d:
     or a, $ff
     ret
-L_01_5210::
+ReclaimGraphicSlot::  ; fallback when all 16 graphic slots are used: reclaim one by bit-6 variant matching and cell redraw; mechanism partly open
     push hl
     push bc
     push de
@@ -3117,7 +3118,7 @@ L_01_5210::
     inc l
     jr nz, .L_01_5262
     jr .L_01_522a
-L_01_528b::
+SailBoat::  ; boat mode (step on graphic $2B in a surface area): boat sprite + joypad-driven overworld scroll; verified by screenshot
     call ClearSprites
     ld a, $f0
     ld [$c000], a
@@ -3143,7 +3144,7 @@ L_01_528b::
     ldh a, [hPlayerCell]
     ld l, a
     ld h, $0a
-    call L_00_046f
+    call DrawGraphicAtCell
     ldh a, [hPlayerCell]
     ld b, a
     ld hl, rP1
@@ -3179,7 +3180,7 @@ L_01_528b::
     push bc
     push de
     push hl
-    call L_00_167c
+    call AnimateWater
     pop hl
     pop de
     pop bc
@@ -3231,7 +3232,7 @@ L_01_528b::
     push de
     ld h, d
     ld l, e
-    call L_00_046f
+    call DrawGraphicAtCell
     pop de
     pop bc
     pop hl
@@ -3243,7 +3244,7 @@ L_01_528b::
 .L_01_5367:
     call WaitLY145
 .L_01_536a:
-    call L_00_0720
+    call PlayQueuedMusic
     ldh a, [rSCX]
     add a, h
     ldh [rSCX], a
@@ -3255,8 +3256,8 @@ L_01_528b::
     jr nz, .L_01_5303
     push hl
     call L_00_1adf
-    call L_00_167c
-    call L_00_0696
+    call AnimateWater
+    call ShiftScrollForWarp
     call UpdatePlayerCell
     pop hl
     xor a, a
@@ -3270,7 +3271,7 @@ L_01_528b::
     push bc
     push de
     push hl
-    call L_00_167c
+    call AnimateWater
     pop hl
     pop de
     pop bc
@@ -3355,7 +3356,7 @@ L_01_528b::
 .L_01_540e:
     call WaitLY145
 .L_01_5411:
-    call L_00_0720
+    call PlayQueuedMusic
     ldh a, [$ff90]
     or a, a
     jr nz, .L_01_5423
@@ -3395,7 +3396,7 @@ RedrawCell::  ; redraw one map cell: CellToBgAddress then the tile copy at 1:$54
     sub a, $29
     ld d, a
     call WaitLY145
-    call L_01_546c
+    call CopyCellTilePair
     ld a, l
     add a, $1f
     ld l, a
@@ -3408,7 +3409,7 @@ RedrawCell::  ; redraw one map cell: CellToBgAddress then the tile copy at 1:$54
     ld a, $00
     adc a, d
     ld d, a
-L_01_546c::
+CopyCellTilePair::  ; copy 2 shadow tiles at HL to VRAM at DE (one row of a cell); the leaf used by RedrawCell
     ld a, [hl+]
     ld [de], a
     inc e
@@ -3452,7 +3453,7 @@ L_01_5472::
     jr nz, .L_01_548f
     ld de, $dc00
     call WaitVBlankCopy64
-    call L_00_077d
+    call SaveScrollSet20
     ld hl, $9c04
     ld de, D_01_550f
     ld b, $09
@@ -3484,8 +3485,8 @@ L_01_5472::
     jr nz, .L_01_54c1
     ld a, $8d
     ldh [rLCDC], a
-    call L_00_01b5
-    call L_00_137c
+    call WaitJoyRelease
+    call WaitForButtonPress
     call LcdOff
     ld de, $9000
     ld hl, $d800
@@ -3508,6 +3509,8 @@ PlacedTileGfxA::  ; metatile graphic of each placed tile $48-$67
     INCBIN "assets/bank_01/5533_PlacedTileGfxA.bin"
 PlacedTileGfxB::  ; metatile graphic of each placed tile $48-$67
     INCBIN "assets/bank_01/5553_PlacedTileGfxB.bin"
+ShopBuyPrices::  ; BCD price charged when buying a floor item (indexed by item&$7f); $99 = not for sale
+    INCBIN "assets/bank_01/5571_ShopBuyPrices.bin"
 ShopPrices::  ; BCD price of each object $68-$74 (FORMATS.md 4)
     INCBIN "assets/bank_01/55a1_ShopPrices.bin"
 CreatureTemplatesA::  ; 9-byte creature templates
@@ -3518,12 +3521,12 @@ PeopleGfx::  ; 16x16 sprite frames (64 bytes each) for sprite bytes with bit 6 s
     INCBIN "assets/bank_01/5a92_PeopleGfx.bin"
 D_01_6812::
     INCBIN "assets/bank_01/6812.bin"
-D_01_681f::
-    INCBIN "assets/bank_01/681f.bin"
-D_01_6826::
-    INCBIN "assets/bank_01/6826.bin"
-D_01_685f::
-    INCBIN "assets/bank_01/685f.bin"
+DirectionBurstTable::  ; 7 direction bytes (&$f0) for SpawnRadialBurst: up-left up-right down-right down-left down up left
+    INCBIN "assets/bank_01/681f_DirectionBurstTable.bin"
+ProjectileImmunityTable::  ; (type
+    INCBIN "assets/bank_01/6826_ProjectileImmunityTable.bin"
+ImpassableGraphics::  ; 0-terminated list of cell graphics that block movement (CheckCellPassability)
+    INCBIN "assets/bank_01/685f_ImpassableGraphics.bin"
 D_01_6878::
     INCBIN "assets/bank_01/6878.bin"
 D_01_6880::
@@ -3538,6 +3541,12 @@ D_01_7e1b::
     INCBIN "assets/bank_01/7e1b.bin"
 D_01_7e22::
     INCBIN "assets/bank_01/7e22.bin"
+PriceTagLayoutA::  ; price-tag spawn program for shop objects
+    INCBIN "assets/bank_01/7e23_PriceTagLayoutA.bin"
+PriceTagLayoutB::  ; price-tag spawn program for shop objects
+    INCBIN "assets/bank_01/7e3a_PriceTagLayoutB.bin"
+CreatureSpawnTable::  ; creature type spawned by object $7f
+    INCBIN "assets/bank_01/7e51_CreatureSpawnTable.bin"
 SurfaceGfxRemap::  ; graphics drawn from SurfaceMetatileGfx in surface areas (0-terminated)
     INCBIN "assets/bank_01/7e74_SurfaceGfxRemap.bin"
 SurfaceAreas::  ; areas that use SurfaceGfxRemap in set 0 ($ff-terminated)
@@ -3546,6 +3555,12 @@ SurfaceAreasTwoPlayer::  ; same for the two-player set
     INCBIN "assets/bank_01/7e95_SurfaceAreasTwoPlayer.bin"
 SurfaceAreasSet1::  ; same for set 1
     INCBIN "assets/bank_01/7e98_SurfaceAreasSet1.bin"
+CreatureScoreTable::  ; score awarded per creature graphic (AwardKillScore)
+    INCBIN "assets/bank_01/7e9b_CreatureScoreTable.bin"
+ItemSfxTable::  ; SFX id per item (PlaceFloorItem / pickup)
+    INCBIN "assets/bank_01/7eb1_ItemSfxTable.bin"
+BitMasks::  ; bit masks $80 $40 $20 $10 $08 $04 $02 $01 (visited-area bitmap)
+    INCBIN "assets/bank_01/7ee9_BitMasks.bin"
 D_01_7ef1::
     INCBIN "assets/bank_01/7ef1.bin"
 D_01_7f63::

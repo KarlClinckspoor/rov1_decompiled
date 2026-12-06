@@ -31,8 +31,8 @@ citing routine names from `labels.csv`. Grows with each naming lane (PLAN-NAMING
 - **sure.** `ReadJoypad` (0:`$0153`) reads both halves of `rP1` into C (buttons low nibble, directions high),
   updates `$FF8C`/`$FF8D` from the previous mask `$C525`, and builds `wJoyTx` (`$C53F`, bit 3 always set) —
   the byte the link slave sends each transfer (0:`$1A68`).
-- **open.** The exact edge/hold semantics of `$FF8C`/`$FF8D`/`$C525`: the main loop mixes scroll bits into
-  `$FF8C`, so a probe of the flags alone is not enough. B4 to settle.
+- **sure (B4, code + probe).** `$FF8C` = latched joypad state, `$FF8D` = rising edge, `$C525` = direction
+  hold-mask cleared on release. The main loop mixes scroll bits into `$FF8C` after reading it.
 
 ## The random number generator
 
@@ -94,8 +94,41 @@ Bank 2 is two subsystems: the sound driver (`$4000-$4988`, 20 routines) and the 
 - **open.** `ApplyPitchBend` reads a bend pointer table at 2:`$4400` that is traced code (see
   `docs/FINDINGS.md`); the `$C3` loop-forever reading and the vestigial NR51 shadow are unverified.
 
-## Maps on screen (B2 expands)
+## Maps on screen (B2)
 
 - **sure.** The BG map shadow at `$C100` holds 32×32 tiles for the 16×16 cells: `CellToBgAddress`
-  (0:`$0680`) gives `$C100 + row*32 + col*2`. `CenterScrollOnCell` (0:`$363D`) sets SCY/SCX from a cell;
+  (0:`$0680`) gives `$C100 + row*64 + col*2`. `CenterScrollOnCell` (0:`$363D`) sets SCY/SCX from a cell;
   `UpdatePlayerCell` (0:`$09ED`) derives `hPlayerCell` from the scroll centre.
+- **sure (probed).** Scrolling streams edge strips through a tile program: 1:`$4A61` builds `LD SP`/`PUSH`
+  code at `$D800`, run in VBlank; it paints with the bit-7 background-fill slot (`$C53B`) or copies the
+  shadow. `AllocGraphicSlot` (0:`$3696`) finds a free `hSlotGfx` slot, `ReclaimGraphicSlot` (1:`$5210`)
+  reclaims one by matching cells when all 16 are used.
+- **sure (probed).** `AnimateWater` (0:`$167C`) and `AnimateArrowFloors` (0:`$1717`) copy animation frames
+  from bank 3; arrow floors push the player two cells (0:`$1F79`); `$2B` enters boat mode
+  (`SailBoat`, 1:`$528B`). Detail and FORMATS corrections in `names/notes-b2.md`.
+
+## Player, creatures, combat, items (B4)
+
+- **sure (live dumps + probes).** Creature slots `$D000` (16×16): byte 0 free flag (`$FF`), 0/1 col/row,
+  2 graphic, 3 OAM offset, 4/5 facing, 8 HP, 9 AI type (6 = person), 10 talk/damage, 12/13 projectile-immunity
+  masks, 15 projectile ref. Player record `$D100`: `$D120` gold, `$D121-3` ST/IQ/DX, `$D124` defense,
+  `$D132` speed, `$D134` armor. Damage: `C -= (C>>3) * (defense high nibble)` (0:`$3615`, probed).
+- **sure.** Projectiles live at `$D300` (8-byte records): `UpdateProjectiles` (1:`$4BAB`) moves them by
+  velocity, handles lifetime/collision/expiry; `FireProjectile` (0:`$2DD8`) costs MP and allocates a record;
+  `ResolveCombatHits` (0:`$30CC`) matches projectile cells against creature facing cells and the player.
+- **sure.** Shops show `ShopPrices` (1:`$55A1`) but buy at `ShopBuyPrices` (1:`$5571`) — two tables (probed
+  25/50/60/20/35). Per-type creature AI behaviour handlers (bank 2 `$5856`+) are B7's remaining scope.
+- Full detail, RAM map and probe evidence: `names/notes-b4.md`.
+
+## Screens, save data, high scores (B5)
+
+- **sure.** `SaveGameToRam` (0:`$06DE`) / `LoadSaveRam` (3:`$74DA`) mirror 254 bytes `$D100-$D1FD` as nibble
+  pairs plus a 2-byte rolling checksum into MBC2 RAM `$A000-$A1FF`. Saving happens on warps and in the main
+  loop (`SaveGameIfOnePlayer`, 0:`$2425`), not from a quit menu.
+- **sure.** Title flow: boot runs the attract loop (7:`$4445`); on exit a valid save offers "Journey Onward /
+  Begin a New Game" (3:`$7515`), else `StartNewGame` (3:`$7555`) → champion select (3:`$78F2`, Shamino = 3
+  default) → initials → difficulty (3:`$7A91`, `$D1F3`) → intro text.
+- **sure.** High scores: 8×6-byte tables at `$D192` (1P) / `$D1C2` (2P), sorted by `SortHighScores` (3:`$7801`).
+- **sure.** Title/shrine backgrounds use procedurally rotated tiles: `GenerateRotatedTile` (3:`$73C2`)
+  rotates a source tile with two coefficients from the sound wave table 3:`$6449` via signed multiply
+  (3:`$779D`). Detail: `names/notes-b5.md`.

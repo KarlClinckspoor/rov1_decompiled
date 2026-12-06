@@ -7,25 +7,18 @@ bank,addr,name,comment
 0,21d9,.LeaveByEdge,walked off the map edge: return to door area $d130/cell $d131 (WarpToArea D=1)
 0,21f6,.BumpBlocked,"move blocked: BumpAttack once (twice if $c548), then redraw and run step-on handlers"
 0,21b3,.StepOnCell,"passable cell: HandleSpecialCell + ApplyTriggers, restore scroll, latch held direction into $c525"
-0,2425,SaveGame,if not two-player call SavePlayerRecordToMbc2
-0,06de,SavePlayerRecordToMbc2,"enable MBC2 RAM ($0a), write $d100-$d1fd as nibbles to $a000 with xor/sum checksum, disable RAM"
 0,0696,ShiftScrollForWarp,SCY/SCX += $40 with wrap in $c0..$b0 (camera shift for a non-door warp)
-0,0796,LcdOffBlack,clear BGP/OBP0/OBP1 then wait LY145 and LCD off (white-out before EnterArea)
 0,065f,FreeCreatureOam,[HL]=0 then zero 8 shadow-OAM bytes at $c000+A (A=OAM offset); falls into Clear8Bytes
 0,22a3,WarpToArea,"A=destination area D=door flag: save map, dungeon title card, door return point, set switch, EnterArea, save game, rejoin main loop"
 0,2331,.SaveDoorReturn,"cell graphic $2e/$13 (door): SFX $22, $d131=cell, $d130=area, spawn at cell $f7, D=1"
 0,2354,.CheckSetSwitch,"scan the 8 (area,cell) pairs at 1:$6878/$6880: first 4 -> set 1, last 4 -> set 0"
 0,22db,.DungeonEntrance,"cell $3a/$18: SFX $24, save area/cell/set ($d12b/$d12c/$d13f), show title card if in 1:$6888"
 0,2387,.LoadTargetArea,"wAreaId=C, ClearSprites + EnterArea (or the abyss path 1:$528b), restore screen, save"
-0,3fef,GetAreaWithSetBit,A = wAreaId | (wAreaSet<<7)
 0,3fdc,RestoreScrollFromSave,SCX=$c7dd SCY=$c7de (two-player warp restore)
 0,3fe7,RestorePlayerCellSave,hPlayerCell=$ff97=$c523 (the cell saved at move start)
 0,3b79,FindWarpAtPlayerCell,"scan wWarps for hPlayerCell; A=destination area, or $ff if none ($c7e5 cooldown)"
 0,3bb7,PlayWarpSfx,SFX $14/$15/$16 for cell graphic $06/$04/$07
-0,3eb6,MarkAreaVisited,set the area's bit in the visited bitmap ($d140 1P / $cd40 2P) and add 100 to the score
-0,3f06,StartNewGame,init the player record and warp to overworld area 02 with return point cell $86
 0,17cb,ShowDungeonTitleCard,"cross-lane B5: setup LCD/font then 1:$4602 title card, restore HUD"
-0,17d8,ShowDeathScreen,"cross-lane B5: bank7 $4276 death screen, restore palette"
 0,3cb4,.ToggleGate,local of HandleSpecialCell: graphic $20/$21 -> xor 1 (toggle the gate cell)
 0,3ca9,.ClearSpecialCell,local of HandleSpecialCell: graphic $31/$32/$34 -> set the cell to 0
 0,3cab,.RedrawSpecialCell,local of HandleSpecialCell: write the new cell value and redraw (RedrawCellGraphic)
@@ -37,11 +30,9 @@ bank,addr,name,comment
 0,1445,PlaceFloorItem,"B=item: store in a free $c5b0 slot, cell=$80|slot (keep bit6), draw the item icon into VRAM"
 0,0a14,CollectRune,"A=rune graphic $23-$2a: set wRunes bit, +8 maxHP/maxMP and +$33 speed by rune, full heal, shrine text"
 0,0b02,PrintStatBonus,"print ""You have gained Strength/Intelligence/Dexterity!"" (hBitBuffer=1/2/3) at DE"
-0,3f9c,ShowRuneShrine,cross-lane B5: load shrine graphics and run 7:$4000 (shown on rune collection)
 0,04ef,CheckCellPassability,"A=cell graphic: Z and A=graphic if blocked, NZ and A=$ff if passable (ImpassableGraphics, $c50e override, $c7d3 abyss)"
 0,055c,CheckCellForSpawn,cell E suitable to spawn a creature? passability + player/creature occupancy + 25% StepLfsr chance ($c538)
 0,2afd,IsCreatureAtCell,C=cell A=mode: scan slots' cell and facing-adjacent cell; A=0 if found ($c528/$c538 for AI 6) else $ff
-0,2996,CheckCellForPlayer,"A=cell graphic C=cell: keys $1d/$1e/$1f/$1b open doors (consume key, cell->2); item/creature/passability checks"
 1,516a,IsCellProjectilePassable,"A&$bf in {$3d,$0b,$0c,$30,$13,$1a,$20,$21,$1d} -> Z (projectiles fly through these)"
 1,51bf,IsCellOccupied2P,C=cell: Z if the partner/player (slot0 + facing) occupies it; 1P always returns $ff (free)
 1,513b,IsKeyDoorItem,"A in {$1d,$1e,$1f,$33,$2e} -> Z (keys and door items, cleared on respawn)"
@@ -80,13 +71,8 @@ bank,addr,name,comment
 1,4df4,MoveProjectileSprite,decrement the velocity magnitude at HL and move the OAM Y/X by its sign
 1,4e25,AdjustProjectileDir,reflect a projectile direction byte (bit7 = sign) about the cell edge
 1,4e46,FreeProjectile,zero the 8-byte $d300 record at HL and clear its shadow OAM
-1,5005,UpdateCreatureOam,HL=slot: facing bytes4/5 -> OAM tile frame and horizontal flip (animation phase $c503&7)
-1,506a,ClearSpritesAndProjectiles,"free every creature's OAM, expire/process projectiles, then OAM DMA (on area exit)"
-1,514a,ClearPlayerSlot2P,clear the player OAM ($d003) and fill slot0 with $ff (two-player)
 1,5187,FindBombableCells,scan the map for graphic $3c cells into the bomb list $c7c0 (0-terminated)
 1,519d,ResetToOverworld,"wAreaSet=0, return area 02 cell $86, A=$33"
-1,5210,AllocMetatileSlot,cross-lane B2: find/allocate a graphic slot ($ffa0) for tile C and redraw the cells using it
-1,528b,EnterAbyss,"cross-lane B5: abyss boat setup (hide player, load boat graphics) for $c7d3 cell $2b"
 0,2d37,UseEquippedItem,"HL=$d125/$d126 (B/A item): check cooldowns $d136-$d139, dispatch special items, then FireProjectile"
 0,2dd8,FireProjectile,"A=projectile/spell type ($c545): direction $c533, cell $ff91; MP cost ($c542), allocate and fill a $d300 record"
 0,2d0b,UseItem2P,"2P: set player cell to slot0, swap records, UseItemPartnerDir, swap back"
@@ -108,10 +94,8 @@ bank,addr,name,comment
 0,3e44,AddScoreDE,"add D:E (BCD, D=0) to the score"
 0,3e46,AddScoreBcd,"add D:E to the 3-byte BCD score at $d182 (or $d188 if A!=0), cap $999999"
 0,3e66,BcdAddByte,"[HL] += E + carry (BCD), HL--"
-0,040f,DrawGoldHud,draw gold $d120 (BCD) as two digit tiles at $9ce0/$9ce1
-0,04c1,UpdateEquippedIcons,load the B/A item icons ($d125/$d126) into VRAM $8fc0/$8f80
+0,040f,DrawGoldHud,draw gold $d120 (BCD) as two digit tiles at $9ce0/$9ce1; skipped when wRecordsSwapped is set
 0,04d5,LoadItemIcon,A=item: copy its icon (ItemIconAddress) or a blank metatile to VRAM HL
-0,138b,DrawHpBar,wait LY145 then draw the HP bar ($d127/$d128) at $9d00; 2P queues $f0+HP
 0,13e8,DrawMpBar,wait LY145 then draw the MP bar ($d129/$d12a); 2P queues the MP
 0,1227,TalkToAdjacentPerson,$c528 slot: if a person (byte10 bit7) ShowTalkRecord(byte10&$7f); 2P queues it
 0,3f79,IsRuneCollected,"D=rune index: A=0 if the wRunes bit is set (list B only), else $ff"
@@ -119,21 +103,10 @@ bank,addr,name,comment
 0,07ca,UpdateSpriteFlashes,every 4 frames toggle OAM attr bit4 (OBP1) of registered sprites; restore on expiry (probed)
 0,083d,UpdateFrameCounters,$c503++ (mod 32); animate water/creature sprites; decrement cooldowns $d138/$d139/$d178/$d179
 0,0db4,SpawnPriceTag,object type $68-$74: spawn the price-digit creatures via FireProjectile (PriceTagLayoutA/B 1:$7e23/$7e3a)
-0,0d09,PlaceObject,"cross-lane B2: A=type|$80 B=cell: dispatch creature (<$48), placed tile ($48-$67), price ($68-$74) or special ($7f)"
-0,046f,RedrawCellGraphic,cross-lane B2: H=graphic L=cell: allocate a graphic slot then redraw the cell
-0,3696,PutMetatileAlloc,cross-lane B2: find a free graphic slot for tile D and copy its metatile into VRAM
-0,16ef,CalcGfxCopyAddr,"cross-lane B2: A:C -> DE=ROM gfx source, HL=VRAM $9000+slot*64 destination"
-0,19cd,ShowEnding,"cross-lane B5: SFX $23 then ending 7:$4a2a, update icons"
 0,17e7,RestoreAfterScreen,"cross-lane B5: bank1, update icons, copy HUD graphics 3:$5700 -> $97c0"
 1,51af,SpendMp8,B=8 then fall into SpendMp
 1,51b1,SpendMp,B=MP cost: if MP==0 return 0 (fail); MP-=B (floor 0); A=MP+1
-1,50c3,RestorePlayerFull,RestoreHpMp then InitPlayerOnRespawn
 1,50c6,InitPlayerOnRespawn,"set player OAM tiles $7c/$7e, clear keys/door items from inventory+B/A, draw HP/MP bars and icons"
-0,2dd8,.SpawnRecord,local of FireProjectile: allocate a $d300 record and fill col/row/velocity/target/flags
-0,30cc,.ProjectileHit,local of ResolveCombatHits: projectile reached a creature's facing cell -> damage/kill
-0,30cc,.HitPlayer,"local of ResolveCombatHits: projectile hits the player -> invincibility, damage, death"
-1,4bab,.ExpireProjectile,"local of UpdateProjectiles: lifetime ended -> transform or free, optional explosion"
-1,4bab,.ActiveProjectile,local of UpdateProjectiles: process one live $d300 record
 1,5571,ShopBuyPrices,BCD price charged when buying a floor item (indexed by item&$7f); $99 = not for sale
 1,681f,DirectionBurstTable,7 direction bytes (&$f0) for SpawnRadialBurst: up-left up-right down-right down-left down up left
 1,685f,ImpassableGraphics,0-terminated list of cell graphics that block movement (CheckCellPassability)

@@ -65,17 +65,17 @@ D_03_64c9::
     INCBIN "assets/bank_03/64c9.bin"
 D_03_6cc9::
     INCBIN "assets/bank_03/6cc9.bin"
-L_03_6e89::
+ShowHighScoresBoth::  ; show the one-player high scores; if no button was pressed show the two-player table too
     xor a, a
-    call L_03_6e90
+    call ShowHighScores
     ret nz
     or a, $ff
-L_03_6e90::
+ShowHighScores::  ; A = 0 -> 'One Player High Scores' from $d192 (current entry merged in); A != 0 -> 'Two Player High Scores' from $d1c2; sort then print 8 entries
     push af
     ld a, $8f
     ldh [rLCDC], a
     ld d, $ff
-    call L_00_034a
+    call LoadFontLower
     ld hl, D_03_7b7f
     pop af
     push af
@@ -83,11 +83,11 @@ L_03_6e90::
     ld hl, D_03_7b9a
 .L_03_6ea4:
     call PrintString
-    ld hl, $d1c2
+    ld hl, wHighScores2P
     pop af
     jr nz, .L_03_6eb3
-    call L_03_783f
-    ld hl, $d192
+    call CopyCurrentScoreTo1P
+    ld hl, wHighScores1P
 .L_03_6eb3:
     ld de, $d800
     ld c, $30
@@ -98,12 +98,12 @@ L_03_6e90::
     dec c
     jr nz, .L_03_6eb8
     ld hl, $d800
-    call L_03_7801
+    call SortHighScores
     ld hl, $d82a
     ld de, $9cc6
 .L_03_6eca:
     push de
-    call L_03_78e4
+    call PrintScoreAndInitials
     pop de
     ld a, e
     add a, $20
@@ -118,36 +118,36 @@ L_03_6e90::
     jr nz, .L_03_6eca
     ld a, $8f
     ldh [rLCDC], a
-    call L_00_01b5
+    call WaitJoyRelease
     ld c, $ff
-    call L_00_185e
+    call WaitFramesOrButtonMusic
     push af
-    call L_00_035e
+    call RestoreGameScreen
     pop af
     ret
-L_03_6ef1::
+SendRecordToPartner::  ; queue $ae then the complement of the 12 bytes at $d180 and $c7e3 over the link (cross-lane B6)
     ld a, $ae
     call QueueEventByte
     ld c, $0c
-    ld hl, $d180
+    ld hl, wScoreEntry
 .L_03_6efb:
     ld a, [hl+]
     cpl
     call QueueEventByte
     dec c
     jr nz, .L_03_6efb
-    ld a, [$c7e3]
+    ld a, [wGameCompleted]
     call QueueEventByte
-L_03_6f09::
+GameOverSaveScore::  ; death screen
     xor a, a
     ldh [rNR52], a
     ld a, $03
-    call L_00_17d8
+    call ShowDeathTrampoline
     xor a, a
     ldh [rNR52], a
     ld a, [$d173]
     ldh [$ff96], a
-    ld a, [$d133]
+    ld a, [wChampion]
     ld [$c7eb], a
     ld hl, wPlayerRecord
     ld de, $d800
@@ -157,7 +157,7 @@ L_03_6f09::
     inc e
     jr nz, .L_03_6f25
     ld de, wObjects
-    ld hl, $d180
+    ld hl, wScoreEntry
     ld b, $0c
 .L_03_6f32:
     ld a, [hl+]
@@ -165,7 +165,7 @@ L_03_6f09::
     inc e
     dec b
     jr nz, .L_03_6f32
-    call L_03_78ad
+    call LoadSaveOrClear
     ld c, $03
     ld hl, $d880
     ld de, $d886
@@ -175,9 +175,9 @@ L_03_6f09::
     jr z, .L_03_6f57
     jr nc, .L_03_6f5c
     ld hl, $d886
-    call L_03_6fbb
+    call InsertAndSortScore
     ld hl, $d880
-    call L_03_6fbb
+    call InsertAndSortScore
     jr .L_03_6f68
 .L_03_6f57:
     inc e
@@ -186,20 +186,20 @@ L_03_6f09::
     jr nz, .L_03_6f43
 .L_03_6f5c:
     ld hl, $d880
-    call L_03_6fbb
+    call InsertAndSortScore
     ld hl, $d886
-    call L_03_6fbb
+    call InsertAndSortScore
 .L_03_6f68:
-    call L_00_06de
+    call SaveGameToRam
     xor a, a
     ld [wSfxMute], a
-    ld a, [$c7e3]
+    ld a, [wGameCompleted]
     inc a
-    call z, L_00_19cd
+    call z, ShowEndingTrampoline
     ld a, $8f
     ldh [rLCDC], a
     ld d, $fe
-    call L_00_034a
+    call LoadFontLower
     ld hl, D_03_7bb5
     call PrintString
     ld de, $9d06
@@ -214,27 +214,27 @@ L_03_6f09::
     ld h, b
     ld l, c
 .L_03_6f9a:
-    call L_03_78e4
+    call PrintScoreAndInitials
     ld hl, D_03_7bb5
     call PrintString
     pop hl
     ld de, $9da6
-    call L_03_78e4
+    call PrintScoreAndInitials
     ld a, $8f
     ldh [rLCDC], a
-    call L_00_01b5
-    call L_00_02fa
+    call WaitJoyRelease
+    call WaitJoyPress
     ld a, $80
     ldh [rNR52], a
     jp L_00_1ae6
-L_03_6fbb::
-    ld de, $d1c2
-    call L_03_7845
-    ld hl, $d1c2
-    jp L_03_7801
-L_03_6fc7::
+InsertAndSortScore::  ; copy the 6-byte entry at HL into the two-player table $d1c2 and sort it
+    ld de, wHighScores2P
+    call CopySixBytes
+    ld hl, wHighScores2P
+    jp SortHighScores
+ChampionSpriteAddress::  ; HL = 3:$4300 + (wChampion+1)*$180: the champion's six 16x16 sprite frames
     ld hl, D_03_4300
-    ld a, [$d133]
+    ld a, [wChampion]
     ld b, a
     inc b
 .L_03_6fcf:
@@ -247,7 +247,7 @@ L_03_6fc7::
     adc a, $01
     ld h, a
     jr .L_03_6fcf
-L_03_6fdb::
+LoadPartnerSprite::  ; DE = 3:$4300 + ($d173+1)*$180; copy the six frames to $8c00 (4 blocks) and $8d80 (2 blocks)
     ld de, D_03_4300
     ld a, [$d173]
     ld b, a
@@ -271,7 +271,7 @@ L_03_6fdb::
     ld hl, $8d80
     call WaitVBlankCopy64
     jp WaitVBlankCopy64
-L_03_7008::
+InitGame::  ; boot init: LCD off
     ldh a, [rLCDC]
     or a, a
     jr z, .L_03_7019
@@ -287,11 +287,11 @@ L_03_7008::
     ld a, [wTwoPlayer]
     or a, a
     jr nz, .L_03_702e
-    call L_03_74da
+    call LoadSaveRam
     jr nz, .L_03_702e
-    ld a, [$d1f2]
+    ld a, [wBootCount]
     cp a, $64
-    ld a, [$d1f2]
+    ld a, [wBootCount]
     cp a, $c8
 .L_03_702e:
     ld a, [wTwoPlayer]
@@ -326,8 +326,8 @@ L_03_7008::
     ld a, $1a
     ld [hl], a
     ld a, $ff
-    ld [$c500], a
-    ld [$c50f], a
+    ld [wPrevAreaEncoded], a
+    ld [wCurAreaEncoded], a
     ld [$c524], a
     ld [$c547], a
     ld bc, $0c80
@@ -356,24 +356,24 @@ L_03_7008::
     ld a, $09
     ldh [rIE], a
     ld a, $18
-    ld [$c50d], a
+    ld [wTextWidth], a
     call LinkBootHandshake
     xor a, a
     ld [wSfxMute], a
-    call L_03_78ad
+    call LoadSaveOrClear
     push af
-    ld hl, $d1f2
+    ld hl, wBootCount
     ld a, [hl]
-    ld [$c548], a
+    ld [wScrollStepFlag], a
     inc a
     ld [hl], a
-    call L_00_06de
+    call SaveGameToRam
     ld a, $e4
     ldh [rBGP], a
     ldh [rOBP0], a
     xor a, a
     ldh [rOBP1], a
-    call L_00_073e
+    call RunTitleAttract
     ld a, [wTwoPlayer]
     ld [wSfxMute], a
     call LcdOff
@@ -408,7 +408,7 @@ L_03_7008::
     ldh [rWX], a
     xor a, a
     ldh [rWY], a
-    call L_03_7368
+    call LoadGameScreenTiles
     ld hl, D_03_4e40
     ld de, $8300
     ld bc, $0080
@@ -419,39 +419,39 @@ L_03_7008::
     ld a, $20
     ld hl, D_03_4bc0
     ld de, $8040
-    call L_03_73a7
+    call StageRotatedTile
     ld a, $20
     ld hl, D_03_4d00
     ld de, $80c0
-    call L_03_73a7
+    call StageRotatedTile
     ld a, $20
     ld hl, D_03_4f80
     ld de, $81c0
-    call L_03_73a7
+    call StageRotatedTile
     ld a, $20
     ld hl, D_03_5600
     ld de, $8200
-    call L_03_73a7
+    call StageRotatedTile
     ld a, $20
     ld hl, D_03_5080
     ld de, $82c0
-    call L_03_73a7
+    call StageRotatedTile
     ld a, $20
     ld hl, D_03_5200
     ld de, $8140
-    call L_03_73a7
+    call StageRotatedTile
     ld de, D_03_5100
     ld hl, $8d40
     call WaitVBlankCopy64
     ld de, D_03_4c00
     ld hl, $8380
-    call L_03_74a8
+    call LoadTileWithRotations
     ld de, D_03_4c40
     ld hl, $8480
-    call L_03_74a8
+    call LoadTileWithRotations
     ld de, D_03_4ec0
     ld hl, $8580
-    call L_03_74a8
+    call LoadTileWithRotations
     ld hl, $9c00
     ld c, $12
 .L_03_7181:
@@ -474,21 +474,21 @@ L_03_7008::
 .L_03_719b:
     pop af
     jr nz, .L_03_71a8
-    call L_03_7515
+    call TitleContinueMenu
     push af
-    call L_03_784e
+    call InitTwoPlayerRecord
     pop af
     jr z, .L_03_71ab
 .L_03_71a8:
-    call L_03_7555
+    call StartNewGame
 .L_03_71ab:
     call LcdOff
-    call L_03_6fc7
+    call ChampionSpriteAddress
     ld de, $8680
     ld bc, $0180
     call CopyBytes
     ld a, $16
-    ld [$c50d], a
+    ld [wTextWidth], a
     ld a, $f2
     ld [$9c00], a
     inc a
@@ -526,7 +526,7 @@ L_03_7008::
     ld a, $89
     ldh [rLCDC], a
     ld d, $ff
-    call L_00_034a
+    call LoadFontLower
     ld hl, D_03_7f22
     call PrintString
     ld a, $89
@@ -545,7 +545,7 @@ L_03_7008::
     ld [hl+], a
     dec c
     jr nz, .L_03_7224
-    ld hl, $d180
+    ld hl, wScoreEntry
     ld [hl+], a
     ld [hl+], a
     ld [hl+], a
@@ -639,8 +639,8 @@ L_03_7008::
     cp a, $f1
     jr nz, .L_03_72a8
     ld a, $30
-    ld [$d12d], a
-    ld [$d12e], a
+    ld [wSavedScx], a
+    ld [wSavedScy], a
     ld a, $08
     ld [wPartnerStartX], a
     dec a
@@ -649,21 +649,21 @@ L_03_7008::
     cp a, $80
     jr nz, .L_03_72f5
     ld a, $08
-    ld [$d12d], a
+    ld [wSavedScx], a
     dec a
-    ld [$d12e], a
+    ld [wSavedScy], a
     ld a, $30
     ld [wPartnerStartX], a
     ld [wPartnerStartY], a
 .L_03_72f5:
     ld a, $e4
     ldh [rBGP], a
-    call L_00_035e
+    call RestoreGameScreen
     call LcdOff
 .L_03_72ff:
-    ld a, [$d12d]
+    ld a, [wSavedScx]
     ld d, a
-    ld a, [$d12e]
+    ld a, [wSavedScy]
     ld e, a
     ld a, [wLinkRole]
     cp a, $80
@@ -675,12 +675,12 @@ L_03_7008::
     ld a, e
     ldh [rSCY], a
     xor a, a
-    ld [$d139], a
-    ld [$d138], a
-    ld [$d136], a
-    ld [$d137], a
-    ld [$d13d], a
-    ld [$d13c], a
+    ld [wAItemCooldown], a
+    ld [wBItemCooldown], a
+    ld [wBItemProjectile], a
+    ld [wAItemProjectile], a
+    ld [wPushTimer], a
+    ld [wPlayerBlinkTimer], a
     ld [$d179], a
     ld [$d178], a
     ld [$d176], a
@@ -710,7 +710,7 @@ OamDmaRoutine::  ; copied to HRAM and run there: starts the OAM DMA from $C000 (
     jr nz, .L_03_7363
     ei
     ret
-L_03_7368::
+LoadGameScreenTiles::  ; copy the 7 shared 64-byte tile blocks (3:$4bc0
     ld de, D_03_4bc0
     ld hl, $8000
     call WaitVBlankCopy64
@@ -732,11 +732,11 @@ L_03_7368::
     ld de, D_03_5200
     ld hl, $8100
     jp WaitVBlankCopy64
-L_03_73a7::
+StageRotatedTile::  ; copy 64 bytes HL->$d240 scratch
     push de
     push af
     ld c, $40
-    ld de, $d240
+    ld de, wTileScratch
 .L_03_73ae:
     ld a, [hl+]
     ld [de], a
@@ -754,7 +754,7 @@ L_03_73a7::
     jr nz, .L_03_73ba
     pop af
     pop de
-L_03_73c2::
+GenerateRotatedTile::  ; A = angle index into the wave table 3:$6449 ([A] and [A+$20] = rotation coefficients); rotate the 64-byte source at $d240 by signed multiply and write 64 bytes to DE
     push de
     and a, $7f
     ld b, a
@@ -777,7 +777,7 @@ L_03_73c2::
     ld h, a
     ld a, [hl]
     ld [$c531], a
-    ld hl, $d200
+    ld hl, wTileOut
     xor a, a
     ld c, $40
 .L_03_73eb:
@@ -793,13 +793,13 @@ L_03_73c2::
     push bc
     ld c, a
     ld a, [$c531]
-    call L_03_779d
+    call MultiplySigned8
     ld e, l
     ld d, h
     ld a, [$c52e]
     ld c, a
     ld a, [$c530]
-    call L_03_779d
+    call MultiplySigned8
     ld a, e
     sub a, l
     ld l, a
@@ -817,13 +817,13 @@ L_03_73c2::
     ld a, [$c52d]
     ld c, a
     ld a, [$c530]
-    call L_03_779d
+    call MultiplySigned8
     ld e, l
     ld d, h
     ld a, [$c52e]
     ld c, a
     ld a, [$c531]
-    call L_03_779d
+    call MultiplySigned8
     pop af
     or a, $b0
     ld c, a
@@ -902,9 +902,9 @@ L_03_73c2::
     jp .L_03_73fa
 .L_03_74a1:
     pop hl
-    ld de, $d200
+    ld de, wTileOut
     jp WaitVBlankCopy64
-L_03_74a8::
+LoadTileWithRotations::  ; copy 64 bytes HL->DE then three rotated variants (angles $10/$20/$30) at DE+$40/+$80/+$c0
     push de
     push hl
     call WaitVBlankCopy64
@@ -918,7 +918,7 @@ L_03_74a8::
     ld d, a
     ld a, $10
     push de
-    call L_03_73a7
+    call StageRotatedTile
     pop de
     ld a, e
     add a, $40
@@ -928,7 +928,7 @@ L_03_74a8::
     ld d, a
     push de
     ld a, $20
-    call L_03_73c2
+    call GenerateRotatedTile
     pop de
     ld a, e
     add a, $40
@@ -937,15 +937,15 @@ L_03_74a8::
     adc a, d
     ld d, a
     ld a, $30
-    jp L_03_73c2
-L_03_74da::
+    jp GenerateRotatedTile
+LoadSaveRam::  ; enable MBC2 RAM
     ld a, $0a
     ld de, RstReset
     ld [de], a
     ld c, e
     ld hl, $a000
 .L_03_74e4:
-    call L_03_7509
+    call ReadSaveNibblePair
     ld a, b
     xor a, d
     rlca
@@ -960,10 +960,10 @@ L_03_74da::
     ld a, c
     cp a, $fe
     jr nz, .L_03_74e4
-    call L_03_7509
+    call ReadSaveNibblePair
     cp a, d
     jr nz, .L_03_7502
-    call L_03_7509
+    call ReadSaveNibblePair
     cp a, e
 .L_03_7502:
     push af
@@ -971,7 +971,7 @@ L_03_74da::
     ld [$0000], a
     pop af
     ret
-L_03_7509::
+ReadSaveNibblePair::  ; B = byte rebuilt from the two nibbles at [HL+] (low nibble first)
     ld a, [hl+]
     and a, $0f
     ld b, a
@@ -981,16 +981,16 @@ L_03_7509::
     or a, b
     ld b, a
     ret
-L_03_7515::
+TitleContinueMenu::  ; 'Journey Onward / Begin a New Game' cursor at $9c86/$9cc6; any press toggles
     ld a, $8f
     ldh [rLCDC], a
     ld d, $ff
-    call L_00_034a
+    call LoadFontLower
     ld hl, D_03_7b1f
     call PrintString
     ld a, $8f
     ldh [rLCDC], a
-    call L_00_01b5
+    call WaitJoyRelease
     ld hl, $9c86
 .L_03_752e:
     call WaitLY145
@@ -999,7 +999,7 @@ L_03_7515::
     push hl
 .L_03_7535:
     call ReadJoypad
-    ldh a, [$ff8d]
+    ldh a, [hJoyEdge]
     or a, a
     jr z, .L_03_7535
     bit 3, a
@@ -1013,33 +1013,33 @@ L_03_7515::
     ld l, a
     jr .L_03_752e
 .L_03_754d:
-    call L_00_035e
+    call RestoreGameScreen
     pop hl
     ld a, l
     and a, $40
     ret
-L_03_7555::
+StartNewGame::  ; init the player record for a new game
     ld a, [wTwoPlayer]
     or a, a
     jr nz, .L_03_7568
-    call L_03_783f
-    ld hl, $d192
-    call L_03_7801
+    call CopyCurrentScoreTo1P
+    ld hl, wHighScores1P
+    call SortHighScores
     ld a, $30
     jr .L_03_7569
 .L_03_7568:
     xor a, a
 .L_03_7569:
-    ld [$d120], a
+    ld [wGold], a
     ld a, $02
     ld [wAreaId], a
     ld a, $20
     ld [wSfxQueuedId], a
     xor a, a
-    ld [$d135], a
+    ld [wRuneFlags], a
     ld [wAreaSet], a
     ld [$d1f4], a
-    ld hl, $d180
+    ld hl, wScoreEntry
     ld [hl+], a
     ld [hl+], a
     ld [hl+], a
@@ -1056,45 +1056,45 @@ L_03_7555::
     ld [hl+], a
     dec c
     jr nz, .L_03_7595
-    ld [$d125], a
-    ld [$d130], a
+    ld [wBItem], a
+    ld [wReturnArea], a
     ld a, $36
     ld [$d11f], a
     ld a, $80
     ld [wPartnerRecord], a
     ld a, $02
-    ld [$d12b], a
+    ld [wDungeonArea], a
     ld a, $52
-    ld [$d12c], a
+    ld [wDungeonCell], a
     ld a, $50
-    ld [$d12e], a
+    ld [wSavedScy], a
     ld a, $20
-    ld [$d12d], a
+    ld [wSavedScx], a
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_03_75d5
     ld a, $03
     ld [wAreaId], a
     ld a, $ff
-    ld [$d130], a
+    ld [wReturnArea], a
     ld a, $30
-    ld [$d12d], a
-    ld [$d12e], a
+    ld [wSavedScx], a
+    ld [wSavedScy], a
 .L_03_75d5:
     ld a, [wLinkRole]
     cp a, $80
     jr nz, .L_03_75e5
     ld a, $08
-    ld [$d12d], a
+    ld [wSavedScx], a
     dec a
-    ld [$d12e], a
+    ld [wSavedScy], a
 .L_03_75e5:
-    call L_03_78f2
-    ld a, [$d133]
+    call SelectChampion
+    ld a, [wChampion]
     or a, a
     jr nz, .L_03_7602
     ld a, $34
-    ld [$d125], a
+    ld [wBItem], a
     ld hl, rNR24
     push hl
     ld hl, $1515
@@ -1127,12 +1127,12 @@ L_03_7555::
     ld bc, $2740
 .L_03_7633:
     ld a, h
-    ld [$d121], a
+    ld [wStrength], a
     ld a, l
-    ld [$d123], a
+    ld [wDexterity], a
     pop hl
     ld a, d
-    ld [$d122], a
+    ld [wIntelligence], a
     ld a, e
     ld [wHpMax], a
     ld [wHp], a
@@ -1140,18 +1140,18 @@ L_03_7555::
     ld [wMpMax], a
     ld [wMp], a
     ld a, c
-    ld [$d132], a
+    ld [wMoveSpeed], a
     ld a, h
-    ld [$d134], a
+    ld [wArmor], a
     ld a, l
-    ld [$d126], a
+    ld [wAItem], a
     ld de, D_03_4e00
     ld hl, $8800
     call WaitVBlankCopy64
     ld a, $8f
     ldh [rLCDC], a
     ld d, $ff
-    call L_00_034a
+    call LoadFontLower
     ld hl, D_03_7b42
     call PrintString
     ld hl, $d183
@@ -1168,7 +1168,7 @@ L_03_7555::
     ld [hl], a
 .L_03_7685:
     push af
-    call L_03_7793
+    call ClearInitialsCursor
     pop af
     call PutCharTile
     inc l
@@ -1178,12 +1178,12 @@ L_03_7555::
     ld e, $0c
     ld a, $8f
     ldh [rLCDC], a
-    call L_00_01b5
+    call WaitJoyRelease
     xor a, a
     ldh [hBitBuffer], a
     ld c, $0a
 .L_03_76a1:
-    call L_03_78d4
+    call BlinkInitialsCursor
     jr .L_03_76b4
 .L_03_76a6:
     ldh a, [$ff90]
@@ -1191,7 +1191,7 @@ L_03_7555::
     jr nz, .L_03_76a1
     dec a
     ldh [$ff90], a
-    call L_03_78cb
+    call BlinkCursorFrames
     jr .L_03_76a1
 .L_03_76b4:
     push hl
@@ -1201,7 +1201,7 @@ L_03_7555::
     pop bc
     pop de
     pop hl
-    ldh a, [$ff8c]
+    ldh a, [hJoyHeld]
     or a, a
     jr z, .L_03_76a6
     bit 3, a
@@ -1211,7 +1211,7 @@ L_03_7555::
     rrca
     rrca
     or a, b
-    ldh [$ff8c], a
+    ldh [hJoyHeld], a
     and a, $c0
     jr z, .L_03_76f1
     ld b, a
@@ -1236,11 +1236,11 @@ L_03_7555::
 .L_03_76f1:
     xor a, a
     ldh [hBitBuffer], a
-    ldh a, [$ff8d]
+    ldh a, [hJoyEdge]
 .L_03_76f6:
     rlca
     jr nc, .L_03_7713
-    call L_03_7793
+    call ClearInitialsCursor
     ld a, [hl]
     inc a
     cp a, $5b
@@ -1260,7 +1260,7 @@ L_03_7555::
 .L_03_7713:
     rlca
     jr nc, .L_03_772f
-    call L_03_7793
+    call ClearInitialsCursor
     ld a, [hl]
     dec a
     cp a, $1f
@@ -1279,7 +1279,7 @@ L_03_7555::
 .L_03_772f:
     rlca
     jr nc, .L_03_775a
-    call L_03_7793
+    call ClearInitialsCursor
     ld a, e
     dec l
     dec a
@@ -1295,19 +1295,19 @@ L_03_7555::
     call PutCharTile
     dec e
 .L_03_7749:
-    ldh a, [$ff8c]
+    ldh a, [hJoyHeld]
     and a, $c0
     jr z, .L_03_7757
     ldh a, [$ff90]
     or a, a
     jr z, .L_03_7757
-    call L_03_78cb
+    call BlinkCursorFrames
 .L_03_7757:
     jp .L_03_76a1
 .L_03_775a:
     rlca
     jr nc, .L_03_7749
-    call L_03_7793
+    call ClearInitialsCursor
     ld a, e
     inc l
     inc a
@@ -1317,29 +1317,29 @@ L_03_7555::
     ld a, $0c
     jr .L_03_7740
 .L_03_776d:
-    call L_00_035e
+    call RestoreGameScreen
     ld a, [wTwoPlayer]
     or a, a
-    call z, L_03_7a91
+    call z, SelectDifficulty
     ld a, $8f
     ldh [rLCDC], a
     ld d, $ff
-    call L_00_034a
+    call LoadFontLower
     ld hl, D_03_7e53
     call PrintString
     ld a, $8d
     ldh [rLCDC], a
-    call L_00_01b5
-    call L_00_02fa
-    jp L_00_035e
-L_03_7793::
+    call WaitJoyRelease
+    call WaitJoyPress
+    jp RestoreGameScreen
+ClearInitialsCursor::  ; wait LY 145 then clear the cursor tile at DE+$20
     call WaitLY145
     set 5, e
     xor a, a
     ld [de], a
     res 5, e
     ret
-L_03_779d::
+MultiplySigned8::  ; HL = A * C signed 8x8->16 (negates operands
     ld h, a
     xor a, c
     push af
@@ -1422,7 +1422,7 @@ L_03_779d::
     inc h
 .L_03_7800:
     ret
-L_03_7801::
+SortHighScores::  ; bubble-sort 8 entries of 6 bytes at HL descending by the first 3 bytes (the BCD score); restarts until no swap
     ld c, $00
     push hl
     ld d, h
@@ -1476,11 +1476,11 @@ L_03_7801::
     ld a, c
     or a, a
     ret z
-    jr L_03_7801
-L_03_783f::
-    ld hl, $d180
-    ld de, $d192
-L_03_7845::
+    jr SortHighScores
+CopyCurrentScoreTo1P::  ; copy the 6-byte current score entry $d180 -> $d192
+    ld hl, wScoreEntry
+    ld de, wHighScores1P
+CopySixBytes::  ; copy 6 bytes HL->DE
     ld c, $06
 .L_03_7847:
     ld a, [hl+]
@@ -1489,7 +1489,7 @@ L_03_7845::
     dec c
     jr nz, .L_03_7847
     ret
-L_03_784e::
+InitTwoPlayerRecord::  ; two-player only: reset inventory/HP/A-item/scroll/area for the partner record; returns Z in one-player
     ld a, [wTwoPlayer]
     or a, a
     ret z
@@ -1500,15 +1500,15 @@ L_03_784e::
     ld [hl+], a
     dec c
     jr nz, .L_03_785a
-    ld [$d125], a
+    ld [wBItem], a
     ld a, $36
     ld [$d11f], a
     call RestoreHpMp
-    ld a, [$d133]
+    ld a, [wChampion]
     or a, a
     jr nz, .L_03_7878
     ld a, $34
-    ld [$d125], a
+    ld [wBItem], a
     ld a, $19
     jr .L_03_7888
 .L_03_7878:
@@ -1524,29 +1524,29 @@ L_03_784e::
 .L_03_7886:
     ld a, $0f
 .L_03_7888:
-    ld [$d126], a
+    ld [wAItem], a
     ld a, $30
-    ld [$d12d], a
-    ld [$d12e], a
+    ld [wSavedScx], a
+    ld [wSavedScy], a
     ld a, $03
     ld [wAreaId], a
     ld a, $ff
-    ld [$d130], a
+    ld [wReturnArea], a
     ld a, [wLinkRole]
     cp a, $80
     ret nz
     ld a, $08
-    ld [$d12d], a
+    ld [wSavedScx], a
     dec a
-    ld [$d12e], a
+    ld [wSavedScy], a
     ret
-L_03_78ad::
-    call L_03_74da
+LoadSaveOrClear::  ; load the save; if the checksum fails clear $d100-$d1ff; if valid but HP and $d121 are both 0 return A=$ff (dead save)
+    call LoadSaveRam
     push af
     jr nz, .L_03_78c1
     ld a, [wHp]
     ld e, a
-    ld a, [$d121]
+    ld a, [wStrength]
     or a, e
     jr nz, .L_03_78c9
     pop af
@@ -1562,14 +1562,14 @@ L_03_78ad::
 .L_03_78c9:
     pop af
     ret
-L_03_78cb::
+BlinkCursorFrames::  ; wait A frames while blinking the initials cursor (calls BlinkInitialsCursor each frame)
     push af
-    call L_03_78d4
+    call BlinkInitialsCursor
     pop af
     dec a
-    jr nz, L_03_78cb
+    jr nz, BlinkCursorFrames
     ret
-L_03_78d4::
+BlinkInitialsCursor::  ; C = frame counter; every 10 frames toggle the cursor tile $0b at DE+$20 (one row below the initial at DE)
     call WaitLY145
     dec c
     ret nz
@@ -1580,37 +1580,37 @@ L_03_78d4::
     res 5, e
     ld c, $0a
     ret
-L_03_78e4::
-    call L_00_06bd
+PrintScoreAndInitials::  ; print the 4-digit BCD score + a trailing '0' then the 3 initials at DE (high-score row)
+    call PrintBcd4
     ld a, $30
     call PutCharTile
     inc e
     inc e
     inc e
-    jp L_00_1777
-L_03_78f2::
+    jp PrintInitials
+SelectChampion::  ; champion select: 4 portraits + description; A/Select/Right/Down = next
     ld a, $a8
     ldh [rOBP0], a
     ld a, $8f
     ldh [rLCDC], a
     ld d, $ff
-    call L_00_034a
+    call LoadFontLower
     ld a, $04
     ldh [hBitBuffer], a
     ld de, $9ce5
     ld hl, D_03_7c06
     call PrintString
-    call L_00_187b
+    call LoadChampionSelectGfx
     ld a, $10
     ld hl, $9c45
-    call L_03_79ca
+    call DrawPortraitBlock
     ld hl, $9c49
-    call L_03_79ca
+    call DrawPortraitBlock
     ld hl, $9c4e
-    call L_03_79ca
+    call DrawPortraitBlock
     ld a, $80
     ld hl, $9c53
-    call L_03_79ca
+    call DrawPortraitBlock
     ld hl, $9800
     ld de, $9c00
     ld c, $04
@@ -1632,39 +1632,39 @@ L_03_78f2::
     dec c
     jr nz, .L_03_7944
     ld a, $03
-    ld [$d133], a
-    call L_03_79dd
+    ld [wChampion], a
+    call SetChampionCursor
     ld a, $8f
     ldh [rLCDC], a
-    call L_00_01b5
+    call WaitJoyRelease
 .L_03_7959:
     call WaitLY145
     call $ff80
 .L_03_795f:
     call ReadJoypad
-    ldh a, [$ff8d]
+    ldh a, [hJoyEdge]
     or a, a
     jr z, .L_03_795f
     ld b, a
     and a, $95
     jr z, .L_03_7982
-    ld a, [$d133]
+    ld a, [wChampion]
     inc a
 .L_03_7970:
     and a, $03
-    ld [$d133], a
+    ld [wChampion], a
     push af
-    call L_03_79dd
+    call SetChampionCursor
     pop af
     inc a
     ldh [hBitBuffer], a
-    call L_03_799a
+    call RedrawChampionText
     jr .L_03_7959
 .L_03_7982:
     ld a, b
     and a, $62
     jr z, .L_03_798d
-    ld a, [$d133]
+    ld a, [wChampion]
     dec a
     jr .L_03_7970
 .L_03_798d:
@@ -1677,7 +1677,7 @@ L_03_78f2::
     ld a, $e4
     ldh [rOBP0], a
     ret
-L_03_799a::
+RedrawChampionText::  ; clear the 5 description lines at $9ce5 and reprint D_03_7c06 for the highlighted champion
     call LcdOff
     ld hl, $9ce5
     ld c, $05
@@ -1707,7 +1707,7 @@ L_03_799a::
     ld a, $8f
     ldh [rLCDC], a
     ret
-L_03_79ca::
+DrawPortraitBlock::  ; write a 4x4 block of tiles A..A+15 at HL
     ld c, $04
     ld de, $0020
 .L_03_79cf:
@@ -1723,7 +1723,7 @@ L_03_79ca::
     dec c
     jr nz, .L_03_79cf
     ret
-L_03_79dd::
+SetChampionCursor::  ; position the champion-select OAM sprites/cursor from D_03_7be2[wChampion] and the pattern at D_03_7be7
     ld hl, D_03_7be2
     ld d, $00
     ld e, a
@@ -1747,7 +1747,7 @@ L_03_79dd::
     dec c
     jr nz, .L_03_79ee
     ret
-L_03_79fc::
+UnusedScrollUp::  ; unused: scroll SCY up 80 steps with delays then LCD off (no callers)
     ld a, $91
     ldh [rLCDC], a
     ld c, $50
@@ -1762,7 +1762,7 @@ L_03_79fc::
     jr nz, .L_03_7a09
     dec c
     jr nz, .L_03_7a02
-L_03_7a12::
+LcdOffLocal::  ; if the LCD is on wait for LY 145 then clear rLCDC (bank-3 copy of LcdOff)
     ldh a, [rLCDC]
     or a, a
     jr z, .L_03_7a20
@@ -1774,7 +1774,7 @@ L_03_7a12::
     ldh [rLCDC], a
 .L_03_7a20:
     ret
-L_03_7a21::
+UnusedScrollLeft::  ; unused: scroll SCX left 112 steps with delays then LCD off (no callers)
     ld a, $91
     ldh [rLCDC], a
     ld c, $70
@@ -1789,7 +1789,7 @@ L_03_7a21::
     jr nz, .L_03_7a2e
     dec c
     jr nz, .L_03_7a27
-    jp L_03_7a12
+    jp LcdOffLocal
 LinkAcceptBootPartner::  ; if a boot byte arrived (wLinkRxFlag!=0) set wTwoPlayer=$80 and wSfxMute=$80; A=flag
     ld a, [wTwoPlayer]
     or a, a
@@ -1841,16 +1841,16 @@ LinkBootHandshake::  ; send $FF internal-clock
     ld [wSfxMute], a
     ei
     ret
-L_03_7a91::
+SelectDifficulty::  ; 'Select Difficulty' Easy/Medium/Hard cursor; Down/B/Select/Right = next
     ld a, $8f
     ldh [rLCDC], a
     ld d, $ff
-    call L_00_034a
+    call LoadFontLower
     ld hl, D_03_7f31
     call PrintString
     ld a, $8d
     ldh [rLCDC], a
-    call L_00_01b5
+    call WaitJoyRelease
     ld hl, $9d2a
     ld c, $01
 .L_03_7aac:
@@ -1858,19 +1858,19 @@ L_03_7a91::
     ld a, $0a
     ld [hl], a
     ld a, c
-    ld [$d1f3], a
+    ld [wDifficulty], a
     push bc
     push hl
 .L_03_7ab8:
     call ReadJoypad
-    ldh a, [$ff8d]
+    ldh a, [hJoyEdge]
     or a, a
     jr z, .L_03_7ab8
     pop hl
     pop bc
     ld b, a
     and a, $08
-    jp nz, L_00_035e
+    jp nz, RestoreGameScreen
     call WaitLY145
     xor a, a
     ld [hl], a

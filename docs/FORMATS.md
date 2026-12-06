@@ -45,7 +45,9 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
 2. **Slots, (byte 0 & 7) + 9 bytes,** copied to `hSlotGfx` (`$FFA0`, or `$FFB0` while `$C501` is set); unused slots
    become `$FF`.
    - Bits 0–5 = metatile graphic; bit 6 is kept in the cell (meaning open).
-   - Bit 7 marks one slot: it is cleared, and slot × 4 is stored at `$C53B` (meaning open).
+   - **sure (B2, probed).** Bit 7 marks the background-fill slot: it is cleared, and slot × 4 is stored at
+     `$C53B`; the scroll tile-program (1:`$4A61`, code built at `$D800` and run in VBlank) paints edge strips
+     with that metatile. Every area has one.
 3. **Records, (byte 0 >> 4) × 5 bytes,** copied to `wAreaRecords` (`$C750`). Meaning open.
 4. **Pairs: list A, then list B,** 2 bytes each, sorted by `SplitAreaPairs` (0:`$2438`).
    - If the second byte has bit 7 clear, the pair is a warp (cell, destination area) and goes to `wWarps` (`$C560`).
@@ -72,8 +74,10 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
   `SurfaceGfxRemap` 1:`$7E74` (0-terminated, 22 entries) at position *i* is drawn from `SurfaceMetatileGfx`
   1:`$789B` + 64·*i* instead (`DrawAreaMap`, 1:`$4F1C-$4F6F`).
 - **sure.** `DrawAreaMap` (1:`$4E5E`) finds each cell's slot by exact value, or else by graphic alone. It draws cells
-  of `$80` and up from slots 16 and up (placed tiles, §4). Graphics `0B 0D 24 25 26 27 28 36` get extra handling when
-  loaded (water animation and others; open).
+  of `$80` and up from slots 16 and up (placed tiles, §4).
+- **sure (B2, probed).** Graphics `0B 0D 24 36` are water, animated by `AnimateWater` (0:`$167C`); `25-28` are
+  arrow/conveyor floors, animated by `AnimateArrowFloors` (0:`$1717`) and pushing the player two cells
+  (0:`$1F79`); `$2B` is the boat (`SailBoat`, 1:`$528B`, screenshot-verified).
 
 ## 4. Objects
 
@@ -107,8 +111,8 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
     6:`$7959`;
   - `$E4` (six frames from 1:`$6392`).
 
-  The low bit is the animation frame (`$15` showed frame `$14`). **open:** bit 7 (rov-dx: large) and how many
-  frames large creatures use.
+  The low bit is the animation frame (`$15` showed frame `$14`). **sure (B2):** bit 7 = large creature, which
+  uses 6 frames (0:`$28E8`).
   Monster names: none found as text.
 - **Creature slots** (seen in the emulator): 16 slots of 16 bytes at `$D000`. Byte 0 is `$FF` when free. Bytes 0/1
   are likely column/row. Bytes 7-13 are template bytes 2-8.
@@ -183,9 +187,10 @@ All **sure** (0:`$2641-$26DF`, checked by decoding every area and comparing with
   - Three records use `$04`: talk `$00` (Lord British when you die), `$05` (Lord British) and `$04` (Sherry). In each,
     the progress string is the last keyed one, so every string after it is an alternative.
   - In talks `$00` and `$04` the one alternative starts with `{04}{01}` and is the two-player text.
-  - For Lord British, the number of runes recovered (`$D135`, counted at 0:`$12CB`) goes to the text routine in
-    `hBitBuffer`. His record holds one message per stage, from "Seek thou the Rune of Compassion in the Cavern of
-    Hatred" to "Congratulations! Thou hast returned the eight runes!", then a tenth for a two-player game.
+  - For Lord British, the runes recovered (`$D135`, a **bitmask** of the eight runes — B2; the progress loop at
+    0:`$12CB` tests bits) go to the text routine in `hBitBuffer`. His record holds one message per stage, from
+    "Seek thou the Rune of Compassion in the Cavern of Hatred" to "Congratulations! Thou hast returned the eight
+    runes!", then a tenth for a two-player game.
 - **likely: two-byte controls.** `$9C`, `$9D` and `$9E` each take the next byte as an argument:
   - `$9C xx`: in names, a line break (`Lord{9c}{8c}British`);
   - `$9D xx`: a position or line break in signs and menus (`No fishing.{9d}%No boating.`);

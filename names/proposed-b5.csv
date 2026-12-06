@@ -1,19 +1,13 @@
 bank,addr,name,comment
-3,7008,InitGame,boot init: LCD off, clear WRAM $c000-$ceff, install $c550 serial handler + OAM DMA, seed LFSR, link handshake, load save, run title attract, then continue menu or new game
-3,703b,.ClearWram,local in InitGame: zero 31 WRAM pages keeping wTwoPlayer/$c510
-3,719b,.AfterTitle,local in InitGame: pop save-check flags; valid save -> continue menu, else new game
-3,7368,LoadGameScreenTiles,copy the 7 shared 64-byte tile blocks (3:$4bc0,$4d00,$4f80,$5600,$5080,$5700,$5200) into VRAM $8000/$8080/$8180/$8240/$8280/$97c0/$8100
-3,73a7,StageRotatedTile,copy 64 bytes HL->$d240 scratch, set hBitMasks $ffb0-$ffb7 = 80..01, fall through to GenerateRotatedTile (A = angle)
+3,7008,InitGame,"boot init: LCD off, clear WRAM $c000-$ceff, install $c550 serial handler + OAM DMA, seed LFSR, link handshake, load save, run title attract, then continue menu or new game"
+3,7368,LoadGameScreenTiles,"copy the 7 shared 64-byte tile blocks (3:$4bc0,$4d00,$4f80,$5600,$5080,$5700,$5200) into VRAM $8000/$8080/$8180/$8240/$8280/$97c0/$8100"
+3,73a7,StageRotatedTile,"copy 64 bytes HL->$d240 scratch, set hBitMasks $ffb0-$ffb7 = 80..01, fall through to GenerateRotatedTile (A = angle)"
 3,73c2,GenerateRotatedTile,A = angle index into the wave table 3:$6449 ([A] and [A+$20] = rotation coefficients); rotate the 64-byte source at $d240 by signed multiply and write 64 bytes to DE
 3,74a8,LoadTileWithRotations,copy 64 bytes HL->DE then three rotated variants (angles $10/$20/$30) at DE+$40/+$80/+$c0
-3,74da,LoadSaveRam,enable MBC2 RAM, read 254 bytes from $a000 as nibble pairs into $d100-$d1fd, verify rolling checksum; Z = valid, RAM disabled on exit
+3,74da,LoadSaveRam,"enable MBC2 RAM, read 254 bytes from $a000 as nibble pairs into $d100-$d1fd, verify rolling checksum; Z = valid, RAM disabled on exit"
 3,7509,ReadSaveNibblePair,B = byte rebuilt from the two nibbles at [HL+] (low nibble first)
-3,7515,TitleContinueMenu,'Journey Onward / Begin a New Game' cursor at $9c86/$9cc6; any press toggles, Start confirms; A = 0 for Journey Onward (continue), $40 for Begin a New Game
-3,7555,StartNewGame,init the player record for a new game, then champion select, initials entry, difficulty select and the intro text
-3,7569,.InitRecord,local in StartNewGame: zero runes/area set, fill inventory $ff, set starting scroll and return point
-3,76a1,.InitialsLoop,local in StartNewGame: blink cursor + read joypad for the 3-initial entry
-3,76f6,.NextChar,local in StartNewGame: A inc / B dec the initial, Select moves the cursor left
-3,776d,.CharDone,local in StartNewGame: Start pressed -> difficulty select then intro text
+3,7515,TitleContinueMenu,"'Journey Onward / Begin a New Game' cursor at $9c86/$9cc6; any press toggles, Start confirms; A = 0 for Journey Onward (continue), $40 for Begin a New Game"
+3,7555,StartNewGame,"init the player record for a new game, then champion select, initials entry, difficulty select and the intro text"
 3,784e,InitTwoPlayerRecord,two-player only: reset inventory/HP/A-item/scroll/area for the partner record; returns Z in one-player
 3,78ad,LoadSaveOrClear,load the save; if the checksum fails clear $d100-$d1ff; if valid but HP and $d121 are both 0 return A=$ff (dead save)
 3,6fc7,ChampionSpriteAddress,HL = 3:$4300 + (wChampion+1)*$180: the champion's six 16x16 sprite frames
@@ -21,7 +15,7 @@ bank,addr,name,comment
 3,6ef1,SendRecordToPartner,queue $ae then the complement of the 12 bytes at $d180 and $c7e3 over the link (cross-lane B6)
 3,6e89,ShowHighScoresBoth,show the one-player high scores; if no button was pressed show the two-player table too
 3,6e90,ShowHighScores,A = 0 -> 'One Player High Scores' from $d192 (current entry merged in); A != 0 -> 'Two Player High Scores' from $d1c2; sort then print 8 entries
-3,6f09,GameOverSaveScore,death screen, snapshot + reload save, merge the score, save to RAM, maybe ending, print 'This Game's Over' with both scores, restart (cross-lane B4/B6)
+3,6f09,GameOverSaveScore,"death screen, snapshot + reload save, merge the score, save to RAM, maybe ending, print 'This Game's Over' with both scores, restart (cross-lane B4/B6)"
 3,6fbb,InsertAndSortScore,copy the 6-byte entry at HL into the two-player table $d1c2 and sort it
 3,7801,SortHighScores,bubble-sort 8 entries of 6 bytes at HL descending by the first 3 bytes (the BCD score); restarts until no swap
 3,783f,CopyCurrentScoreTo1P,copy the 6-byte current score entry $d180 -> $d192
@@ -29,21 +23,18 @@ bank,addr,name,comment
 3,78cb,BlinkCursorFrames,wait A frames while blinking the initials cursor (calls BlinkInitialsCursor each frame)
 3,78d4,BlinkInitialsCursor,C = frame counter; every 10 frames toggle the cursor tile $0b at DE+$20 (one row below the initial at DE)
 3,78e4,PrintScoreAndInitials,print the 4-digit BCD score + a trailing '0' then the 3 initials at DE (high-score row)
-3,78f2,SelectChampion,champion select: 4 portraits + description; A/Select/Right/Down = next, B/Left/Up = prev, Start confirms; wChampion = 0-3 (default 3 Shamino)
+3,78f2,SelectChampion,"champion select: 4 portraits + description; A/Select/Right/Down = next, B/Left/Up = prev, Start confirms; wChampion = 0-3 (default 3 Shamino)"
 3,799a,RedrawChampionText,clear the 5 description lines at $9ce5 and reprint D_03_7c06 for the highlighted champion
-3,79ca,DrawPortraitBlock,write a 4x4 block of tiles A..A+15 at HL, 4 rows of stride $20 (one champion portrait)
+3,79ca,DrawPortraitBlock,"write a 4x4 block of tiles A..A+15 at HL, 4 rows of stride $20 (one champion portrait)"
 3,79dd,SetChampionCursor,position the champion-select OAM sprites/cursor from D_03_7be2[wChampion] and the pattern at D_03_7be7
 3,79fc,UnusedScrollUp,unused: scroll SCY up 80 steps with delays then LCD off (no callers)
 3,7a12,LcdOffLocal,if the LCD is on wait for LY 145 then clear rLCDC (bank-3 copy of LcdOff)
 3,7a21,UnusedScrollLeft,unused: scroll SCX left 112 steps with delays then LCD off (no callers)
-3,7a3a,CheckLinkPartner,if one-player and a serial byte arrived ($c512) set wTwoPlayer=$80 (cross-lane B6)
-3,7a4d,LinkHandshake,send $ff on the internal clock and wait for $40; on reply become two-player master ($c510=$80) (cross-lane B6)
-3,7a91,SelectDifficulty,'Select Difficulty' Easy/Medium/Hard cursor; Down/B/Select/Right = next, Up/A/Left = prev, Start confirms; wDifficulty ($d1f3) = 0-2
-3,7af3,LinkSwapBytes,send C bytes from HL over the serial and store the replies at DE (cross-lane B6)
+3,7a91,SelectDifficulty,"'Select Difficulty' Easy/Medium/Hard cursor; Down/B/Select/Right = next, Up/A/Left = prev, Start confirms; wDifficulty ($d1f3) = 0-2"
 3,7793,ClearInitialsCursor,wait LY 145 then clear the cursor tile at DE+$20
-3,779d,MultiplySigned8,HL = A * C signed 8x8->16 (negates operands, shift-add, negates result if signs differ)
-7,4000,ShowShrine,B = shrine index; save the screen, draw the shrine pillars + champion receiving the rune, sparkle animation, restore
-7,41e3,SaveScrollLcdOff,save SCX/SCY to $c521/$c520, LCD off, scroll = 0
+3,779d,MultiplySigned8,"HL = A * C signed 8x8->16 (negates operands, shift-add, negates result if signs differ)"
+7,4000,ShowShrine,"B = shrine index; save the screen, draw the shrine pillars + champion receiving the rune, sparkle animation, restore"
+7,41e3,SaveScrollLcdOff,"save SCX/SCY to $c521/$c520, LCD off, scroll = 0"
 7,41f6,ExpandPackedScreen,expand the packed 1bpp picture at HL into VRAM $9000 (tiles from DE) and lay out its $9800 BG map; used by shrine/death/dungeon-card
 7,4276,ShowDeathScreen,skull and crossbones with LFSR sparkles; only when $c7e3 = 0; any press restores the screen
 7,43a6,ClearShadowOam,zero $c000-$c0ff (the shadow OAM / text buffer page)
@@ -51,13 +42,10 @@ bank,addr,name,comment
 7,43fd,AddDeathSprite,append a sprite row from the $5d37 table indexed by $c504 to the OAM at HL
 7,442c,SetSkullSprite,A = frame; copy 9 bytes of sprite data from $5d13 + A*9 to the OAM at HL
 7,4445,TitleAttractLoop,title logo + castle background + random sparkles; on timeout cycle castle/copyright/high scores/credits then repeat
-7,4503,.AttractLoop,local in TitleAttractLoop: random sparkle / lightning effect until $c535 expires or a button is pressed
-7,4594,.AttractCycle,local in TitleAttractLoop: timeout -> next attract scene (4bab, 4c54, high scores, 47d6)
 7,45b4,DrawTileBlock20x18,copy a 20x18 tile block from HL into the BG map at $9800 (row stride $20)
 7,45cd,AttractSparkleTick,every 16 frames advance the title sparkle metatile at $984a/$984b ($c504 = frame)
 7,45f4,CopyOamPage,copy 256 bytes DE->$c000 then run the OAM DMA
-7,4602,ShowDungeonEntrance,print 'The Cavern of <name>' (D_07_7c24) or the Abyss (D_07_7c89) for dungeon D, wait 90 frames or a button, then the entrance cutscene; restore the screen
-7,4620,.EntranceCutscene,local in ShowDungeonEntrance: save the screen and play the champion-approaches-cavern cutscene
+7,4602,ShowDungeonNameCard,"print 'The Cavern of <name>' (D_07_7c24) or the Abyss (D_07_7c89) for dungeon D, wait 90 frames or a button (untraced fallthrough; needs a code seed)"
 7,46ee,LoadShrineChampion,copy the champion sprite (or shrine graphic D_07_6d80) into $8780/$87c0 via CopySprite4Rows
 7,4751,FlipSpritePalette,toggle OAM byte 3 bit 4 (palette) for 16 sprites at $c002
 7,4761,CopySprite4Rows,copy 4 rows of 64 bytes HL->DE (stride $40 source / $10 dest) through ExpandSpriteTile
@@ -67,7 +55,7 @@ bank,addr,name,comment
 7,47cd,ReverseBits1,rotate B left into C twice (one bit of the reversal)
 7,47d6,ShowCredits,scroll the ending/attract credits: 'YOUR FRIENDS' and 'YOUR FOES' pages with creature sprites
 7,48bb,ReadJoypadPreserve,ReadJoypad preserving HL/DE/BC; returns A = $ff8c (held buttons)
-7,48c8,CreditsPage,draw one credits page: clear rows, load its sprite list, print its text at WY=$20
+7,48c8,CreditsPage,"draw one credits page: clear rows, load its sprite list, print its text at WY=$20"
 7,48ee,CreditsWait,wait for a button or ~768 frames while ticking the credits animation
 7,491f,ScrollCredits,scroll SCY/WY by A and shift the credit sprites down 2 px per frame until WY=$90
 7,495b,ClearBgRows,zero 8 rows of 128 bytes at $9b00
@@ -84,57 +72,52 @@ bank,addr,name,comment
 7,4b79,SetSpritePaletteAll,set the low nibble of OAM byte 3 to A for 8 sprites at $c002
 7,4b7c,SetSpritePaletteAt,set the low nibble of OAM byte 3 to A for 8 sprites at HL
 7,4b90,MoveSpritesDown,add 1 to the Y of 16 sprites at $c001 every 4 frames (shrine/ending descent)
-7,4bab,AttractPictureScene,show a full-screen picture (D_07_75a8) with a diagonal wipe, wait for a button, restore
+7,4bab,AttractPictureScene,"show a full-screen picture (D_07_75a8) with a diagonal wipe, wait for a button, restore"
 7,4c07,ShowTitleLogo,'A Lord British Game / Ultima: Runes of Virtue / LICENSED BY NINTENDO' title card
-7,4c41,PrepareTitleScreen,set the text dictionary bank to 7, LCD on + font, reload HUD font, clear the BG map
+7,4c41,PrepareTitleScreen,"set the text dictionary bank to 7, LCD on + font, reload HUD font, clear the BG map"
 7,4c54,ShowCopyright,'Ultima: Runes of Virtue By ... 1991 FCI PONYCANYON Origin' copyright + credits pages
 7,4c9a,PrintExpanded,expand the string at HL through the bank-7 dictionary ($7e20) into $cc00 then PrintString
-7,437b,RestoreScrollLcdOn,restore SCX/SCY from $c521/$c520, OBP0=$e4, LCDC=$80
+7,437b,RestoreScrollLcdOn,"restore SCX/SCY from $c521/$c520, OBP0=$e4, LCDC=$80"
 7,438e,ClearVramTiles,zero 16 bytes at $9000 and 4 pages at $9800
 7,41ae,MoveSpritesUp,subtract 1 from the Y of 16 sprites at $c000 every 4 frames (shrine ascent)
 7,41c8,MoveSpritesUp2,add 2 to the Y of 16 sprites at $c000 every 4 frames
 7,45ac,PlayTitleMusicIfIdle,if no music is queued ($c88b = 0) start the title music via 0:$0752
-7,4721,ShrineSpriteStep,move the shrine champion sprite up by E until it reaches the top, then clear
+7,4721,ShrineSpriteStep,"move the shrine champion sprite up by E until it reaches the top, then clear"
 0,182b,LoadHudFontOrScores,reload FontHud into $8e40; if A = 0 on entry also show the high scores (3:$6e89); returns with bank 7
-0,1777,PrintInitials,print 3 characters from HL, a zero byte prints as 'A'
+0,1777,PrintInitials,"print 3 characters from HL, a zero byte prints as 'A'"
 0,184a,WaitFramesOrButton,wait C frames (WaitFrameBank7 + ReadJoypad); return early with A = $ff8c if any button is held
 0,185e,WaitFramesOrButtonMusic,like WaitFramesOrButton but pumps the music driver each frame
-0,18db,ExpandDictionaryString,expand the talk-format string at HL into DE, replacing codes $05-$12 from the dictionary in bank $c7e8
-0,10d6,StatusInputLoop,status/inventory cursor loop: Up/Down = -/+8, Left/Right = -/+1, Start = close, Select = drop, B/A = use item
-0,1106,CloseStatusScreen,LCD off, reload the game tiles (3:$7368), restore the map screen
+0,18db,ExpandDictionaryString,"expand the talk-format string at HL into DE, replacing codes $05-$12 from the dictionary in bank $c7e8"
+0,10d6,StatusInputLoop,"status/inventory cursor loop: Up/Down = -/+8, Left/Right = -/+1, Start = close, Select = drop, B/A = use item"
+0,1106,CloseStatusScreen,"LCD off, reload the game tiles (3:$7368), restore the map screen"
 0,1124,StatusUseOrDropItem,Select drops the cursor item on the floor; B/A use or equip it (cross-lane B4)
 0,0796,LcdOffClearPalette,clear BGP/OBP0/OBP1 then wait LY 145 and turn the LCD off
 0,034a,LoadFontLower,set up the text overlay (0:$2bd5) then copy FontLower (3:$6280) to VRAM $9400 (tile $40)
 0,035e,RestoreGameScreen,LCD off then restore VRAM tiles from $d800/$d700/$d500/$d400 and the shadow OAM from $d200
-0,06de,SaveGameToRam,enable MBC2 RAM, write $d100-$d1fd to $a000 as nibble pairs plus a 2-byte rolling checksum, disable RAM
-0,073e,RunTitleAttract,load the bank-5 title map tiles, call the bank-7 attract loop (7:$4445), play sfx $25, return to bank 3
+0,06de,SaveGameToRam,"enable MBC2 RAM, write $d100-$d1fd to $a000 as nibble pairs plus a 2-byte rolling checksum, disable RAM"
+0,073e,RunTitleAttract,"load the bank-5 title map tiles, call the bank-7 attract loop (7:$4445), play sfx $25, return to bank 3"
 0,071b,PlayMusic83,queue song $83 ($c88b) and fall through to PlayQueuedMusic
-0,040f,DrawHudCounter,draw $d120 as two BCD digits at $9ce0/$9ce1; skipped when $c51c is set
 0,3f06,UseReturnItem,use inventory item $36: one-player warps to Lord British's castle; two-player sends it to the partner (cross-lane B4/B6)
 0,3f31,ReturnToCastle,set the return point to area 02 cell $86 and warp to area 02 cell $77 (set 0)
-0,3f56,QueueItemUseEvent,in two-player queue $ac then A over the link (cross-lane B6)
-0,3f9c,ShowShrineTrampoline,B = shrine index; load its 64-byte graphic from 3:$5400+B*$40, call 7:$4000, restore the HUD
-0,3fef,AreaIdWithSetBit,A = wAreaId with bit 7 set when wAreaSet = 1 (the combined area byte used by warp tables)
-0,0f3a,ShowStatusScreen,draw the portrait, rune row, 32 inventory icons, stats and score, then fall into the status cursor loop
+0,3f9c,ShowShrineTrampoline,"B = shrine index; load its 64-byte graphic from 3:$5400+B*$40, call 7:$4000, restore the HUD"
+0,0f3a,ShowStatusScreen,"draw the portrait, rune row, 32 inventory icons, stats and score, then fall into the status cursor loop"
 0,10ab,SetStatusCursor,position the 2-sprite inventory cursor at $c000 from hBitBuffer (slot 0-31) and DMA
-0,06bd,PrintBcd4,print 4 BCD digits from 2 bytes at HL to DE, suppressing leading zeros
+0,06bd,PrintBcd4,"print 4 BCD digits from 2 bytes at HL to DE, suppressing leading zeros"
 0,06c8,PrintBcd2,print the two BCD digits of [HL+] to DE
 0,06d0,PrintBcdDigit,print one BCD digit (A) to DE unless it is a leading zero (C bit 7)
 0,242d,StoreNibblePair,write A as two nibbles (low first) to [HL+]
 0,2425,SaveGameIfOnePlayer,call SaveGameToRam only in a one-player game
-0,17d8,ShowDeathTrampoline,bank 7, call the death screen (7:$4276), restore palettes and bank
-0,19cd,ShowEndingTrampoline,play sfx $23, bank 7, call the ending (7:$4a2a), refresh the HUD
-0,1802,LcdOnFontBank7,LCD on ($8f), load the font (0:$034a with D=$fe), switch to bank 7
-0,1811,Copy128Banked,A = bank; copy 64 bytes DE->HL twice (128 total) with the bank mapped, pumping music between
+0,17d8,ShowDeathTrampoline,"bank 7, call the death screen (7:$4276), restore palettes and bank"
+0,19cd,ShowEndingTrampoline,"play sfx $23, bank 7, call the ending (7:$4a2a), refresh the HUD"
+0,1802,LcdOnFontBank7,"LCD on ($8f), load the font (0:$034a with D=$fe), switch to bank 7"
+0,1811,Copy128Banked,"A = bank; copy 64 bytes DE->HL twice (128 total) with the bank mapped, pumping music between"
 0,187b,LoadChampionSelectGfx,copy the champion-select portrait tiles (2:$6833/$6b33) and the cursor graphic into VRAM
-0,18b8,LoadEndingTiles,copy 3:$64c9 -> $9000 and 3:$6cc9 -> $8800 (ending/scene tiles), return to bank 7
-0,19f5,WaitFrameBank7,pump the music driver, wait for LY 145, return with bank 7
-0,1a25,Delay255,burn ~255 ms (255 x Delay256)
-0,0766,LoadTitleMapTiles,copy the bank-5 title map tiles (5:$744b) to VRAM $9000, return to bank 7
-0,0752,PlayTitleMusic,queue the title music (0:$071b) and sfx $23 in one-player, switch to bank 7
-0,077d,SaveScrollSet20,save SCX/SCY to $c521/$c520 then set SCX=$20, SCY=0
+0,18b8,LoadEndingTiles,"copy 3:$64c9 -> $9000 and 3:$6cc9 -> $8800 (ending/scene tiles), return to bank 7"
+0,19f5,WaitFrameBank7,"pump the music driver, wait for LY 145, return with bank 7"
+0,0766,LoadTitleMapTiles,"copy the bank-5 title map tiles (5:$744b) to VRAM $9000, return to bank 7"
+0,0752,PlayTitleMusic,"queue the title music (0:$071b) and sfx $23 in one-player, switch to bank 7"
+0,077d,SaveScrollSet20,"save SCX/SCY to $c521/$c520 then set SCX=$20, SCY=0"
 0,01b5,WaitJoyRelease,clear the ignore mask and wait until no button is held
-0,02fa,WaitJoyPress,wait until no button is held, then until one is pressed
+0,02fa,WaitJoyPress,"wait until no button is held, then until one is pressed"
 0,0720,PlayQueuedMusic,if $c88b is non-zero call the bank-2 music driver with it
 0,04c1,RefreshHudItemIcons,copy the B-item and A-item icons into the HUD window tiles $8fc0/$8f80
-0,04d5,CopyItemIcon,A = item; copy its 64-byte icon (InventoryIcons) to HL, or MetatileGfx when A=$ff

@@ -1645,16 +1645,16 @@ NoteFrequencyTable::  ; data 77 words $49b1-$4a4a: idx0-11 = 0; idx12-76 = GB fr
     INCBIN "assets/bank_02/49b1_NoteFrequencyTable.bin"
 SoundIdTable::  ; data 41 records x9 bytes $4d24-$4e94: byte0 priority + 4 word pointers to pointer-arrays; music uses byte0; sfx skips it (table shared; inside 4989 INCBIN)
     INCBIN "assets/bank_02/4d24_SoundIdTable.bin"
-L_02_580b::
+UpdateCreatureAi::  ; cross-lane B4: ld hl=$d009 then fall into CreatureAiLoop; called from main loop 0:1e6f
     ld hl, $d009
-L_02_580e::
+CreatureAiLoop::  ; cross-lane B4: iterate creature slots $d000-$d0ff; dispatch by type byte (& $7f) via table $65bb; a = slot offset on handler entry
     push hl
     ld a, [hl-]
     cp a, $ff
-    jr z, L_02_584e
+    jr z, CreatureAiNext
     ld c, a
     dec l
-    ld a, [$c7d2]
+    ld a, [wBombTimer]
     or a, a
     jr z, .L_02_582b
     ld a, c
@@ -1667,19 +1667,19 @@ L_02_580e::
     ld a, [hl-]
     or a, [hl]
     pop hl
-    jr z, L_02_584e
+    jr z, CreatureAiNext
 .L_02_582b:
     ld a, [hl-]
     add a, [hl]
     ld [hl], a
-    jr nc, L_02_584e
+    jr nc, CreatureAiNext
     ld a, c
     and a, $80
     ld [$c54d], a
     ld a, c
     and a, $7f
     ld b, l
-    ld hl, $584e
+    ld hl, CreatureAiNext
     push hl
     rlca
     add a, $bb
@@ -1694,23 +1694,23 @@ L_02_580e::
     ld h, a
     ld a, b
     jp hl
-L_02_584e::
+CreatureAiNext::  ; cross-lane B4: advance hl to next creature slot (+$10); loop until carry
     pop hl
     ld a, l
     add a, $10
     ld l, a
-    jr nc, L_02_580e
+    jr nc, CreatureAiLoop
     ret
 L_02_5856::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5866
-    call L_02_62b5
+    call MoveCreatureAndSync
     ld a, [hl+]
     or a, [hl]
     dec l
     or a, a
     ret z
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5866:
     call L_02_6127
     jr nz, .L_02_5875
@@ -1721,14 +1721,14 @@ L_02_5856::
 .L_02_5875:
     ld a, $0b
     ld [$c536], a
-    call L_02_63a9
+    call CreatureRandomWalk
     xor a, a
     ld [$c536], a
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 L_02_5884::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_588c
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_588c:
     call L_02_6127
     jr nz, .L_02_5898
@@ -1739,12 +1739,12 @@ L_02_5884::
     ld a, $01
     call L_02_6489
 .L_02_589d:
-    call L_02_63a9
-    jp L_02_62b5
+    call CreatureRandomWalk
+    jp MoveCreatureAndSync
 L_02_58a3::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_58ab
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_58ab:
     call Random
     and a, $03
@@ -1755,7 +1755,7 @@ L_02_58a3::
     ld e, a
     ld d, $c6
     ld a, [de]
-    call L_02_6552
+    call CheckCellPassable
     jr z, .L_02_58b3
     pop hl
     ld a, l
@@ -1804,12 +1804,12 @@ L_02_58a3::
 .L_02_5902:
     xor a, a
     call L_02_6489
-    call L_02_63a9
-    jp L_02_62b5
+    call CreatureRandomWalk
+    jp MoveCreatureAndSync
 L_02_590c::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5914
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5914:
     push hl
     ld a, l
@@ -1869,7 +1869,7 @@ L_02_590c::
     push hl
     ld l, d
 .L_02_5965:
-    call L_02_63c5
+    call TryMoveCreature
     or a, a
     jr nz, .L_02_5976
     dec l
@@ -1895,15 +1895,15 @@ L_02_590c::
     ld [$c50e], a
     ret
 L_02_5985::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5995
-    call L_02_62b5
+    call MoveCreatureAndSync
     ld a, [hl+]
     or a, [hl]
     dec l
     or a, a
     ret z
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5995:
     ld a, l
     and a, $f0
@@ -1936,7 +1936,7 @@ L_02_5985::
     jr z, .L_02_59e1
     dec c
     jr nz, .L_02_59bb
-    ld a, [$d120]
+    ld a, [wGold]
     or a, a
     ret z
     ld c, $04
@@ -1948,12 +1948,12 @@ L_02_5985::
     dec c
     jr nz, .L_02_59ca
 .L_02_59d3:
-    ld [$d120], a
+    ld [wGold], a
 .L_02_59d6:
     ld a, $03
     ld de, PlayMusicPreserveAf
     call L_00_060e
-    jp L_00_040f
+    jp DrawGoldHud
 .L_02_59e1:
     dec l
     ld a, $ff
@@ -1964,13 +1964,13 @@ L_02_5985::
 .L_02_59e9:
     call L_02_6239
     jr nz, .L_02_59f1
-    call L_02_63a9
+    call CreatureRandomWalk
 .L_02_59f1:
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 L_02_59f4::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_59fc
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_59fc:
     call L_02_6127
     jr nz, .L_02_5a0b
@@ -1986,15 +1986,15 @@ L_02_59f4::
     ld e, a
     call L_02_6239
     jr nz, .L_02_5a1e
-    call L_02_63a9
+    call CreatureRandomWalk
 .L_02_5a1e:
     xor a, a
     ld [$c536], a
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 L_02_5a25::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5a2d
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5a2d:
     call Random
     and a, $38
@@ -2009,15 +2009,15 @@ L_02_5a25::
     ld e, a
     call L_02_6239
     jr nz, .L_02_5a4b
-    call L_02_63a9
+    call CreatureRandomWalk
 .L_02_5a4b:
     xor a, a
     ld [$c536], a
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 L_02_5a52::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5a5a
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5a5a:
     ld a, l
     and a, $f0
@@ -2050,7 +2050,7 @@ L_02_5a52::
     jr nz, .L_02_5a93
     call L_02_6127
     jr nz, .L_02_5a8f
-    ld a, [$c503]
+    ld a, [wFrameCounter]
     and a, $1f
     ret nz
 .L_02_5a8f:
@@ -2061,20 +2061,20 @@ L_02_5a52::
 .L_02_5a95:
     call L_02_6239
     jr nz, .L_02_5a9d
-    call L_02_63a9
+    call CreatureRandomWalk
 .L_02_5a9d:
     call L_02_641f
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 L_02_5aa3::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5aab
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5aab:
     call L_02_607a
     jr nz, .L_02_5ac0
     call L_02_6127
     jr nz, .L_02_5abc
-    ld a, [$c503]
+    ld a, [wFrameCounter]
     and a, $1f
     jr nz, .L_02_5ac0
 .L_02_5abc:
@@ -2115,14 +2115,14 @@ L_02_5aa3::
 .L_02_5aee:
     call L_02_6239
     jr nz, .L_02_5af6
-    call L_02_63a9
+    call CreatureRandomWalk
 .L_02_5af6:
     call L_02_641f
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 L_02_5afc::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5b04
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5b04:
     ld c, l
     ld a, l
@@ -2163,7 +2163,7 @@ L_02_5afc::
     ld e, c
     ld d, $c6
     ld a, [de]
-    call L_02_6552
+    call CheckCellPassable
     jr nz, .L_02_5b46
     ld a, [hl+]
     or a, a
@@ -2180,7 +2180,7 @@ L_02_5afc::
     jr .L_02_5b2f
 .L_02_5b46:
     pop bc
-    call L_02_5fe6
+    call FindFreeCreatureSlot
     jr nz, .L_02_5b3d
     pop hl
     push hl
@@ -2225,7 +2225,7 @@ L_02_5afc::
     call Random
     and a, $10
     jr z, .L_02_5b8c
-    call L_02_63a9
+    call CreatureRandomWalk
     jr .L_02_5b91
 .L_02_5b8c:
     ld e, $00
@@ -2233,14 +2233,14 @@ L_02_5afc::
 .L_02_5b91:
     xor a, a
     ld [$c544], a
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 L_02_5b98::
     ld h, $d0
     sub a, $02
     ld l, a
     call L_02_6127
     jr nz, .L_02_5baa
-    ld a, [$c503]
+    ld a, [wFrameCounter]
     and a, $1f
     jr z, .L_02_5baa
     ret
@@ -2253,7 +2253,7 @@ L_02_5bae::
     ld l, a
     call L_02_6127
     jr nz, .L_02_5bc0
-    ld a, [$c503]
+    ld a, [wFrameCounter]
     and a, $1f
     jr z, .L_02_5bc0
     ret
@@ -2261,9 +2261,9 @@ L_02_5bae::
     ld a, $01
     jp L_02_6489
 L_02_5bc5::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5bcd
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5bcd:
     push hl
     ld a, l
@@ -2288,7 +2288,7 @@ L_02_5bc5::
     ld a, $1d
     ld [hl], a
     ld h, a
-    ld de, $046f
+    ld de, DrawGraphicAtCell
     call L_00_060e
 .L_02_5bf3:
     pop hl
@@ -2309,15 +2309,15 @@ L_02_5bc5::
     call L_02_6239
     jr nz, .L_02_5c1a
 .L_02_5c17:
-    call L_02_63a9
+    call CreatureRandomWalk
 .L_02_5c1a:
     xor a, a
     ld [$c536], a
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 L_02_5c21::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5c29
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5c29:
     call L_02_6127
     jr nz, .L_02_5c4e
@@ -2366,18 +2366,18 @@ L_02_5c21::
 .L_02_5c67:
     call L_02_6239
     jr nz, .L_02_5c6f
-    call L_02_63a9
+    call CreatureRandomWalk
 .L_02_5c6f:
     call L_02_641f
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 L_02_5c75::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5c7d
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5c7d:
     call L_02_6127
     jr nz, .L_02_5c9e
-    ld de, $d300
+    ld de, wProjectileRecords
     ld c, $00
 .L_02_5c87:
     ld a, [de]
@@ -2394,14 +2394,14 @@ L_02_5c75::
     jr nc, .L_02_5c9e
     xor a, a
     call L_02_6489
-    jp L_00_03c3
+    jp KillCreatureSlot
 .L_02_5c9e:
     ld e, $01
     call L_02_6239
     jr nz, .L_02_5ca8
-    call L_02_63a9
+    call CreatureRandomWalk
 .L_02_5ca8:
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 L_02_5cab::
     ld h, $d0
     ld d, h
@@ -2432,8 +2432,8 @@ L_02_5cab::
     ld a, $ce
     call QueueEventByte
 L_02_5cd7::
-    ld hl, $c580
-    ld a, [$c539]
+    ld hl, wOamSpriteGfx
+    ld a, [wNextOamIndex]
     ld b, a
     inc b
 .L_02_5cdf:
@@ -2455,7 +2455,7 @@ L_02_5cd7::
     add a, $88
     ld h, a
     ld a, $21
-    ld de, $04d5
+    ld de, LoadItemIcon
     jp L_00_060e
 L_02_5cfd::
     call Random
@@ -2463,7 +2463,7 @@ L_02_5cfd::
     jr nz, L_02_5d14
     call L_02_6127
     jr nz, .L_02_5d10
-    ld a, [$c503]
+    ld a, [wFrameCounter]
     and a, $1f
     jr z, L_02_5d14
 .L_02_5d10:
@@ -2481,9 +2481,9 @@ L_02_5d1a::
 L_02_5d1c::
     ld [wTalkCell], a
     pop af
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5d28
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5d28:
     call L_02_6127
     jr nz, .L_02_5d37
@@ -2510,13 +2510,13 @@ L_02_5d1c::
     ld b, a
     push hl
     ld l, c
-    call L_02_63c5
+    call TryMoveCreature
     jr nz, .L_02_5d62
     ld a, b
     xor a, $01
     ld b, a
     dec l
-    call L_02_63c5
+    call TryMoveCreature
     jr nz, .L_02_5d62
     pop hl
     pop hl
@@ -2527,11 +2527,11 @@ L_02_5d1c::
     ld [hl], a
     pop hl
     call L_02_641f
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 L_02_5d6c::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5d74
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5d74:
     call L_02_6127
     jr nz, .L_02_5d83
@@ -2544,10 +2544,10 @@ L_02_5d6c::
     ld e, $00
     call L_02_6239
     jr nz, .L_02_5d8d
-    call L_02_63a9
+    call CreatureRandomWalk
 .L_02_5d8d:
     call L_02_641f
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 L_02_5d93::
     push af
     ld a, $0b
@@ -2560,9 +2560,9 @@ L_02_5d93::
     ld [$c50e], a
     ret
 L_02_5da8::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5db0
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5db0:
     call L_02_6127
     jr nz, .L_02_5dbd
@@ -2589,9 +2589,9 @@ L_02_5dd1::
     ld a, e
     ld [$c530], a
     pop af
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5de9
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5de9:
     call L_02_6127
     jr nz, .L_02_5df7
@@ -2605,18 +2605,18 @@ L_02_5dd1::
     ld a, [$c530]
     and a, b
     jr z, .L_02_5e06
-    call L_02_63a9
+    call CreatureRandomWalk
     jr .L_02_5e0b
 .L_02_5e06:
     ld e, $00
     call L_02_6239
 .L_02_5e0b:
     call L_02_641f
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 L_02_5e11::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5e19
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5e19:
     call L_02_6127
     jr nz, .L_02_5e27
@@ -2631,17 +2631,17 @@ L_02_5e11::
     ld e, $00
     call L_02_6239
     jr nz, .L_02_5e39
-    call L_02_63a9
+    call CreatureRandomWalk
 .L_02_5e39:
     call L_02_641f
     xor a, a
     ld [$c536], a
     ld [$c50e], a
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 L_02_5e46::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5e4e
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5e4e:
     ld c, l
     ld a, l
@@ -2677,17 +2677,17 @@ L_02_5e46::
     ld a, $0b
     ld [$c50e], a
     ld [$c536], a
-    call L_02_63a9
+    call CreatureRandomWalk
 .L_02_5e8e:
     call L_02_641f
     xor a, a
     ld [$c536], a
     ld [$c50e], a
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 L_02_5e9b::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5ea3
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5ea3:
     call L_02_61ad
     jr nz, .L_02_5eb4
@@ -2702,17 +2702,17 @@ L_02_5e9b::
     ld e, $00
     call L_02_6239
     jr nz, .L_02_5ebe
-    call L_02_63a9
+    call CreatureRandomWalk
 .L_02_5ebe:
     call L_02_641f
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 L_02_5ec4::
     ld h, $d0
     sub a, $02
     ld l, a
     call L_02_6127
     jr nz, .L_02_5ed6
-    ld a, [$c503]
+    ld a, [wFrameCounter]
     and a, $1f
     jr z, .L_02_5ed6
     ret
@@ -2745,13 +2745,13 @@ L_02_5eda::
     ld [hl+], a
     xor a, a
     ld [hl], a
-    jp L_00_03c3
+    jp KillCreatureSlot
 .L_02_5eff:
     ret
 L_02_5f00::
-    call L_02_62ae
+    call CheckCreatureActive
     jr z, .L_02_5f08
-    jp L_02_62b5
+    jp MoveCreatureAndSync
 .L_02_5f08:
     ld a, $40
     ld [$c50e], a
@@ -2800,7 +2800,7 @@ L_02_5f00::
     push hl
     ld l, d
 .L_02_5f4b:
-    call L_02_63c5
+    call TryMoveCreature
     or a, a
     jr nz, .L_02_5f5c
     dec l
@@ -2881,7 +2881,7 @@ L_02_5f7a::
     ret
 L_02_5fbf::
     push de
-    ld de, $04ef
+    ld de, CheckCellPassability
     call L_00_060e
     jr z, .L_02_5fd0
     ldh a, [hPlayerCell]
@@ -2901,13 +2901,13 @@ L_02_5fd2::
     ld a, [hl]
     bit 7, a
     jr nz, .L_02_5fe4
-    ld de, $05c0
+    ld de, DamagePlayer
     call L_00_060e
 .L_02_5fe4:
     pop hl
     ret
-L_02_5fe6::
-    ld bc, $d000
+FindFreeCreatureSlot::  ; cross-lane B4: scan $d000 slots (step $10) for byte0 = $ff; two-player starts at $d010; returns free slot or $ff
+    ld bc, wCreatureSlots
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_02_5ff1
@@ -2932,7 +2932,7 @@ L_02_5ffe::
     or a, $00
     ld e, a
     ld d, $cd
-    ld hl, $cd20
+    ld hl, wProjectileTargets
 .L_02_600e:
     ld c, $02
     ld a, [de]
@@ -2996,19 +2996,19 @@ L_02_5ffe::
     ld l, b
     xor a, $02
     ld b, a
-    call L_02_63c5
+    call TryMoveCreature
     jr nz, .L_02_6076
     dec l
     ld a, b
     xor a, $01
     ld b, a
-    call L_02_63c5
+    call TryMoveCreature
     jr nz, .L_02_6076
     dec l
     ld a, b
     xor a, $02
     ld b, a
-    call L_02_63c5
+    call TryMoveCreature
     jr z, .L_02_602b
 .L_02_6076:
     pop hl
@@ -3048,8 +3048,8 @@ L_02_607a::
     ret
 L_02_60a0::
     xor a, a
-    ld [$c51f], a
-    ld a, [$c55e]
+    ld [wDamageCellFlag], a
+    ld a, [wSummonTimer]
     or a, a
     jr z, .L_02_60af
     call Random
@@ -3073,7 +3073,7 @@ L_02_60a0::
     push hl
     bit 0, a
     jr nz, .L_02_6118
-    ld a, [$d000]
+    ld a, [wCreatureSlots]
     sub a, [hl]
     bit 7, a
     jr z, .L_02_60d5
@@ -3135,19 +3135,19 @@ L_02_60a0::
     and a, $10
     jr nz, .L_02_6125
 .L_02_6118:
-    ld a, [$d000]
+    ld a, [wCreatureSlots]
     ld b, a
     ld a, [$d001]
     ld c, a
     ld a, $01
-    ld [$c51f], a
+    ld [wDamageCellFlag], a
 .L_02_6125:
     pop hl
     ret
 L_02_6127::
     push hl
     xor a, a
-    ld [$c51f], a
+    ld [wDamageCellFlag], a
     ld a, l
     and a, $f0
     inc a
@@ -3188,8 +3188,8 @@ L_02_6127::
     and a, $02
     ret nz
     ld a, $01
-    ld [$c51f], a
-    ld a, [$d000]
+    ld [wDamageCellFlag], a
+    ld a, [wCreatureSlots]
     ld c, a
     ld a, [$d001]
     swap a
@@ -3235,7 +3235,7 @@ L_02_618e::
 L_02_61ad::
     push hl
     xor a, a
-    ld [$c51f], a
+    ld [wDamageCellFlag], a
     ld a, l
     and a, $f0
     inc a
@@ -3284,8 +3284,8 @@ L_02_61ad::
     and a, $02
     ret nz
     ld a, $01
-    ld [$c51f], a
-    ld a, [$d000]
+    ld [wDamageCellFlag], a
+    ld a, [wCreatureSlots]
     ld c, a
     ld a, [$d001]
     swap a
@@ -3394,26 +3394,26 @@ L_02_6239::
     or a, c
     ld b, a
 .L_02_629f:
-    call L_02_63c5
+    call TryMoveCreature
     jr nz, .L_02_62ac
     rrc b
     rrc b
     dec l
-    call L_02_63c5
+    call TryMoveCreature
 .L_02_62ac:
     pop hl
     ret
-L_02_62ae::
+CheckCreatureActive::  ; cross-lane B4: a = slot offset; hl=$d000+a-1; OR bytes [hl-1] and [hl]; Z = both zero (creature absent); 21 callers
     ld h, $d0
     ld l, a
     dec l
     ld a, [hl-]
     or a, [hl]
     ret
-L_02_62b5::
+MoveCreatureAndSync::  ; cross-lane B4: two-player link sync (QueueEventByte) then ApplyCreatureVelocity; single-player falls into ApplyCreatureVelocity
     ld a, [wTwoPlayer]
     or a, a
-    jr z, L_02_62fd
+    jr z, ApplyCreatureVelocity
     ld a, l
     swap a
     and a, $0f
@@ -3429,14 +3429,14 @@ L_02_62b5::
     jr z, .L_02_62e4
     cp a, $f0
     jr z, .L_02_62e4
-    jr L_02_62fd
+    jr ApplyCreatureVelocity
 .L_02_62d4:
     ld a, d
     cp a, $10
     jr z, .L_02_62df
     cp a, $f0
     jr z, .L_02_62df
-    jr L_02_62fd
+    jr ApplyCreatureVelocity
 .L_02_62df:
     rlca
     jr c, .L_02_62eb
@@ -3461,7 +3461,7 @@ L_02_62b5::
     inc l
     inc l
     call QueueEventByte
-L_02_62fd::
+ApplyCreatureVelocity::  ; cross-lane B4: integrate slot velocity bytes into position; update OAM at $c0a0; send link packets; trigger ApplyTriggers on cell change
     push hl
     dec l
     ld a, [hl+]
@@ -3613,7 +3613,7 @@ L_02_62fd::
     pop de
     pop hl
     ret
-L_02_63a9::
+CreatureRandomWalk::  ; cross-lane B4: pick random direction (StepLfsr & 3); try up to 4 directions via TryMoveCreature
     push hl
     ld a, l
     and a, $f0
@@ -3623,7 +3623,7 @@ L_02_63a9::
     ld c, a
     ld b, a
 .L_02_63b5:
-    call L_02_63c5
+    call TryMoveCreature
     jr nz, .L_02_63c3
     dec l
     ld a, b
@@ -3635,7 +3635,7 @@ L_02_63a9::
 .L_02_63c3:
     pop hl
     ret
-L_02_63c5::
+TryMoveCreature::  ; cross-lane B4: hl = slot coord ptr; b = direction; compute adjacent cell; check $c6xx occupancy via CheckCellPassable; update coords on success
     ld a, [hl+]
     ld e, a
     bit 1, b
@@ -3672,7 +3672,7 @@ L_02_63c5::
     ld e, a
     ld d, $c6
     ld a, [de]
-    call L_02_6552
+    call CheckCellPassable
     jr nz, .L_02_63fc
 .L_02_63fa:
     xor a, a
@@ -3817,7 +3817,7 @@ L_02_6489::
     ld a, [hl-]
     cp a, c
     jr z, .L_02_650e
-    ld a, [$c51f]
+    ld a, [wDamageCellFlag]
     or a, a
     jr z, .L_02_64d5
     ld a, [$d004]
@@ -3845,7 +3845,7 @@ L_02_6489::
     ld c, a
     jr .L_02_64ec
 .L_02_64d5:
-    ld a, [$c55e]
+    ld a, [wSummonTimer]
     or a, a
     jr z, .L_02_64e0
     call Random
@@ -3922,7 +3922,7 @@ L_02_6489::
     ld b, a
     swap a
     or a, $e0
-    ld [$c504], a
+    ld [wSpriteAnimIdx], a
     ld a, [hl]
     ld de, $1adc
     call L_00_060e
@@ -3932,35 +3932,35 @@ L_02_6489::
     ldh [hPlayerCell], a
     pop hl
     ret
-L_02_6552::
+CheckCellPassable::  ; cross-lane B4: save de to $c557/$c558; call bank-1 $055c via 0:060e trampoline; Z = passable
     push af
     ld a, e
     ld [$c557], a
     ld a, d
     ld [$c558], a
     pop af
-    ld de, $055c
+    ld de, CheckCellForSpawn
     jp L_00_060e
-L_02_6562::
+UpdateCreatureMotion::  ; cross-lane B4: ld hl=$d009 then fall into CreatureMotionLoop; called from 0:15b3
     ld hl, $d009
-L_02_6565::
+CreatureMotionLoop::  ; cross-lane B4: iterate slots; dispatch via table $65f7 (mostly simple move helpers)
     push hl
     ld a, [hl-]
     cp a, $ff
-    jr z, L_02_6590
+    jr z, CreatureMotionNext
     ld c, a
     dec l
     ld a, [hl-]
     add a, [hl]
     ld [hl], a
-    jr nc, L_02_6590
+    jr nc, CreatureMotionNext
     ld a, c
     and a, $80
     ld [$c54d], a
     ld a, c
     and a, $7f
     ld b, l
-    ld hl, $6590
+    ld hl, CreatureMotionNext
     push hl
     rlca
     add a, $f7
@@ -3975,27 +3975,27 @@ L_02_6565::
     ld h, a
     ld a, b
     jp hl
-L_02_6590::
+CreatureMotionNext::  ; cross-lane B4: advance hl to next slot (+$10); loop until carry
     pop hl
     ld a, l
     add a, $10
     ld l, a
-    jr nc, L_02_6565
+    jr nc, CreatureMotionLoop
     ret
-L_02_6598::
-    call L_02_62ae
+CreatureMoveStep::  ; cross-lane B4: if CheckCreatureActive then ApplyCreatureVelocity twice (motion handler)
+    call CheckCreatureActive
     ret z
-    call L_02_62fd
+    call ApplyCreatureVelocity
     ld a, [hl+]
     or a, [hl]
     dec l
     or a, a
     ret z
-    jp L_02_62fd
-L_02_65a7::
-    call L_02_62ae
+    jp ApplyCreatureVelocity
+CreatureMoveOnce::  ; cross-lane B4: if CheckCreatureActive then ApplyCreatureVelocity once (motion handler)
+    call CheckCreatureActive
     ret z
-    jp L_02_62fd
+    jp ApplyCreatureVelocity
 D_02_65ae::
     INCBIN "assets/bank_02/65ae.bin"
 D_02_65b7::
@@ -4028,13 +4028,13 @@ D_02_65b7::
     dw L_02_5c75
     dw L_02_5aa3
     dw L_02_5e46
-    dw L_02_6598
-    dw L_02_65a7
-    dw L_02_65a7
-    dw L_02_6598
-    dw L_02_65a7
-    dw L_02_65a7
-    dw L_02_65a7
+    dw CreatureMoveStep
+    dw CreatureMoveOnce
+    dw CreatureMoveOnce
+    dw CreatureMoveStep
+    dw CreatureMoveOnce
+    dw CreatureMoveOnce
+    dw CreatureMoveOnce
     INCBIN "assets/bank_02/6605.bin"
 D_02_6833::
     INCBIN "assets/bank_02/6833.bin"

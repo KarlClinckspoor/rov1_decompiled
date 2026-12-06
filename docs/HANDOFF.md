@@ -2,10 +2,10 @@
 
 **State (2026-12-06).**
 - **Rebuild:** `make compare` rebuilds the ROM byte for byte with RGBDS 1.0.
-- **Naming:** Phase A of `docs/PLAN-NAMING.md` done; B1 core names plus lanes B3 (sound) and B6 (link/2P)
-  integrated: 104 of 444 routines named. Lanes B2/B4/B5 still run per `docs/BRIEF-naming.md`; they write
-  `names/proposed-<lane>.csv` + `names/notes-<lane>.md`; `tools/merge_names.py --lanes <id> --apply` merges a
-  COMPLETED lane (cross-lane rows wait in `names/hold-*-cross.csv`). `docs/ENGINE.md` holds the proven engine
+- **Naming:** Phase A of `docs/PLAN-NAMING.md` done; lanes B2–B6 integrated: 365 of 445 routines named (82%).
+  Remaining: ~48 per-type creature-AI handlers in bank 2 (B7 lane) and ~32 bank-0/1 fragments (integrator).
+  Lane deliverables live in `names/proposed-<lane>.csv` + `names/notes-<lane>.md`;
+  `tools/merge_names.py --lanes <id> --apply` merges a COMPLETED lane. `docs/ENGINE.md` holds the proven engine
   facts, `docs/FINDINGS.md` the bugs/quirks, `docs/NAMING.md` the conventions.
 - **Local labels:** lanes may propose `.CamelCase` locals; the emitter qualifies cross-scope references
   (`Owner.local`) and the encoder accepts lowercase labels. A label address must be an instruction start —
@@ -90,8 +90,9 @@ Inputs to the disassembler: `labels.csv` (names), `seeds.csv`, `ptables.csv`, `n
 ## Loose ends
 
 - The two-player set (bank 6, 82 areas) has no place names in `areas.csv` yet.
-- `L_00_1adc` (was `D_00_1adc`): 3 bytes between the VBlank handler and `jp EnterArea`, now traced as code;
-   what they do is still open.
+- `L_00_1adc` (was `D_00_1adc`): identified — `jp 0:$2DD8`, a far-call entry bank-2 code reaches with
+   `ld de, $1adc` (2:`$3927` area) through the WRAM jump trampoline. What 0:`$2DD8` does (402 instructions,
+   item/spell-like: A -> `$C545`, touches MP and the player cell) is B4's to name.
 - The link handshake cannot be reproduced in `tools/emu.py`: its serial model exchanges bytes only when exactly
    one side uses the internal clock, so two emulated instances never negotiate (simultaneous boots deadlock in
    the external-clock arm; staggered boots exchange against SB=0 from the RX re-arm). Real hardware breaks the

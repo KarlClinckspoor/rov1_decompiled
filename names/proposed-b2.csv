@@ -1,11 +1,8 @@
 bank,addr,name,comment
-0,055c,IsCellFree,Z if cell E is blocked or occupied (impassable graphic / player / creature); NZ if free. A=cell value E=cell; tail-calls 2afd for creature occupancy
 0,0d09,PlaceObject,place object B at cell A ($FF=random free cell; B=0 does nothing): dispatches creature / placed tile / shop price (FORMATS 5)
 0,0d6b,SpawnCreatureAtCell,spawn creature type A at cell E: count occupied slots into $C526; set table $C509; call SpawnCreatures; 2P sync
 0,27e4,CellToBgAddressFromE,HL = $C100 + row*64 + col*2 for cell E; same as CellToBgAddress (0:0680) but cell in E instead of L
-0,3e29,RestoreWaterCell,set the cell saved in $C53C back to water graphic $0B and redraw it; skipped while the player stands on graphic $15
-0,3eb6,MarkAreaEntered,on first entry set the area's bit in the visited array ($D140 1P / $CD60 2P) and bump the BCD areas-entered count $D182
-0,3f79,IsRuneTileTaken,Z if list-B placed tile D (index 0-7) is gated by an already-collected rune bit in $D135; used to skip re-placing taken runes
+0,3eb6,MarkAreaEntered,"on first entry set the area's bit in the visited bitmap (2P $cd60, 1P set 1 $d140; the set-0 base is open)"
 0,3fef,EncodeAreaId,A = wAreaId | $80 when set 1; the encoded form compared against $C500 and stored in $C50F
 0,28e8,LoadCreatureSprite,load a creature's sprite frames into VRAM $8800+n*128 (dedup via $C580); bit6=PeopleGfx else CreatureGfx; bit7=large (6 frames). A=sprite byte HL=slot
 0,2996,HandleSpecialCellStep,react to a special cell graphic: pick up items ($03/$10/$11) / push boulders ($12/$05) / open screens ($3F). cross-lane B4
@@ -13,26 +10,20 @@ bank,addr,name,comment
 0,137c,WaitForButtonPress,loop WaitLY145 + ReadJoypad until $FF8C (a fresh button press) is nonzero
 0,138b,UpdateHpDisplay,WaitLY145 then draw the HP hearts at $9D00 from $D127/$D128; in 2P queue HP to the partner instead
 0,0255,PrintTextWordWrap,print text at HL to VRAM at DE with word wrap at right column $C50D; handles control $01/$03
-0,1445,PlaceTileObject,assign a free $C5B0 slot; set cell=$80|bit6|slot; draw the metatile to shadow+VRAM and load its graphic. B=graphic L=cell
-0,14bd,ShowFallenPartnerMessage,2P: print 'Please wait for the <class> who has fallen!' plus stats. cross-lane B6
 0,1f79,.ArrowFloorPush,local in L_00_1f5f: on graphic $25-$28 scroll the player 2 cells left/right/up/down if the destination is free and passable
-0,1fe7,UpdateAfterScroll,after a scroll: blank palette; UpdatePlayerCell; refresh scroll strips + OAM; restore palette $E4; 2P sync
 0,167c,AnimateWater,advance frame counters and copy the next water frame (bank 3 $5B00-$5E00) into the VRAM slots of graphics 0B/0D/24/36
 0,046f,DrawGraphicAtCell,draw graphic H at cell L: find/alloc a slot then PutMetatile to shadow and VRAM; 2P sync. cross-lane shared
 0,3696,AllocGraphicSlot,find a free hSlotGfx slot (or reclaim via 1:5210) and load graphic D's metatile into VRAM $9000+slot*64
 0,1717,AnimateArrowFloors,at frames 5/15/20/30 of $C503 copy the next arrow-floor frame (bank 3 $5EC0-$6040) into graphics 25-28 VRAM slots
 0,16ef,AnimFrameAddress,DE = bank-3 frame base + A*64; HL = $9000 + slot C*64; address math for the water/arrow animation copies
-1,5187,CollectGraphic3CCells,build the 0-terminated list at $C7C0 of cells whose graphic (value & $BF) is $3C; run after load and after triggers
 1,4956,UpdateScrollStrips,detect scroll half-boundary crossings from SCX/SCY and regenerate the affected VRAM edge strip via the tile program
 1,4a61,BuildAndRunTileProgram,generate a LD SP/PUSH tile-blast program at $D800 for a scroll strip (A=1/3 fill with $C53B metatile; A=2/4 copy shadow) then run it in VBlank
 1,4b45,.RunTileProgram,local in 1:4a61: save SP to $C54E; wait for VBlank / safe STAT; jp $D800
 1,4b8f,FinishTileBlast,restore SP from $C54E/$C54F; re-enable IRQ; set wDmaInhibit=2; ret. target of the generated program's final jp
 1,546c,CopyCellTilePair,copy 2 shadow tiles at HL to VRAM at DE (one row of a cell); the leaf used by RedrawCell
-1,4ffa,Delay16Ms,call Delay256 (~1 ms) 16 times; a short debounce/wait
 1,5005,UpdateCreatureOam,build a creature's OAM sprite (position/tile/flip/animation) from its slot; HL=creature slot
 1,506a,RefreshOamAndProjectiles,per frame: clear creature OAM; animate $D300 projectiles; DMA OAM via $FF80. cross-lane B4
 1,50c3,ResetPlayerForRespawn,restore HP/MP; strip inventory to key items; update HP/MP HUD. cross-lane B4
 1,514a,ClearCreatureSlot0,clear slot 0's OAM and fill $D000-$D00F with $FF (free the first creature slot). cross-lane B4
-1,51bf,IsCellBlockedByPartner,Z if cell C holds the partner (2P/link) including a large creature's footprint; NZ if free. cross-lane B6
 1,5210,ReclaimGraphicSlot,fallback when all 16 graphic slots are used: reclaim one by bit-6 variant matching and cell redraw; mechanism partly open
 1,528b,SailBoat,boat mode (step on graphic $2B in a surface area): boat sprite + joypad-driven overworld scroll; verified by screenshot

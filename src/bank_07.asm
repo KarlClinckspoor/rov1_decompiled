@@ -3,8 +3,8 @@ INCLUDE "src/constants.inc"
 
 SECTION "bank07", ROMX[$4000], BANK[7]
 
-L_07_4000::
-    call L_07_41e3
+ShowShrine::  ; B = shrine index; save the screen
+    call SaveScrollLcdOff
     ld hl, $9800
     ld de, $da00
     ld bc, $0400
@@ -14,7 +14,7 @@ L_07_4000::
     ld bc, $0100
     call CopyBytes
     ld hl, $c000
-    ld de, $d200
+    ld de, wTileOut
     ld bc, $0100
     call CopyBytes
     ld hl, $9c04
@@ -40,11 +40,11 @@ L_07_4000::
     jr nz, .L_07_402c
     ld de, $8700
     ld hl, $8800
-    call L_07_4761
+    call CopySprite4Rows
     ld de, $8740
     ld hl, $8900
-    call L_07_4761
-    ld a, [$d133]
+    call CopySprite4Rows
+    ld a, [wChampion]
     rrca
     rrca
     add a, $40
@@ -53,13 +53,13 @@ L_07_4000::
     adc a, $01
     ld d, a
     ld hl, $8c00
-    call L_07_4761
+    call CopySprite4Rows
     ld de, $8680
     ld hl, $8a00
-    call L_07_4761
+    call CopySprite4Rows
     ld de, $86c0
     ld hl, $8b00
-    call L_07_4761
+    call CopySprite4Rows
     ld hl, $9000
     ld de, $d400
     ld bc, $0600
@@ -67,7 +67,7 @@ L_07_4000::
     ld de, D_07_7940
     ld hl, D_07_79f4
     ld bc, $9330
-    call L_07_41f6
+    call ExpandPackedScreen
     ld hl, D_07_6d58
     ld de, $c000
     ld bc, $0020
@@ -91,27 +91,27 @@ L_07_4000::
     ld [hl+], a
     inc a
     ld [hl], a
-    call L_00_01b5
+    call WaitJoyRelease
     ld a, $87
     ldh [rLCDC], a
-    call L_00_19f5
+    call WaitFrameBank7
     call $ff80
 .L_07_40c7:
     ld c, $00
-    call L_00_19f5
+    call WaitFrameBank7
     ld a, [$c000]
     and a, $08
     ld b, a
-    call L_07_41ae
+    call MoveSpritesUp
     ld a, [$c000]
     and a, $08
     cp a, b
-    call nz, L_07_4751
+    call nz, FlipSpritePalette
     inc c
     ld a, [$c000]
     cp a, $6f
     jr nz, .L_07_40f2
-    call L_00_19f5
+    call WaitFrameBank7
     ld hl, $9969
     ld a, $0a
     ld [hl+], a
@@ -121,19 +121,19 @@ L_07_4000::
     cp a, $50
     jr nz, .L_07_40c7
     ld c, $3c
-    call L_00_184a
+    call WaitFramesOrButton
     ld hl, D_07_6d78
     ld de, $c020
     ld bc, $0008
     call CopyBytes
     ld a, $c0
-    call L_07_4b79
+    call SetSpritePaletteAll
     ld d, $e4
     ld c, $38
 .L_07_4110:
     ld b, $02
 .L_07_4112:
-    call L_00_19f5
+    call WaitFrameBank7
     bit 2, c
     jr nz, .L_07_412a
     ldh a, [rLCDC]
@@ -164,7 +164,7 @@ L_07_4000::
     ld a, $e4
     ldh [rOBP0], a
     ld c, $3c
-    call L_00_184a
+    call WaitFramesOrButton
     ld hl, $c020
     ld c, $20
     xor a, a
@@ -173,18 +173,18 @@ L_07_4000::
     dec c
     jr nz, .L_07_4150
     ld a, $a0
-    call L_07_4b79
+    call SetSpritePaletteAll
 .L_07_4159:
     ld c, $00
-    call L_00_19f5
+    call WaitFrameBank7
     ld a, [$c000]
     and a, $08
     ld b, a
-    call L_07_41c8
+    call MoveSpritesUp2
     ld a, [$c000]
     and a, $08
     cp a, b
-    call nz, L_07_4751
+    call nz, FlipSpritePalette
     inc c
     ld a, [$c000]
     cp a, $a0
@@ -199,18 +199,18 @@ L_07_4000::
     ld bc, $0100
     call CopyBytes
     ld de, $c000
-    ld hl, $d200
+    ld hl, wTileOut
     ld bc, $0100
     call CopyBytes
     ld de, $9000
     ld hl, $d400
     ld bc, $0600
     call CopyBytes
-    jp L_07_437b
-L_07_41ae::
+    jp RestoreScrollLcdOn
+MoveSpritesUp::  ; subtract 1 from the Y of 16 sprites at $c000 every 4 frames (shrine ascent)
     ld a, c
     and a, $03
-    jp nz, L_00_19f5
+    jp nz, WaitFrameBank7
     ld hl, $c000
     ld d, $10
 .L_07_41b9:
@@ -222,12 +222,12 @@ L_07_41ae::
     inc l
     dec d
     jr nz, .L_07_41b9
-    call L_00_19f5
+    call WaitFrameBank7
     jp $ff80
-L_07_41c8::
+MoveSpritesUp2::  ; add 2 to the Y of 16 sprites at $c000 every 4 frames
     ld a, c
     and a, $03
-    jp nz, L_00_19f5
+    jp nz, WaitFrameBank7
     ld hl, $c000
     ld d, $10
 .L_07_41d3:
@@ -240,19 +240,19 @@ L_07_41c8::
     inc l
     dec d
     jr nz, .L_07_41d3
-    call L_00_19f5
+    call WaitFrameBank7
     jp $ff80
-L_07_41e3::
+SaveScrollLcdOff::  ; save SCX/SCY to $c521/$c520
     ldh a, [rSCX]
-    ld [$c521], a
+    ld [wScrollSaveX], a
     ldh a, [rSCY]
-    ld [$c520], a
+    ld [wScrollSaveY], a
     call LcdOff
     xor a, a
     ldh [rSCX], a
     ldh [rSCY], a
     ret
-L_07_41f6::
+ExpandPackedScreen::  ; expand the packed 1bpp picture at HL into VRAM $9000 (tiles from DE) and lay out its $9800 BG map; used by shrine/death/dungeon-card
     push de
     push hl
     push bc
@@ -341,12 +341,12 @@ L_07_41f6::
     ld [hl+], a
     dec c
     jr nz, .L_07_426f
-    jp L_07_43a6
-L_07_4276::
-    ld a, [$c7e3]
+    jp ClearShadowOam
+ShowDeathScreen::  ; skull and crossbones with LFSR sparkles; only when $c7e3 = 0; any press restores the screen
+    ld a, [wGameCompleted]
     or a, a
     ret nz
-    call L_07_41e3
+    call SaveScrollLcdOff
     ld hl, $8000
     ld de, $d800
     ld bc, $0500
@@ -358,7 +358,7 @@ L_07_4276::
     ld de, D_07_59ec
     ld hl, D_07_54ec
     ld bc, $9550
-    call L_07_41f6
+    call ExpandPackedScreen
     ld hl, D_07_5aa0
     ld de, $8a00
     ld bc, $0020
@@ -380,22 +380,22 @@ L_07_4276::
     ld bc, $0020
     call CopyBytes
     xor a, a
-    ld [$c504], a
+    ld [wSpriteAnimIdx], a
     ld hl, $c020
-    call L_07_43fd
+    call AddDeathSprite
     ld hl, $c044
-    call L_07_43fd
+    call AddDeathSprite
     ld hl, $c068
-    call L_07_43fd
+    call AddDeathSprite
     ld hl, $c022
     xor a, a
-    call L_07_442c
+    call SetSkullSprite
     ld hl, $c046
     ld a, $01
-    call L_07_442c
+    call SetSkullSprite
     ld hl, $c06a
     ld a, $02
-    call L_07_442c
+    call SetSkullSprite
     ld hl, $c700
     ld a, $04
     ld [hl+], a
@@ -403,12 +403,12 @@ L_07_4276::
     ld [hl+], a
     ld a, $2c
     ld [hl], a
-    call L_00_01b5
+    call WaitJoyRelease
     ld a, $83
     ldh [rLCDC], a
     ld a, $1b
     ldh [rOBP0], a
-    call L_00_19f5
+    call WaitFrameBank7
     call $ff80
     call LongDelay
     ld bc, $fc08
@@ -420,10 +420,10 @@ L_07_4276::
     call ReadJoypad
     pop de
     pop bc
-    ldh a, [$ff8d]
+    ldh a, [hJoyEdge]
     or a, a
     jr nz, .L_07_435d
-    call L_07_43af
+    call DeathSparkle
     dec d
     jr nz, .L_07_432d
     ld hl, $c002
@@ -450,7 +450,7 @@ L_07_4276::
     call $ff80
     jr .L_07_432b
 .L_07_435d:
-    call L_00_0796
+    call LcdOffClearPalette
     ld de, $8000
     ld hl, $d800
     ld bc, $0500
@@ -459,18 +459,18 @@ L_07_4276::
     ld hl, $df00
     ld bc, $0100
     call CopyBytes
-    call L_07_438e
-L_07_437b::
-    ld a, [$c521]
+    call ClearVramTiles
+RestoreScrollLcdOn::  ; restore SCX/SCY from $c521/$c520
+    ld a, [wScrollSaveX]
     ldh [rSCX], a
-    ld a, [$c520]
+    ld a, [wScrollSaveY]
     ldh [rSCY], a
     ld a, $e4
     ldh [rOBP0], a
     ld a, $80
     ldh [rLCDC], a
     ret
-L_07_438e::
+ClearVramTiles::  ; zero 16 bytes at $9000 and 4 pages at $9800
     ld c, $10
     xor a, a
     ld hl, $9000
@@ -488,7 +488,7 @@ L_07_438e::
     dec c
     jr nz, .L_07_439d
     ret
-L_07_43a6::
+ClearShadowOam::  ; zero $c000-$c0ff (the shadow OAM / text buffer page)
     ld hl, $c000
     xor a, a
 .L_07_43aa:
@@ -496,7 +496,7 @@ L_07_43a6::
     inc l
     jr nz, .L_07_43aa
     ret
-L_07_43af::
+DeathSparkle::  ; advance the death-screen sparkles: pick a random skull sprite and row via StepLfsr
     push de
     push bc
     ld hl, $c020
@@ -514,7 +514,7 @@ L_07_43af::
 .L_07_43c6:
     ld a, b
     and a, $f0
-    call z, L_07_43fd
+    call z, AddDeathSprite
     ld hl, $c700
 .L_07_43cf:
     ld a, [hl]
@@ -538,17 +538,17 @@ L_07_43af::
     ld l, $6a
 .L_07_43eb:
     ld a, c
-    call L_07_442c
+    call SetSkullSprite
     pop hl
     ld a, l
     cp a, $03
     jr nz, .L_07_43cf
-    call L_00_19f5
+    call WaitFrameBank7
     pop bc
     pop de
     jp $ff80
-L_07_43fd::
-    ld a, [$c504]
+AddDeathSprite::  ; append a sprite row from the $5d37 table indexed by $c504 to the OAM at HL
+    ld a, [wSpriteAnimIdx]
 .L_07_4400:
     push af
     add a, $37
@@ -570,7 +570,7 @@ L_07_43fd::
     pop af
     inc a
     inc a
-    ld [$c504], a
+    ld [wSpriteAnimIdx], a
     ld bc, $5d00
 .L_07_441e:
     ld a, [bc]
@@ -586,7 +586,7 @@ L_07_43fd::
     inc l
     inc l
     jr .L_07_441e
-L_07_442c::
+SetSkullSprite::  ; A = frame; copy 9 bytes of sprite data from $5d13 + A*9 to the OAM at HL
     ld c, a
     rlca
     rlca
@@ -608,16 +608,16 @@ L_07_442c::
     dec c
     jr nz, .L_07_443b
     ret
-L_07_4445::
-    call L_07_4c07
-    call L_07_41e3
-    call L_00_0766
-    call L_00_19f5
+TitleAttractLoop::  ; title logo + castle background + random sparkles; on timeout cycle castle/copyright/high scores/credits then repeat
+    call ShowTitleLogo
+    call SaveScrollLcdOff
+    call LoadTitleMapTiles
+    call WaitFrameBank7
     ld hl, D_07_4ca6
     ld de, $8800
     ld bc, $0800
     call CopyBytes
-    call L_00_19f5
+    call WaitFrameBank7
     ld hl, D_07_522e
     ld de, $8000
     ld bc, $0300
@@ -627,7 +627,7 @@ L_07_4445::
     ld bc, $0080
     call CopyBytes
     ld hl, D_07_50c6
-    call L_07_45b4
+    call DrawTileBlock20x18
     ld hl, $9c00
     ld b, $04
     ld a, $ff
@@ -638,7 +638,7 @@ L_07_4445::
     inc h
     dec b
     jr nz, .L_07_4485
-    call L_00_19f5
+    call WaitFrameBank7
     ld hl, $8ff0
     ld c, $10
     xor a, a
@@ -702,7 +702,7 @@ L_07_4445::
     inc e
     dec c
     jr nz, .L_07_44d1
-    call L_00_01b5
+    call WaitJoyRelease
     ld a, $e4
     ldh [rBGP], a
     ld a, $1b
@@ -710,7 +710,7 @@ L_07_4445::
     ld a, $81
     ldh [rLCDC], a
     ld a, $f0
-    ld [$c504], a
+    ld [wSpriteAnimIdx], a
     ld a, $10
     ld [$c534], a
     ld a, $08
@@ -727,11 +727,11 @@ L_07_4445::
     ld a, $81
     ldh [rLCDC], a
 .L_07_4519:
-    call L_07_45cd
+    call AttractSparkleTick
     push bc
     call ReadJoypad
     pop bc
-    ldh a, [$ff8d]
+    ldh a, [hJoyEdge]
     or a, a
     ret nz
     dec c
@@ -744,7 +744,7 @@ L_07_4445::
     add a, $d8
     ld d, a
     ld e, $00
-    call L_07_45f4
+    call CopyOamPage
     call Random
     and a, $07
     or a, $02
@@ -754,14 +754,14 @@ L_07_4445::
     ld a, $81
     or a, b
     ldh [rLCDC], a
-    call L_07_45cd
+    call AttractSparkleTick
     ld a, $89
     or a, b
     ldh [rLCDC], a
-    call L_07_45cd
+    call AttractSparkleTick
     dec c
     jr nz, .L_07_4546
-    call L_07_45ac
+    call PlayTitleMusicIfIdle
     jr .L_07_4503
 .L_07_455e:
     call Random
@@ -782,35 +782,35 @@ L_07_4445::
 .L_07_457c:
     ld a, $83
     ldh [rLCDC], a
-    call L_07_45f4
+    call CopyOamPage
     ld a, d
     xor a, $01
     ld d, a
     ld a, $8b
     ldh [rLCDC], a
-    call L_07_45cd
+    call AttractSparkleTick
     dec c
     jr nz, .L_07_457c
     jp .L_07_4503
 .L_07_4594:
-    call L_07_4bab
+    call AttractPictureScene
     ret nz
-    call L_07_4c54
+    call ShowCopyright
     ret nz
     xor a, a
-    call L_00_182b
+    call LoadHudFontOrScores
     ret nz
-    call L_07_47d6
+    call ShowCredits
     ret nz
-    ld hl, $c548
+    ld hl, wScrollStepFlag
     inc [hl]
-    jp L_07_4445
-L_07_45ac::
+    jp TitleAttractLoop
+PlayTitleMusicIfIdle::  ; if no music is queued ($c88b = 0) start the title music via 0:$0752
     ld a, [wSoundStatus]
     or a, a
     ret nz
-    jp L_00_0752
-L_07_45b4::
+    jp PlayTitleMusic
+DrawTileBlock20x18::  ; copy a 20x18 tile block from HL into the BG map at $9800 (row stride $20)
     ld de, $9800
     ld b, $12
 .L_07_45b9:
@@ -830,15 +830,15 @@ L_07_45b4::
     dec b
     jr nz, .L_07_45b9
     ret
-L_07_45cd::
+AttractSparkleTick::  ; every 16 frames advance the title sparkle metatile at $984a/$984b ($c504 = frame)
     ld a, [$c534]
     dec a
     ld [$c534], a
-    jp nz, L_00_19f5
-    call L_00_19f5
+    jp nz, WaitFrameBank7
+    call WaitFrameBank7
     ld a, $10
     ld [$c534], a
-    ld a, [$c504]
+    ld a, [wSpriteAnimIdx]
     ld [$984a], a
     inc a
     ld [$984b], a
@@ -847,18 +847,18 @@ L_07_45cd::
     jr nz, .L_07_45f0
     ld a, $f0
 .L_07_45f0:
-    ld [$c504], a
+    ld [wSpriteAnimIdx], a
     ret
-L_07_45f4::
+CopyOamPage::  ; copy 256 bytes DE->$c000 then run the OAM DMA
     ld hl, $c000
 .L_07_45f7:
     ld a, [de]
     ld [hl+], a
     inc e
     jr nz, .L_07_45f7
-    call L_07_45cd
+    call AttractSparkleTick
     jp $ff80
-L_07_4602::
+ShowDungeonNameCard::  ; print 'The Cavern of <name>' (D_07_7c24) or the Abyss (D_07_7c89) for dungeon D
     ld a, d
     cp a, $07
     jr z, .L_07_4608
@@ -873,12 +873,12 @@ L_07_4602::
     call PrintString
     ld a, $8f
     ldh [rLCDC], a
-    call L_00_01b5
+    call WaitJoyRelease
     ld c, $5a
-    call L_00_184a
+    call WaitFramesOrButton
     push af
-    call L_00_035e
-    call L_07_41e3
+    call RestoreGameScreen
+    call SaveScrollLcdOff
     ld hl, $8000
     ld de, $d800
     ld bc, $0400
@@ -909,18 +909,18 @@ L_07_4602::
     dec c
     jr nz, .L_07_4670
     ld hl, D_07_6b90
-    call L_07_45b4
+    call DrawTileBlock20x18
     xor a, a
-    call L_07_46ee
-    call L_07_43a6
+    call LoadShrineChampion
+    call ClearShadowOam
     ld hl, D_07_6cf8
     ld de, $c000
     ld bc, $0020
     call CopyBytes
-    call L_00_01b5
+    call WaitJoyRelease
     ld a, $87
     ldh [rLCDC], a
-    call L_00_19f5
+    call WaitFrameBank7
     call $ff80
 .L_07_469a:
     ld c, $0c
@@ -929,12 +929,12 @@ L_07_4602::
     ld a, [$c001]
     and a, $08
     ld b, a
-    call L_07_4721
+    call ShrineSpriteStep
     ld a, [$c001]
     and a, $08
     cp a, b
-    call nz, L_07_4751
-    call L_07_48bb
+    call nz, FlipSpritePalette
+    call ReadJoypadPreserve
     dec c
     jr nz, .L_07_469e
     ld a, [$c000]
@@ -942,7 +942,7 @@ L_07_4602::
     jr nz, .L_07_469a
 .L_07_46bc:
     ld c, $1e
-    call L_00_184a
+    call WaitFramesOrButton
     call LcdOff
     ld de, $8000
     ld hl, $d800
@@ -956,14 +956,14 @@ L_07_4602::
     ld hl, $d700
     ld bc, $0100
     call CopyBytes
-    call L_07_438e
-    jp L_07_437b
-L_07_46ee::
+    call ClearVramTiles
+    jp RestoreScrollLcdOn
+LoadShrineChampion::  ; copy the champion sprite (or shrine graphic D_07_6d80) into $8780/$87c0 via CopySprite4Rows
     ld de, $8780
     ld hl, $87c0
     or a, a
     jr nz, .L_07_4713
-    ld a, [$d133]
+    ld a, [wChampion]
     cp a, $03
     jr z, .L_07_4713
     ld hl, D_07_6d80
@@ -984,11 +984,11 @@ L_07_46ee::
 .L_07_4713:
     push hl
     ld hl, $8000
-    call L_07_4761
+    call CopySprite4Rows
     pop de
     ld hl, $8100
-    jp L_07_4761
-L_07_4721::
+    jp CopySprite4Rows
+ShrineSpriteStep::  ; move the shrine champion sprite up by E until it reaches the top
     ld a, [$c001]
     cp a, $20
     jr nc, .L_07_4732
@@ -1002,7 +1002,7 @@ L_07_4721::
 .L_07_4732:
     ld a, c
     and a, $03
-    jp nz, L_00_19f5
+    jp nz, WaitFrameBank7
     ld hl, $c000
     ld d, $10
 .L_07_473d:
@@ -1018,9 +1018,9 @@ L_07_4721::
     jr nz, .L_07_473d
     ld e, $00
 .L_07_474b:
-    call L_00_19f5
+    call WaitFrameBank7
     jp $ff80
-L_07_4751::
+FlipSpritePalette::  ; toggle OAM byte 3 bit 4 (palette) for 16 sprites at $c002
     ld hl, $c002
     ld d, $10
 .L_07_4756:
@@ -1033,13 +1033,13 @@ L_07_4751::
     dec d
     jr nz, .L_07_4756
     ret
-L_07_4761::
+CopySprite4Rows::  ; copy 4 rows of 64 bytes HL->DE (stride $40 source / $10 dest) through ExpandSpriteTile
     ld c, $04
 .L_07_4763:
     push bc
     push de
     push hl
-    call L_07_4780
+    call ExpandSpriteTile
     pop hl
     pop de
     pop bc
@@ -1058,7 +1058,7 @@ L_07_4761::
     dec c
     jr nz, .L_07_4763
     ret
-L_07_4780::
+ExpandSpriteTile::  ; bit-expand one 16-byte 1bpp tile at DE into 32 bytes at $d400 then interleave to HL
     push hl
     ld hl, $d400
     ld c, $10
@@ -1067,10 +1067,10 @@ L_07_4780::
     inc de
     ld b, a
     push bc
-    call L_07_47c2
+    call ReverseBits3
     ld a, c
     ld [hl+], a
-    call L_07_47c2
+    call ReverseBits3
     ld a, c
     ld [hl+], a
     pop bc
@@ -1078,13 +1078,13 @@ L_07_4780::
     jr nz, .L_07_4786
     ld de, $d400
     pop hl
-    call L_07_47ae
+    call InterleaveSpriteRow
     ld de, $d410
-    call L_07_47ae
+    call InterleaveSpriteRow
     ld de, $d401
-    call L_07_47ae
+    call InterleaveSpriteRow
     ld de, $d411
-L_07_47ae::
+InterleaveSpriteRow::  ; interleave 4 pairs of bytes from DE into 16 bytes at HL (2bpp row)
     ld c, $04
 .L_07_47b0:
     ld a, [de]
@@ -1104,22 +1104,22 @@ L_07_47ae::
     dec c
     jr nz, .L_07_47b0
     ret
-L_07_47c2::
+ReverseBits3::  ; C = bit-reversal of B over 3 bits (calls ReverseBits1 three times)
     ld c, $00
-    call L_07_47cd
-    call L_07_47cd
-    call L_07_47cd
-L_07_47cd::
+    call ReverseBits1
+    call ReverseBits1
+    call ReverseBits1
+ReverseBits1::  ; rotate B left into C twice (one bit of the reversal)
     rl b
     push af
     rl c
     pop af
     rl c
     ret
-L_07_47d6::
-    call L_00_1802
-    call L_07_41e3
-    ld [$c503], a
+ShowCredits::  ; scroll the ending/attract credits: 'YOUR FRIENDS' and 'YOUR FOES' pages with creature sprites
+    call LcdOnFontBank7
+    call SaveScrollLcdOff
+    ld [wFrameCounter], a
     ld a, $08
     ldh [rWX], a
     ld a, $20
@@ -1131,8 +1131,8 @@ L_07_47d6::
     ldh [rWY], a
     ld hl, $8800
     ld de, D_07_7ca6
-    call L_07_49ee
-    call L_07_43a6
+    call LoadSpriteList
+    call ClearShadowOam
     ld hl, $8000
     ld c, $20
     xor a, a
@@ -1183,57 +1183,57 @@ L_07_47d6::
     ld [hl+], a
     dec c
     jr nz, .L_07_4844
-    call L_07_4a1b
+    call ClearBgMap
     ld hl, D_07_7cbf
     call PrintString
     ld a, $e7
     ldh [rLCDC], a
-    call L_00_19f5
+    call WaitFrameBank7
     call $ff80
-    call L_07_48ee
+    call CreditsWait
     ret nz
     xor a, a
-    call L_07_491f
+    call ScrollCredits
     ret nz
     ld de, D_07_7cab
     ld hl, D_07_7cf7
-    call L_07_48c8
-    call L_07_48ee
+    call CreditsPage
+    call CreditsWait
     ret nz
     ld a, $01
-    call L_07_491f
+    call ScrollCredits
     ret nz
     ld de, D_07_7cb0
     ld hl, D_07_7d19
-    call L_07_48c8
-    call L_07_48ee
+    call CreditsPage
+    call CreditsWait
     ret nz
     xor a, a
-    call L_07_491f
+    call ScrollCredits
     ret nz
     ld de, D_07_7cb5
     ld hl, D_07_7d4b
-    call L_07_48c8
-    call L_07_48ee
+    call CreditsPage
+    call CreditsWait
     ret nz
     xor a, a
-    call L_07_491f
+    call ScrollCredits
     ret nz
     ld de, D_07_7cba
     ld hl, D_07_7d6e
-    call L_07_48c8
-    call L_07_48ee
+    call CreditsPage
+    call CreditsWait
     ret nz
     ld a, $01
-    call L_07_491f
+    call ScrollCredits
     ret nz
-    call L_00_19f5
+    call WaitFrameBank7
     call LcdOff
-    call L_07_4a1b
+    call ClearBgMap
     xor a, a
     ldh [rSCY], a
     ret
-L_07_48bb::
+ReadJoypadPreserve::  ; ReadJoypad preserving HL/DE/BC; returns A = $ff8c (held buttons)
     push hl
     push de
     push bc
@@ -1241,17 +1241,17 @@ L_07_48bb::
     pop bc
     pop de
     pop hl
-    ldh a, [$ff8c]
+    ldh a, [hJoyHeld]
     or a, a
     ret
-L_07_48c8::
+CreditsPage::  ; draw one credits page: clear rows
     push hl
     push de
-    call L_00_19f5
-    call L_07_495b
+    call WaitFrameBank7
+    call ClearBgRows
     ld hl, $8800
     pop de
-    call L_07_49ee
+    call LoadSpriteList
     ld de, $c000
     ld hl, $d800
     ld bc, $0100
@@ -1260,24 +1260,24 @@ L_07_48c8::
     ldh [rWY], a
     pop hl
     call PrintString
-    jp L_00_19f5
-L_07_48ee::
+    jp WaitFrameBank7
+CreditsWait::  ; wait for a button or ~768 frames while ticking the credits animation
     ld de, $9b00
     ld hl, RstReset
 .L_07_48f4:
     push hl
-    call L_00_19f5
+    call WaitFrameBank7
     call $ff80
     push de
-    call L_00_083d
+    call UpdateFrameCounters
     pop de
-    ld a, [$c503]
+    ld a, [wFrameCounter]
     and a, $07
-    ld [$c503], a
+    ld [wFrameCounter], a
     and a, $03
-    call z, L_07_496e
+    call z, CreditsShift
     pop hl
-    call L_07_48bb
+    call ReadJoypadPreserve
     ret nz
     inc hl
     inc hl
@@ -1289,7 +1289,7 @@ L_07_48ee::
     jr nz, .L_07_48f4
     xor a, a
     ret
-L_07_491f::
+ScrollCredits::  ; scroll SCY/WY by A and shift the credit sprites down 2 px per frame until WY=$90
     push af
 .L_07_4920:
     pop af
@@ -1316,9 +1316,9 @@ L_07_491f::
     inc l
     dec c
     jr nz, .L_07_4931
-    call L_00_19f5
+    call WaitFrameBank7
     call $ff80
-    call L_07_48bb
+    call ReadJoypadPreserve
     jr z, .L_07_494e
     pop af
     or a, $ff
@@ -1332,12 +1332,12 @@ L_07_491f::
     pop af
     xor a, a
     ret
-L_07_495b::
+ClearBgRows::  ; zero 8 rows of 128 bytes at $9b00
     ld hl, $9b00
     ld b, $08
 .L_07_4960:
     ld c, $80
-    call L_00_19f5
+    call WaitFrameBank7
     xor a, a
 .L_07_4966:
     ld [hl+], a
@@ -1346,11 +1346,11 @@ L_07_495b::
     dec b
     jr nz, .L_07_4960
     ret
-L_07_496e::
+CreditsShift::  ; shift the credits BG columns and sprites by one step (E = step)
     ld a, e
     cp a, $10
     ret z
-    call L_00_19f5
+    call WaitFrameBank7
     ldh a, [rSCY]
     or a, a
     jr z, .L_07_497e
@@ -1359,34 +1359,34 @@ L_07_496e::
 .L_07_497e:
     ld b, e
     ld hl, $9c25
-    call L_07_49d6
+    call ShiftBgRowLeft
     ld hl, $9ce5
     ld a, b
     or a, $20
     ld e, a
-    call L_07_49d6
+    call ShiftBgRowLeft
     ld a, $0f
     sub a, b
     or a, $10
     ld e, a
     ld hl, $9c8e
-    call L_07_49e2
+    call ShiftBgRowRight
     ld hl, $9d4e
     set 5, e
-    call L_07_49e2
+    call ShiftBgRowRight
     ld e, b
     inc e
     ld a, e
     cp a, $10
     ret z
     ld hl, $c009
-    call L_07_49ca
+    call ShiftSpritePairUp
     ld hl, $c019
-    call L_07_49ca
+    call ShiftSpritePairUp
     ld hl, $c011
-    call L_07_49be
+    call ShiftSpritePairDown
     ld hl, $c021
-L_07_49be::
+ShiftSpritePairDown::  ; add 8 to the Y of two adjacent OAM sprites at HL
     ld a, [hl]
     add a, $08
     ld [hl+], a
@@ -1397,7 +1397,7 @@ L_07_49be::
     add a, $08
     ld [hl+], a
     ret
-L_07_49ca::
+ShiftSpritePairUp::  ; subtract 8 from the Y of two adjacent OAM sprites at HL
     ld a, [hl]
     sub a, $08
     ld [hl+], a
@@ -1408,7 +1408,7 @@ L_07_49ca::
     sub a, $08
     ld [hl+], a
     ret
-L_07_49d6::
+ShiftBgRowLeft::  ; shift 15 bytes of a BG row left and insert [DE] at the end
     ld c, $0f
 .L_07_49d8:
     ld a, [hl-]
@@ -1420,7 +1420,7 @@ L_07_49d6::
     ld a, [de]
     ld [hl], a
     ret
-L_07_49e2::
+ShiftBgRowRight::  ; shift 15 bytes of a BG row right and insert [DE] at the start
     ld c, $0f
 .L_07_49e4:
     ld a, [hl+]
@@ -1432,7 +1432,7 @@ L_07_49e2::
     ld a, [de]
     ld [hl], a
     ret
-L_07_49ee::
+LoadSpriteList::  ; DE = $ff-terminated list of sprite bytes; load each frame from bank 1 (PeopleGfx) or 6 (CreatureGfx) by bit 7 via Copy128Banked
     ld a, [de]
     inc de
     cp a, $ff
@@ -1463,10 +1463,10 @@ L_07_49ee::
     adc a, b
     ld d, a
     pop af
-    call L_00_1811
+    call Copy128Banked
     pop de
-    jr L_07_49ee
-L_07_4a1b::
+    jr LoadSpriteList
+ClearBgMap::  ; zero $9800-$9fff (the whole BG map)
     ld hl, $9800
     xor a, a
     ld c, $08
@@ -1478,18 +1478,18 @@ L_07_4a1b::
     dec c
     jr nz, .L_07_4a21
     ret
-L_07_4a2a::
-    call L_00_1802
-    call L_07_41e3
-    call L_07_4a1b
+ShowEnding::  ; 'Congratulations! ... returned the eight Runes of Virtue' + the knighting scene; waits for a button
+    call LcdOnFontBank7
+    call SaveScrollLcdOff
+    call ClearBgMap
     ld a, $13
-    ld [$c50d], a
+    ld [wTextWidth], a
     ld hl, D_07_7f5d
     call PrintString
     ld a, $81
     ldh [rLCDC], a
-    call L_00_01b5
-    call L_07_4b64
+    call WaitJoyRelease
+    call WaitButtonForever
     call LcdOff
     ld de, $9700
     ld hl, $8b10
@@ -1516,26 +1516,26 @@ L_07_4a2a::
     ld bc, $0040
     call CopyBytes
     ld hl, D_07_7400
-    call L_07_45b4
+    call DrawTileBlock20x18
     ld a, $01
-    call L_07_46ee
+    call LoadShrineChampion
     ld a, [$c7eb]
     ld hl, $8200
-    call L_07_4b6c
+    call ChampionSpriteToVRAM
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_07_4ac7
     ldh a, [$ff96]
     ld hl, $8300
-    call L_07_4b6c
+    call ChampionSpriteToVRAM
     ld de, $8d80
     ld hl, $8400
-    call L_07_4761
+    call CopySprite4Rows
     ld de, $8dc0
     ld hl, $8500
-    call L_07_4761
+    call CopySprite4Rows
 .L_07_4ac7:
-    call L_07_43a6
+    call ClearShadowOam
     ld hl, D_07_6d18
     ld de, $c000
     ld bc, $0020
@@ -1545,44 +1545,44 @@ L_07_4a2a::
     ld c, $40
 .L_07_4adb:
     call CopyBytes
-    call L_00_01b5
+    call WaitJoyRelease
     ld a, $87
     ldh [rLCDC], a
-    call L_00_19f5
+    call WaitFrameBank7
     call $ff80
 .L_07_4aeb:
     ld c, $00
-    call L_00_19f5
+    call WaitFrameBank7
     ld a, [$c001]
     and a, $08
     ld b, a
-    call L_07_4b90
+    call MoveSpritesDown
     ld a, [$c001]
     and a, $08
     cp a, b
-    call nz, L_07_4751
+    call nz, FlipSpritePalette
     inc c
     ld a, [$c001]
     cp a, $3c
     jr nz, .L_07_4aeb
     ld a, $20
-    call L_07_4b79
+    call SetSpritePaletteAll
     ld a, [wTwoPlayer]
     or a, a
     jr z, .L_07_4b1d
     ld hl, $c022
     ld a, $30
-    call L_07_4b7c
+    call SetSpritePaletteAt
 .L_07_4b1d:
     ld c, $5a
-    call L_00_184a
-    call L_00_19f5
+    call WaitFramesOrButton
+    call WaitFrameBank7
     ld hl, $9990
     ld a, $60
     call PutMetatile
     ld c, $5a
-    call L_00_184a
-    call L_00_19f5
+    call WaitFramesOrButton
+    call WaitFrameBank7
     ld hl, $9990
     ld a, $2a
     ld [hl+], a
@@ -1595,7 +1595,7 @@ L_07_4a2a::
     ld a, $3b
     ld [hl], a
     ld c, $a0
-    call L_00_184a
+    call WaitFramesOrButton
     call WaitLY145
     ld hl, $9902
     ld a, $70
@@ -1610,13 +1610,13 @@ L_07_4a2a::
     ld [hl+], a
     inc a
     ld [hl], a
-    jp L_07_4b64
-L_07_4b64::
+    jp WaitButtonForever
+WaitButtonForever::  ; wait (255-frame chunks) until any button is held
     ld c, $ff
-    call L_00_184a
-    jr z, L_07_4b64
+    call WaitFramesOrButton
+    jr z, WaitButtonForever
     ret
-L_07_4b6c::
+ChampionSpriteToVRAM::  ; A = champion; copy its frames from 3:$7740+champ*$40 to HL via CopySprite4Rows
     rrca
     rrca
     add a, $40
@@ -1624,10 +1624,10 @@ L_07_4b6c::
     ld a, $77
     adc a, $00
     ld d, a
-    jp L_07_4761
-L_07_4b79::
+    jp CopySprite4Rows
+SetSpritePaletteAll::  ; set the low nibble of OAM byte 3 to A for 8 sprites at $c002
     ld hl, $c002
-L_07_4b7c::
+SetSpritePaletteAt::  ; set the low nibble of OAM byte 3 to A for 8 sprites at HL
     ld c, a
     ld d, $08
 .L_07_4b7f:
@@ -1640,12 +1640,12 @@ L_07_4b7c::
     inc l
     dec d
     jr nz, .L_07_4b7f
-    call L_00_19f5
+    call WaitFrameBank7
     jp $ff80
-L_07_4b90::
+MoveSpritesDown::  ; add 1 to the Y of 16 sprites at $c001 every 4 frames (shrine/ending descent)
     ld a, c
     and a, $03
-    jp nz, L_00_19f5
+    jp nz, WaitFrameBank7
     ld hl, $c001
     ld d, $10
 .L_07_4b9b:
@@ -1657,16 +1657,16 @@ L_07_4b90::
     inc l
     dec d
     jr nz, .L_07_4b9b
-    call L_00_19f5
+    call WaitFrameBank7
     jp $ff80
-L_07_4bab::
+AttractPictureScene::  ; show a full-screen picture (D_07_75a8) with a diagonal wipe
     call LcdOff
-    call L_07_4a1b
-    call L_00_18b8
-    call L_00_19f5
+    call ClearBgMap
+    call LoadEndingTiles
+    call WaitFrameBank7
     ld hl, D_07_75a8
-    call L_07_45b4
-    call L_00_01b5
+    call DrawTileBlock20x18
+    call WaitJoyRelease
     ld a, $89
     ldh [rLCDC], a
     ld c, $41
@@ -1674,7 +1674,7 @@ L_07_4bab::
     ld de, $9d0e
 .L_07_4bcc:
     ld b, $10
-    call L_00_19f5
+    call WaitFrameBank7
 .L_07_4bd1:
     ld a, [hl]
     ld [de], a
@@ -1699,25 +1699,25 @@ L_07_4bab::
     dec c
     jr nz, .L_07_4bcc
     ld c, $ff
-    call L_00_184a
+    call WaitFramesOrButton
     jr nz, .L_07_4bfe
     ld c, $ff
-    call L_00_184a
+    call WaitFramesOrButton
     xor a, a
 .L_07_4bfe:
     push af
     call LcdOff
-    call L_07_4a1b
+    call ClearBgMap
     pop af
     ret
-L_07_4c07::
-    call L_07_4c41
+ShowTitleLogo::  ; 'A Lord British Game / Ultima: Runes of Virtue / LICENSED BY NINTENDO' title card
+    call PrepareTitleScreen
     ld hl, D_07_7730
     ld de, $8bb0
     ld bc, $0010
     call CopyBytes
     ld hl, D_07_7d91
-    call L_07_4c9a
+    call PrintExpanded
     ld hl, D_07_7e7d
     ld de, $9100
     ld bc, $0040
@@ -1729,53 +1729,53 @@ L_07_4c07::
     ldh [rLCDC], a
     ld c, $ff
 .L_07_4c36:
-    call L_00_184a
+    call WaitFramesOrButton
     jr nz, .L_07_4c36
     push af
-    call L_00_035e
+    call RestoreGameScreen
     pop af
     ret
-L_07_4c41::
+PrepareTitleScreen::  ; set the text dictionary bank to 7
     ld a, $07
     ld [$c7e8], a
     ld [$c7e7], a
-    call L_00_1802
+    call LcdOnFontBank7
     or a, $ff
-    call L_00_182b
-    jp L_07_4a1b
-L_07_4c54::
-    call L_07_4c41
+    call LoadHudFontOrScores
+    jp ClearBgMap
+ShowCopyright::  ; 'Ultima: Runes of Virtue By ... 1991 FCI PONYCANYON Origin' copyright + credits pages
+    call PrepareTitleScreen
     ld hl, D_07_7710
     ld de, $8b90
     ld bc, $0030
     call CopyBytes
     ld hl, D_07_7df0
-    call L_07_4c9a
+    call PrintExpanded
     ld hl, D_07_7e12
-    ld a, [$c548]
+    ld a, [wScrollStepFlag]
     rrca
     ld hl, D_07_7e19
-    call L_07_4c9a
+    call PrintExpanded
     ld a, $81
     ldh [rLCDC], a
     ld c, $ff
-    call L_00_184a
+    call WaitFramesOrButton
     call LcdOff
-    call L_07_4a1b
+    call ClearBgMap
     ld hl, D_07_7ebd
-    call L_07_4c9a
+    call PrintExpanded
     ld a, $81
     ldh [rLCDC], a
     ld c, $ff
-    call L_00_184a
+    call WaitFramesOrButton
     push af
-    call L_00_035e
+    call RestoreGameScreen
     pop af
     ret
-L_07_4c9a::
+PrintExpanded::  ; expand the string at HL through the bank-7 dictionary ($7e20) into $cc00 then PrintString
     ld bc, $7e20
     ld de, wEventQueue
-    call L_00_18db
+    call ExpandDictionaryString
     jp PrintString
 D_07_4ca6::
     INCBIN "assets/bank_07/4ca6.bin"
