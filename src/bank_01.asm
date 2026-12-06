@@ -127,8 +127,8 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     ld [$c71f], a
     call ClearSprites
     call DrawAreaMap
-    call L_00_1557
-    call L_00_1537
+    call DrawFloorItems
+    call LoadAreaSprites
     call RestoreMapAfterDialog
     ei
     xor a, a
@@ -443,7 +443,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     call PlaySfx25
     ld a, $01
     ld [wSfxMute], a
-    jp L_00_0708
+    jp RestartAfterGameOver
 .CheckAf:  ; command $AF: play music id
     cp a, $af
     jr nz, .CheckCf
@@ -464,7 +464,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     cp a, $ce
     jr nz, .CheckB0Range
     ld de, $5cd7
-    call L_00_0630
+    call FarCallBank2
 .L_01_43a1:
     jp .DispatchLoop
 .CheckB0Range:  ; commands $B0-$BF: spawn creature with full parameters
@@ -842,7 +842,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
     ld a, $01
     ld [wDmaInhibit], a
     call RefreshOamAndProjectiles
-    call L_01_482c
+    call UpdateCreatureOamPositions
     call ScrollCreatureSprites
     ld hl, $d003
     ld d, $d8
@@ -920,7 +920,7 @@ LinkFinishFrame::  ; advance the creature-slot copy loop; when done run per-fram
     call UpdateProjectiles
     call UpdatePlayerBlink
     call UpdateSpriteFlashes
-    call L_00_15b3
+    call FarUpdateCreatureMotion
     ld hl, $c002
     ld c, $14
 .L_01_4665:
@@ -1264,7 +1264,7 @@ ScrollCreatureSprites::  ; reposition the $d300 creature sprites for the current
     inc a
     ld [hl], a
     jr .L_01_4800
-L_01_482c::
+UpdateCreatureOamPositions::  ; per frame: place creature/player OAM sprites from the slots at the current scroll centre (transition state selects slot 1)
     ldh a, [rSCX]
     add a, $40
     ld c, a
@@ -2471,7 +2471,7 @@ DrawAreaMap::  ; draw wAreaMap into the BG map shadow $c100 and load the slot gr
     cp a, $0d
     jr nz, .L_01_4eec
     ld a, e
-    call L_01_4fc9
+    call DrawWaterCell
 .L_01_4eec:
     cp a, $24
     jr nz, .L_01_4ef4
@@ -2620,7 +2620,7 @@ DrawAreaMap::  ; draw wAreaMap into the BG map shadow $c100 and load the slot gr
     inc l
     jr nz, .L_01_4f8d
     ret
-L_01_4fc9::
+DrawWaterCell::  ; DrawAreaMap helper: draw a water cell using the animated water slot (wWater0DSlot) instead of the static metatile
     push hl
     push de
     push af
@@ -2845,10 +2845,10 @@ InitPlayerOnRespawn::  ; set player OAM tiles $7c/$7e
     or a, a
     jr nz, .L_01_511b
     ld b, $34
-    call L_01_5124
+    call HasItem
     jr z, .L_01_511b
     ld b, $ff
-    call L_01_5124
+    call HasItem
     jr nz, .L_01_511b
     dec l
     ld a, $34
@@ -2857,7 +2857,7 @@ InitPlayerOnRespawn::  ; set player OAM tiles $7c/$7e
     call UpdateHpDisplay
     call DrawMpBar
     jp RefreshHudItemIcons
-L_01_5124::
+HasItem::  ; B=item id: Z if it is the B/A item or anywhere in the 32-byte inventory
     ld hl, wBItem
     ld a, [hl+]
     cp a, b
@@ -3255,7 +3255,7 @@ SailBoat::  ; boat mode (step on graphic $2B in a surface area): boat sprite + j
     inc a
     jr nz, .L_01_5303
     push hl
-    call L_00_1adf
+    call EnterAreaFar
     call AnimateWater
     call ShiftScrollForWarp
     call UpdatePlayerCell
@@ -3416,7 +3416,7 @@ CopyCellTilePair::  ; copy 2 shadow tiles at HL to VRAM at DE (one row of a cell
     ld a, [hl]
     ld [de], a
     ret
-L_01_5472::
+LoadSurfaceAtlas::  ; save VRAM $9000 to $d800
     call LcdOff
     ld hl, $9000
     ld de, $d800
@@ -3461,19 +3461,19 @@ L_01_5472::
     ld c, $04
     push hl
     xor a, a
-    call L_01_5503
+    call PutMetatileNextCell
 .L_01_54c8:
     ld a, [de]
     inc de
     push af
     swap a
-    call L_01_5503
+    call PutMetatileNextCell
     pop af
-    call L_01_5503
+    call PutMetatileNextCell
     dec c
     jr nz, .L_01_54c8
     xor a, a
-    call L_01_5503
+    call PutMetatileNextCell
     pop hl
     ld a, l
     add a, $40
@@ -3492,8 +3492,8 @@ L_01_5472::
     ld hl, $d800
     ld bc, $0400
     call CopyBytes
-    jp L_00_0397
-L_01_5503::
+    jp RestoreScrollAndOam
+PutMetatileNextCell::  ; A=tile: PutMetatile at HL
     push hl
     and a, $0f
     rlca

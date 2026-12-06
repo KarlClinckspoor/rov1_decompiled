@@ -1778,7 +1778,7 @@ L_02_58a3::
     ld a, $13
     push de
     ld de, PlayMusicPreserveAf
-    call L_00_060e
+    call FarCallBank1
     pop de
     ld a, [wTwoPlayer]
     or a, a
@@ -1952,7 +1952,7 @@ L_02_5985::
 .L_02_59d6:
     ld a, $03
     ld de, PlayMusicPreserveAf
-    call L_00_060e
+    call FarCallBank1
     jp DrawGoldHud
 .L_02_59e1:
     dec l
@@ -2289,7 +2289,7 @@ L_02_5bc5::
     ld [hl], a
     ld h, a
     ld de, DrawGraphicAtCell
-    call L_00_060e
+    call FarCallBank1
 .L_02_5bf3:
     pop hl
     call L_02_6127
@@ -2456,7 +2456,7 @@ L_02_5cd7::
     ld h, a
     ld a, $21
     ld de, LoadItemIcon
-    jp L_00_060e
+    jp FarCallBank1
 L_02_5cfd::
     call Random
     and a, $30
@@ -2882,7 +2882,7 @@ L_02_5f7a::
 L_02_5fbf::
     push de
     ld de, CheckCellPassability
-    call L_00_060e
+    call FarCallBank1
     jr z, .L_02_5fd0
     ldh a, [hPlayerCell]
     cp a, l
@@ -2902,7 +2902,7 @@ L_02_5fd2::
     bit 7, a
     jr nz, .L_02_5fe4
     ld de, DamagePlayer
-    call L_00_060e
+    call FarCallBank1
 .L_02_5fe4:
     pop hl
     ret
@@ -3608,7 +3608,7 @@ ApplyCreatureVelocity::  ; cross-lane B4: integrate slot velocity bytes into pos
     ld h, $c6
     ld a, [hl]
     ld de, ApplyTriggers
-    call L_00_060e
+    call FarCallBank1
     pop bc
     pop de
     pop hl
@@ -3924,8 +3924,8 @@ L_02_6489::
     or a, $e0
     ld [wSpriteAnimIdx], a
     ld a, [hl]
-    ld de, $1adc
-    call L_00_060e
+    ld de, FireProjectileFar
+    call FarCallBank1
     pop af
     ld [wActivePlayer], a
     pop af
@@ -3940,7 +3940,7 @@ CheckCellPassable::  ; cross-lane B4: save de to $c557/$c558; call bank-1 $055c 
     ld [$c558], a
     pop af
     ld de, CheckCellForSpawn
-    jp L_00_060e
+    jp FarCallBank1
 UpdateCreatureMotion::  ; cross-lane B4: ld hl=$d009 then fall into CreatureMotionLoop; called from 0:15b3
     ld hl, $d009
 CreatureMotionLoop::  ; cross-lane B4: iterate slots; dispatch via table $65f7 (mostly simple move helpers)

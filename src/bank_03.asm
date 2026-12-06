@@ -226,7 +226,7 @@ GameOverSaveScore::  ; death screen
     call WaitJoyPress
     ld a, $80
     ldh [rNR52], a
-    jp L_00_1ae6
+    jp BootGame
 InsertAndSortScore::  ; copy the 6-byte entry at HL into the two-player table $d1c2 and sort it
     ld de, wHighScores2P
     call CopySixBytes

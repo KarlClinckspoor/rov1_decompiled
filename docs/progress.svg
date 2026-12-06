@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="259" viewBox="0 0 840 259" font-family="Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Decompilation progress: 365 of 445 routines named">
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="259" viewBox="0 0 840 259" font-family="Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Decompilation progress: 395 of 445 routines named">
 <rect width="840" height="259" rx="14" fill="#0f172a"/>
 <text x="20" y="38" font-size="21" fill="#ffffff">Decompilation progress</text>
 <text x="820" y="38" font-size="15" fill="#ffffff" text-anchor="end">rov1_decompiled</text>
-<text x="20" y="62" font-size="15" fill="#e5e7eb">365 / 445 routines named (82.0%)</text>
+<text x="20" y="62" font-size="15" fill="#e5e7eb">395 / 445 routines named (88.8%)</text>
 <rect x="20" y="74" width="800" height="18" rx="5" fill="#334155"/>
-<rect x="20" y="74" width="656.18" height="18" rx="5" fill="#2a8c3c"/>
+<rect x="20" y="74" width="710.11" height="18" rx="5" fill="#2a8c3c"/>
 <rect x="20" y="104" width="10" height="10" fill="#2a8c3c"/>
-<text x="34" y="113" font-size="12" fill="#e5e7eb">Named: 365</text>
+<text x="34" y="113" font-size="12" fill="#e5e7eb">Named: 395</text>
 <rect x="170" y="104" width="10" height="10" fill="#b8860b"/>
-<text x="184" y="113" font-size="12" fill="#e5e7eb">Unnamed, ran in emulator: 69</text>
+<text x="184" y="113" font-size="12" fill="#e5e7eb">Unnamed, ran in emulator: 46</text>
 <rect x="400" y="104" width="10" height="10" fill="#64748b"/>
-<text x="414" y="113" font-size="12" fill="#e5e7eb">Unnamed, not reached: 11</text>
+<text x="414" y="113" font-size="12" fill="#e5e7eb">Unnamed, not reached: 4</text>
 <rect x="628" y="104" width="10" height="10" fill="#3b5b8a"/>
 <text x="642" y="113" font-size="12" fill="#e5e7eb">Aside: 0</text>
 <text x="20" y="140" font-size="11" fill="#e5e7eb">Function map: 1 routine per tile, banks 0 to 7, by address</text>
@@ -36,22 +36,22 @@
 <rect x="231.11" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 030F Random (matched)</title></rect>
 <rect x="242.22" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 034A LoadFontLower (matched)</title></rect>
 <rect x="253.33" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 035E RestoreGameScreen (matched)</title></rect>
-<rect x="264.44" y="160.00" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 0397 L_00_0397 (attempt)</title></rect>
-<rect x="275.56" y="160.00" width="11.11" height="11.11" fill="#64748b" stroke="#0f172a" stroke-width="1"><title>bank 0 03AB L_00_03ab (open)</title></rect>
+<rect x="264.44" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 0397 RestoreScrollAndOam (matched)</title></rect>
+<rect x="275.56" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 03AB WaitButtonRelease (matched)</title></rect>
 <rect x="286.67" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 03C3 KillCreatureSlot (matched)</title></rect>
 <rect x="297.78" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 040F DrawGoldHud (matched)</title></rect>
 <rect x="308.89" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 042D PlayMusicPreserveAf (matched)</title></rect>
 <rect x="320.00" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 042E PlayMusic (matched)</title></rect>
 <rect x="331.11" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 043D PlayMusicLinked (matched)</title></rect>
 <rect x="342.22" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 046F DrawGraphicAtCell (matched)</title></rect>
-<rect x="353.33" y="160.00" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 04A5 L_00_04a5 (attempt)</title></rect>
+<rect x="353.33" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 04A5 RedrawCellFromShadow (matched)</title></rect>
 <rect x="364.44" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 04C1 RefreshHudItemIcons (matched)</title></rect>
 <rect x="375.56" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 04D5 LoadItemIcon (matched)</title></rect>
 <rect x="386.67" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 04EF CheckCellPassability (matched)</title></rect>
 <rect x="397.78" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 055C CheckCellForSpawn (matched)</title></rect>
 <rect x="408.89" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 05C0 DamagePlayer (matched)</title></rect>
-<rect x="420.00" y="160.00" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 060E L_00_060e (attempt)</title></rect>
-<rect x="431.11" y="160.00" width="11.11" height="11.11" fill="#64748b" stroke="#0f172a" stroke-width="1"><title>bank 0 0630 L_00_0630 (open)</title></rect>
+<rect x="420.00" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 060E FarCallBank1 (matched)</title></rect>
+<rect x="431.11" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 0630 FarCallBank2 (matched)</title></rect>
 <rect x="442.22" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 064A QueueEventByte (matched)</title></rect>
 <rect x="453.33" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 065F FreeCreatureOam (matched)</title></rect>
 <rect x="464.44" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 0662 Clear8Bytes (matched)</title></rect>
@@ -62,7 +62,7 @@
 <rect x="520.00" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 06C8 PrintBcd2 (matched)</title></rect>
 <rect x="531.11" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 06D0 PrintBcdDigit (matched)</title></rect>
 <rect x="542.22" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 06DE SaveGameToRam (matched)</title></rect>
-<rect x="553.33" y="160.00" width="11.11" height="11.11" fill="#64748b" stroke="#0f172a" stroke-width="1"><title>bank 0 0708 L_00_0708 (open)</title></rect>
+<rect x="553.33" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 0708 RestartAfterGameOver (matched)</title></rect>
 <rect x="564.44" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 071B PlayMusic83 (matched)</title></rect>
 <rect x="575.56" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 0720 PlayQueuedMusic (matched)</title></rect>
 <rect x="586.67" y="160.00" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 0739 Delay256 (matched)</title></rect>
@@ -102,16 +102,16 @@
 <rect x="164.44" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 126E ShowTalkRecord (matched)</title></rect>
 <rect x="175.56" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 137C WaitForButtonPress (matched)</title></rect>
 <rect x="186.67" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 138B UpdateHpDisplay (matched)</title></rect>
-<rect x="197.78" y="171.11" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 138E L_00_138e (attempt)</title></rect>
+<rect x="197.78" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 138E UpdateHpHud (matched)</title></rect>
 <rect x="208.89" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 13E8 DrawMpBar (matched)</title></rect>
-<rect x="220.00" y="171.11" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 13EB L_00_13eb (attempt)</title></rect>
+<rect x="220.00" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 13EB UpdateMpHud (matched)</title></rect>
 <rect x="231.11" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1445 PlaceFloorItem (matched)</title></rect>
 <rect x="242.22" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 14BD LinkShowWaitForPartnerScreen (matched)</title></rect>
 <rect x="253.33" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1512 RestoreMapAfterDialog (matched)</title></rect>
-<rect x="264.44" y="171.11" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 1537 L_00_1537 (attempt)</title></rect>
-<rect x="275.56" y="171.11" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 1557 L_00_1557 (attempt)</title></rect>
+<rect x="264.44" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1537 LoadAreaSprites (matched)</title></rect>
+<rect x="275.56" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1557 DrawFloorItems (matched)</title></rect>
 <rect x="286.67" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1595 ClearSprites (matched)</title></rect>
-<rect x="297.78" y="171.11" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 15B3 L_00_15b3 (attempt)</title></rect>
+<rect x="297.78" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 15B3 FarUpdateCreatureMotion (matched)</title></rect>
 <rect x="308.89" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 15C1 FirePlayerCellTriggers (matched)</title></rect>
 <rect x="320.00" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 15C3 ApplyTriggers (matched)</title></rect>
 <rect x="331.11" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 167C AnimateWater (matched)</title></rect>
@@ -145,15 +145,15 @@
 <rect x="642.22" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1A68 LinkSlaveSerialHandler (matched)</title></rect>
 <rect x="653.33" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1A9F StatHandler (matched)</title></rect>
 <rect x="664.44" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1ACB VBlankHandler (matched)</title></rect>
-<rect x="675.56" y="171.11" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 1ADC L_00_1adc (attempt)</title></rect>
-<rect x="686.67" y="171.11" width="11.11" height="11.11" fill="#64748b" stroke="#0f172a" stroke-width="1"><title>bank 0 1ADF L_00_1adf (open)</title></rect>
+<rect x="675.56" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1ADC FireProjectileFar (matched)</title></rect>
+<rect x="686.67" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1ADF EnterAreaFar (matched)</title></rect>
 <rect x="697.78" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1AE2 Start (matched)</title></rect>
-<rect x="708.89" y="171.11" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 1AE6 L_00_1ae6 (attempt)</title></rect>
-<rect x="720.00" y="171.11" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 1B7B L_00_1b7b (attempt)</title></rect>
+<rect x="708.89" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1AE6 BootGame (matched)</title></rect>
+<rect x="720.00" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1B7B MainLoop (matched)</title></rect>
 <rect x="731.11" y="171.11" width="11.11" height="11.11" fill="#64748b" stroke="#0f172a" stroke-width="1"><title>bank 0 1E3F L_00_1e3f (open)</title></rect>
-<rect x="742.22" y="171.11" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 1E61 L_00_1e61 (attempt)</title></rect>
-<rect x="753.33" y="171.11" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 1E6F L_00_1e6f (attempt)</title></rect>
-<rect x="764.44" y="171.11" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 1F5F L_00_1f5f (attempt)</title></rect>
+<rect x="742.22" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1E61 HandleBButton (matched)</title></rect>
+<rect x="753.33" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1E6F RunPerFrameUpdates (matched)</title></rect>
+<rect x="764.44" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1F5F HandlePlayerCellEffects (matched)</title></rect>
 <rect x="775.56" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 1FE7 RefreshAfterMove (matched)</title></rect>
 <rect x="786.67" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 2012 PlayPushSfx (matched)</title></rect>
 <rect x="797.78" y="171.11" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 2017 MovePlayerToCell (matched)</title></rect>
@@ -166,15 +166,15 @@
 <rect x="75.56" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 27E4 CellToBgAddressFromE (matched)</title></rect>
 <rect x="86.67" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 27FA ReadMapBits (matched)</title></rect>
 <rect x="97.78" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 2821 SpawnCreatures (matched)</title></rect>
-<rect x="108.89" y="182.22" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 28E1 L_00_28e1 (attempt)</title></rect>
+<rect x="108.89" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 28E1 LoadCreatureSpriteFromSlot (matched)</title></rect>
 <rect x="120.00" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 28E8 LoadCreatureSprite (matched)</title></rect>
 <rect x="131.11" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 2996 HandleSpecialCellStep (matched)</title></rect>
 <rect x="142.22" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 2AFD IsCreatureAtCell (matched)</title></rect>
-<rect x="153.33" y="182.22" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 2B7E L_00_2b7e (attempt)</title></rect>
-<rect x="164.44" y="182.22" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 2BA2 L_00_2ba2 (attempt)</title></rect>
-<rect x="175.56" y="182.22" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 2BC7 L_00_2bc7 (attempt)</title></rect>
+<rect x="153.33" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 2B7E CopyWindowMapStrip (matched)</title></rect>
+<rect x="164.44" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 2BA2 BlankHudWindow (matched)</title></rect>
+<rect x="175.56" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 2BC7 Copy64Blocks32 (matched)</title></rect>
 <rect x="186.67" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 2BC9 Copy64Blocks (matched)</title></rect>
-<rect x="197.78" y="182.22" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 2BD5 L_00_2bd5 (attempt)</title></rect>
+<rect x="197.78" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 2BD5 OpenTextBox (matched)</title></rect>
 <rect x="208.89" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 2CFA ItemIconAddress (matched)</title></rect>
 <rect x="220.00" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 2D0B UseItem2P (matched)</title></rect>
 <rect x="231.11" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 2D23 UseItemPartnerDir (matched)</title></rect>
@@ -186,14 +186,14 @@
 <rect x="297.78" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 3518 ApplyDamageToPlayerRecord (matched)</title></rect>
 <rect x="308.89" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 3577 LinkSendFlash (matched)</title></rect>
 <rect x="320.00" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 3589 ExpireProjectileRefs (matched)</title></rect>
-<rect x="331.11" y="182.22" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 35D8 L_00_35d8 (attempt)</title></rect>
+<rect x="331.11" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 35D8 SaveAndClearOam (matched)</title></rect>
 <rect x="342.22" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 35E9 UpdateDefenseFromArmor (matched)</title></rect>
 <rect x="353.33" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 35F6 ArmorDefenseValue (matched)</title></rect>
 <rect x="364.44" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 3615 ReduceDamageByDefense (matched)</title></rect>
 <rect x="375.56" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 363B SetPlayerCellAndCenter (matched)</title></rect>
 <rect x="386.67" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 363D CenterScrollOnCell (matched)</title></rect>
 <rect x="397.78" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 364E SpawnDeathEffect (matched)</title></rect>
-<rect x="408.89" y="182.22" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 0 367B L_00_367b (attempt)</title></rect>
+<rect x="408.89" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 367B WaitVBlankDmaSafe (matched)</title></rect>
 <rect x="420.00" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 3696 AllocGraphicSlot (matched)</title></rect>
 <rect x="431.11" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 36DB IsProjectileActive (matched)</title></rect>
 <rect x="442.22" y="182.22" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 0 36FC CheckProjectileImmunity (matched)</title></rect>
@@ -261,7 +261,7 @@
 <rect x="331.11" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 46C8 LinkRequestRecordExchange (matched)</title></rect>
 <rect x="342.22" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 46E7 SetScrollFromCell (matched)</title></rect>
 <rect x="353.33" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 46F9 ScrollCreatureSprites (matched)</title></rect>
-<rect x="364.44" y="193.33" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 1 482C L_01_482c (attempt)</title></rect>
+<rect x="364.44" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 482C UpdateCreatureOamPositions (matched)</title></rect>
 <rect x="375.56" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 4956 UpdateScrollStrips (matched)</title></rect>
 <rect x="386.67" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 4A61 BuildAndRunTileProgram (matched)</title></rect>
 <rect x="397.78" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 4B8F FinishTileBlast (matched)</title></rect>
@@ -270,13 +270,13 @@
 <rect x="431.11" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 4E25 AdjustProjectileDir (matched)</title></rect>
 <rect x="442.22" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 4E46 FreeProjectile (matched)</title></rect>
 <rect x="453.33" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 4E5E DrawAreaMap (matched)</title></rect>
-<rect x="464.44" y="193.33" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 1 4FC9 L_01_4fc9 (attempt)</title></rect>
+<rect x="464.44" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 4FC9 DrawWaterCell (matched)</title></rect>
 <rect x="475.56" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 4FFA LinkDelay (matched)</title></rect>
 <rect x="486.67" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 5005 UpdateCreatureOam (matched)</title></rect>
 <rect x="497.78" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 506A RefreshOamAndProjectiles (matched)</title></rect>
 <rect x="508.89" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 50C3 ResetPlayerForRespawn (matched)</title></rect>
 <rect x="520.00" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 50C6 InitPlayerOnRespawn (matched)</title></rect>
-<rect x="531.11" y="193.33" width="11.11" height="11.11" fill="#64748b" stroke="#0f172a" stroke-width="1"><title>bank 1 5124 L_01_5124 (open)</title></rect>
+<rect x="531.11" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 5124 HasItem (matched)</title></rect>
 <rect x="542.22" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 513B IsKeyDoorItem (matched)</title></rect>
 <rect x="553.33" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 514A ClearCreatureSlot0 (matched)</title></rect>
 <rect x="564.44" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 516A IsCellProjectilePassable (matched)</title></rect>
@@ -289,8 +289,8 @@
 <rect x="642.22" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 528B SailBoat (matched)</title></rect>
 <rect x="653.33" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 544E RedrawCell (matched)</title></rect>
 <rect x="664.44" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 546C CopyCellTilePair (matched)</title></rect>
-<rect x="675.56" y="193.33" width="11.11" height="11.11" fill="#64748b" stroke="#0f172a" stroke-width="1"><title>bank 1 5472 L_01_5472 (open)</title></rect>
-<rect x="686.67" y="193.33" width="11.11" height="11.11" fill="#64748b" stroke="#0f172a" stroke-width="1"><title>bank 1 5503 L_01_5503 (open)</title></rect>
+<rect x="675.56" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 5472 LoadSurfaceAtlas (matched)</title></rect>
+<rect x="686.67" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 1 5503 PutMetatileNextCell (matched)</title></rect>
 <rect x="697.78" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 4000 LcdBlinkLoop (matched)</title></rect>
 <rect x="708.89" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 4010 PlayMusicSaveRegs (matched)</title></rect>
 <rect x="720.00" y="193.33" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 401A UpdateSound (matched)</title></rect>
