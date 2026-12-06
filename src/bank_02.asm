@@ -762,7 +762,7 @@ HandleSoundCmdC::  ; $Cn subcommand dispatch via $4450 table (n=0 master volume 
     jp hl
     dw HandleSoundCmdB.cmdC0Volume
     dw HandleSoundCmdD
-    dw L_02_4571
+    dw HandleSoundCmdC2
     INCBIN "assets/bank_02/4456.bin"
 HandleSoundCmd8::  ; $8n note control: n0 retrigger+new duration; n1 envelope retrigger; n2 exit noise mode; n3 define noise volume pattern ($ce8b)
     ld a, b
@@ -967,7 +967,7 @@ HandleSoundCmdD::  ; $Dn/$En/$C1 set pitch-bend sequence index (pitch block+3 = 
     inc hl
     ld [hl], d
     jp ExecSoundCommands
-L_02_4571::
+HandleSoundCmdC2::  ; $C2 counted-loop command (sound
     xor a, a
     ldh [$ffc0], a
     ld a, [de]
@@ -1675,7 +1675,7 @@ CreatureAiLoop::  ; cross-lane B4: iterate creature slots $d000-$d0ff; dispatch 
     jr nc, CreatureAiNext
     ld a, c
     and a, $80
-    ld [$c54d], a
+    ld [wCreatureTriggerFlag], a
     ld a, c
     and a, $7f
     ld b, l
@@ -1701,7 +1701,7 @@ CreatureAiNext::  ; cross-lane B4: advance hl to next creature slot (+$10); loop
     ld l, a
     jr nc, CreatureAiLoop
     ret
-L_02_5856::
+AiBat::  ; AI type 0 (bat
     call CheckCreatureActive
     jr z, .L_02_5866
     call MoveCreatureAndSync
@@ -1712,36 +1712,36 @@ L_02_5856::
     ret z
     jp MoveCreatureAndSync
 .L_02_5866:
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5875
     call Random
     and a, $3c
     jr nz, .L_02_5875
-    call L_02_5fd2
+    call CreatureMeleeAttack
 .L_02_5875:
     ld a, $0b
-    ld [$c536], a
+    ld [wCreaturePassGraphic], a
     call CreatureRandomWalk
     xor a, a
-    ld [$c536], a
+    ld [wCreaturePassGraphic], a
     jp MoveCreatureAndSync
-L_02_5884::
+AiWanderShooter::  ; AI type $17 (bat $0a / hostile persons): random walk; fires CreatureFireProjectile mode 1 unless adjacent and 1/16 skip; unverified
     call CheckCreatureActive
     jr z, .L_02_588c
     jp MoveCreatureAndSync
 .L_02_588c:
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5898
     call Random
     and a, $3c
     jr z, .L_02_589d
 .L_02_5898:
     ld a, $01
-    call L_02_6489
+    call CreatureFireProjectile
 .L_02_589d:
     call CreatureRandomWalk
     jp MoveCreatureAndSync
-L_02_58a3::
+AiTeleporter::  ; AI type 2 (wisp
     call CheckCreatureActive
     jr z, .L_02_58ab
     jp MoveCreatureAndSync
@@ -1803,10 +1803,10 @@ L_02_58a3::
     ret
 .L_02_5902:
     xor a, a
-    call L_02_6489
+    call CreatureFireProjectile
     call CreatureRandomWalk
     jp MoveCreatureAndSync
-L_02_590c::
+AiBouncerShooter::  ; AI type 1 (imp/boulder/horse): patrol a persistent direction (byte14)
     call CheckCreatureActive
     jr z, .L_02_5914
     jp MoveCreatureAndSync
@@ -1821,10 +1821,10 @@ L_02_590c::
     cp a, $90
     jr nz, .L_02_5927
     ld a, $40
-    ld [$c50e], a
+    ld [wCreatureOnlyGraphic], a
 .L_02_5927:
     xor a, a
-    call L_02_6489
+    call CreatureFireProjectile
     pop hl
     ld a, l
     and a, $f0
@@ -1833,7 +1833,7 @@ L_02_590c::
     ld l, a
     ld a, [hl]
     ld e, a
-    call L_02_5f7a
+    call CheckBoxedIn
     push af
     push hl
     ld a, e
@@ -1892,9 +1892,9 @@ L_02_590c::
     ld [hl], a
 .L_02_5980:
     xor a, a
-    ld [$c50e], a
+    ld [wCreatureOnlyGraphic], a
     ret
-L_02_5985::
+AiThief::  ; AI type 3 (imp $0e): when player adjacent steal rune item $22 else up to 4 gold (BCD
     call CheckCreatureActive
     jr z, .L_02_5995
     call MoveCreatureAndSync
@@ -1920,7 +1920,7 @@ L_02_5985::
     jr .L_02_59e9
 .L_02_59a7:
     ld l, d
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_59e7
     ld a, l
     and a, $f0
@@ -1962,36 +1962,36 @@ L_02_5985::
 .L_02_59e7:
     ld e, $00
 .L_02_59e9:
-    call L_02_6239
+    call StepTowardTarget
     jr nz, .L_02_59f1
     call CreatureRandomWalk
 .L_02_59f1:
     jp MoveCreatureAndSync
-L_02_59f4::
+AiChaser::  ; AI type 4 (ghost $04): chase (StepTowardTarget e=Random&1
     call CheckCreatureActive
     jr z, .L_02_59fc
     jp MoveCreatureAndSync
 .L_02_59fc:
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5a0b
     call Random
     and a, $38
     jr nz, .L_02_5a0b
-    jp L_02_5fd2
+    jp CreatureMeleeAttack
 .L_02_5a0b:
     ld a, $01
-    ld [$c536], a
+    ld [wCreaturePassGraphic], a
     call Random
     and a, $01
     ld e, a
-    call L_02_6239
+    call StepTowardTarget
     jr nz, .L_02_5a1e
     call CreatureRandomWalk
 .L_02_5a1e:
     xor a, a
-    ld [$c536], a
+    ld [wCreaturePassGraphic], a
     jp MoveCreatureAndSync
-L_02_5a25::
+AiWanderChaser::  ; AI type $11: 1/8 unaimed shot mode 0
     call CheckCreatureActive
     jr z, .L_02_5a2d
     jp MoveCreatureAndSync
@@ -2000,21 +2000,21 @@ L_02_5a25::
     and a, $38
     jr nz, .L_02_5a38
     xor a, a
-    jp L_02_6489
+    jp CreatureFireProjectile
 .L_02_5a38:
     ld a, $01
-    ld [$c536], a
+    ld [wCreaturePassGraphic], a
     call Random
     and a, $01
     ld e, a
-    call L_02_6239
+    call StepTowardTarget
     jr nz, .L_02_5a4b
     call CreatureRandomWalk
 .L_02_5a4b:
     xor a, a
-    ld [$c536], a
+    ld [wCreaturePassGraphic], a
     jp MoveCreatureAndSync
-L_02_5a52::
+AiSkirmisher::  ; AI type 5 (vampire $e4 / horse $a2): dodge player projectiles (CreatureDodgeProjectile)
     call CheckCreatureActive
     jr z, .L_02_5a5a
     jp MoveCreatureAndSync
@@ -2039,47 +2039,47 @@ L_02_5a52::
     ret
 .L_02_5a73:
     push de
-    call L_02_5ffe
+    call CreatureDodgeProjectile
     pop de
     jr z, .L_02_5a7f
     ld a, $10
     ld [de], a
     jr .L_02_5a9d
 .L_02_5a7f:
-    call L_02_607a
+    call CheckTargetInLine
     jr nz, .L_02_5a93
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5a8f
     ld a, [wFrameCounter]
     and a, $1f
     ret nz
 .L_02_5a8f:
     xor a, a
-    jp L_02_6489
+    jp CreatureFireProjectile
 .L_02_5a93:
     ld e, $01
 .L_02_5a95:
-    call L_02_6239
+    call StepTowardTarget
     jr nz, .L_02_5a9d
     call CreatureRandomWalk
 .L_02_5a9d:
-    call L_02_641f
+    call UpdateCreatureOamFacing
     jp MoveCreatureAndSync
-L_02_5aa3::
+AiSkirmisherAlt::  ; AI type $1c (vampire $e4): skirmisher variant - fire when target in line (32-frame cooldown when adjacent)
     call CheckCreatureActive
     jr z, .L_02_5aab
     jp MoveCreatureAndSync
 .L_02_5aab:
-    call L_02_607a
+    call CheckTargetInLine
     jr nz, .L_02_5ac0
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5abc
     ld a, [wFrameCounter]
     and a, $1f
     jr nz, .L_02_5ac0
 .L_02_5abc:
     xor a, a
-    call L_02_6489
+    call CreatureFireProjectile
 .L_02_5ac0:
     ld a, l
     and a, $f0
@@ -2101,25 +2101,25 @@ L_02_5aa3::
     ret
 .L_02_5ad9:
     push de
-    call L_02_5ffe
+    call CreatureDodgeProjectile
     pop de
     jr z, .L_02_5ae5
     ld a, $10
     ld [de], a
     jr .L_02_5af6
 .L_02_5ae5:
-    call L_02_6127
+    call CheckPlayerAdjacent
     ld e, $01
     jr nz, .L_02_5aee
     ld e, $03
 .L_02_5aee:
-    call L_02_6239
+    call StepTowardTarget
     jr nz, .L_02_5af6
     call CreatureRandomWalk
 .L_02_5af6:
-    call L_02_641f
+    call UpdateCreatureOamFacing
     jp MoveCreatureAndSync
-L_02_5afc::
+AiSlime::  ; AI type 6 (slime $0c
     call CheckCreatureActive
     jr z, .L_02_5b04
     jp MoveCreatureAndSync
@@ -2218,7 +2218,7 @@ L_02_5afc::
     ld a, [$c538]
     or a, a
     jr z, .L_02_5b7b
-    call L_02_5fd2
+    call CreatureMeleeAttack
 .L_02_5b7b:
     ld a, $01
     ld [$c544], a
@@ -2229,16 +2229,16 @@ L_02_5afc::
     jr .L_02_5b91
 .L_02_5b8c:
     ld e, $00
-    call L_02_6239
+    call StepTowardTarget
 .L_02_5b91:
     xor a, a
     ld [$c544], a
     jp MoveCreatureAndSync
-L_02_5b98::
+AiSentryShooter::  ; AI type 7 (imp/gargoyle $02 etc): stationary; fire aligned shot mode 0
     ld h, $d0
     sub a, $02
     ld l, a
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5baa
     ld a, [wFrameCounter]
     and a, $1f
@@ -2246,12 +2246,12 @@ L_02_5b98::
     ret
 .L_02_5baa:
     xor a, a
-    jp L_02_6489
-L_02_5bae::
+    jp CreatureFireProjectile
+AiSentryShooterFar::  ; AI type $12 (imp $02): like AiSentryShooter but CreatureFireProjectile mode 1 (fires at range
     ld h, $d0
     sub a, $02
     ld l, a
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5bc0
     ld a, [wFrameCounter]
     and a, $1f
@@ -2259,8 +2259,8 @@ L_02_5bae::
     ret
 .L_02_5bc0:
     ld a, $01
-    jp L_02_6489
-L_02_5bc5::
+    jp CreatureFireProjectile
+AiSpider::  ; AI type 8 (spider $16): spin web (graphic $1d) on its cell via DrawGraphicAtCell; 1/16 melee when adjacent; chase/walk ($c536=$1d); probed web placed
     call CheckCreatureActive
     jr z, .L_02_5bcd
     jp MoveCreatureAndSync
@@ -2292,34 +2292,34 @@ L_02_5bc5::
     call FarCallBank1
 .L_02_5bf3:
     pop hl
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5c03
     call Random
     and a, $30
     jr nz, .L_02_5c03
-    jp L_02_5fd2
+    jp CreatureMeleeAttack
 .L_02_5c03:
     ld a, $1d
-    ld [$c536], a
+    ld [wCreaturePassGraphic], a
     call Random
     bit 4, a
     jr nz, .L_02_5c17
     and a, $01
     ld e, a
-    call L_02_6239
+    call StepTowardTarget
     jr nz, .L_02_5c1a
 .L_02_5c17:
     call CreatureRandomWalk
 .L_02_5c1a:
     xor a, a
-    ld [$c536], a
+    ld [wCreaturePassGraphic], a
     jp MoveCreatureAndSync
-L_02_5c21::
+AiRat::  ; AI type 9 (rat $15
     call CheckCreatureActive
     jr z, .L_02_5c29
     jp MoveCreatureAndSync
 .L_02_5c29:
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5c4e
     push hl
     ld a, l
@@ -2338,7 +2338,7 @@ L_02_5c21::
     ld a, $01
     ld [hl], a
     pop hl
-    call L_02_5fd2
+    call CreatureMeleeAttack
 .L_02_5c4a:
     ld e, $02
     jr .L_02_5c67
@@ -2364,18 +2364,18 @@ L_02_5c21::
 .L_02_5c66:
     ld l, d
 .L_02_5c67:
-    call L_02_6239
+    call StepTowardTarget
     jr nz, .L_02_5c6f
     call CreatureRandomWalk
 .L_02_5c6f:
-    call L_02_641f
+    call UpdateCreatureOamFacing
     jp MoveCreatureAndSync
-L_02_5c75::
+AiBomb::  ; AI type $1b (bomb/blob $30
     call CheckCreatureActive
     jr z, .L_02_5c7d
     jp MoveCreatureAndSync
 .L_02_5c7d:
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5c9e
     ld de, wProjectileRecords
     ld c, $00
@@ -2393,16 +2393,16 @@ L_02_5c75::
     cp a, $14
     jr nc, .L_02_5c9e
     xor a, a
-    call L_02_6489
+    call CreatureFireProjectile
     jp KillCreatureSlot
 .L_02_5c9e:
     ld e, $01
-    call L_02_6239
+    call StepTowardTarget
     jr nz, .L_02_5ca8
     call CreatureRandomWalk
 .L_02_5ca8:
     jp MoveCreatureAndSync
-L_02_5cab::
+AiMimic::  ; AI type $0a (chest $18): stay disguised until player adjacent
     ld h, $d0
     ld d, h
     sub a, $02
@@ -2412,11 +2412,11 @@ L_02_5cab::
     ld e, a
     ld a, [de]
     or a, a
-    jr nz, L_02_5cfd
+    jr nz, AiMimicAttack
     push de
-    call L_02_6127
+    call CheckPlayerAdjacent
     pop de
-    jr nz, L_02_5d14
+    jr nz, AiSkipTick
     ld a, $01
     ld [de], a
     dec e
@@ -2428,10 +2428,10 @@ L_02_5cab::
     ld [de], a
     ld a, [wTwoPlayer]
     or a, a
-    jr z, L_02_5cd7
+    jr z, LoadRevealIcon
     ld a, $ce
     call QueueEventByte
-L_02_5cd7::
+LoadRevealIcon::  ; AiMimic's reveal-icon load path; a shared entry jumped to from the mimic handler, not a local of it
     ld hl, wOamSpriteGfx
     ld a, [wNextOamIndex]
     ld b, a
@@ -2457,45 +2457,45 @@ L_02_5cd7::
     ld a, $21
     ld de, LoadItemIcon
     jp FarCallBank1
-L_02_5cfd::
+AiMimicAttack::  ; active mimic (from AiMimic): 1/4 chance per tick
     call Random
     and a, $30
-    jr nz, L_02_5d14
-    call L_02_6127
+    jr nz, AiSkipTick
+    call CheckPlayerAdjacent
     jr nz, .L_02_5d10
     ld a, [wFrameCounter]
     and a, $1f
-    jr z, L_02_5d14
+    jr z, AiSkipTick
 .L_02_5d10:
     xor a, a
-    jp L_02_6489
-L_02_5d14::
+    jp CreatureFireProjectile
+AiSkipTick::  ; shared bare ret: no-action exit jumped to by AiMimic/AiMimicAttack and the patrol shooters when they should not act this tick
     ret
-L_02_5d15::
+AiSkeletonShooterAlt::  ; AI type $0c (skeleton $9a): entry stub a=2 -> AiPatrolShooter with axis bias 2 (wTalkCell=2); unverified
     push af
     ld a, $02
-    jr L_02_5d1c
-L_02_5d1a::
+    jr AiPatrolShooter
+AiSkeletonShooter::  ; AI type $0b (skeleton $9a): entry stub a=0 -> AiPatrolShooter with axis bias 0; projectile mechanism probed via CreatureFireProjectile
     push af
     xor a, a
-L_02_5d1c::
+AiPatrolShooter::  ; shared body for AiSkeletonShooter/Alt: fire when adjacent (1/32) or target in line
     ld [wTalkCell], a
     pop af
     call CheckCreatureActive
     jr z, .L_02_5d28
     jp MoveCreatureAndSync
 .L_02_5d28:
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5d37
     call Random
     and a, $7c
     ret nz
     xor a, a
-    jp L_02_6489
+    jp CreatureFireProjectile
 .L_02_5d37:
-    call L_02_607a
+    call CheckTargetInLine
     jr nz, .L_02_5d3f
-    call L_02_6489
+    call CreatureFireProjectile
 .L_02_5d3f:
     ld a, [wTalkCell]
     ld d, a
@@ -2526,45 +2526,45 @@ L_02_5d1c::
     ld a, b
     ld [hl], a
     pop hl
-    call L_02_641f
+    call UpdateCreatureOamFacing
     jp MoveCreatureAndSync
-L_02_5d6c::
+AiChaseShooter::  ; AI type $0d (skeleton/ape/orc): chase (StepTowardTarget e=0); fire aligned shot mode 0 1/16 when player adjacent; unverified
     call CheckCreatureActive
     jr z, .L_02_5d74
     jp MoveCreatureAndSync
 .L_02_5d74:
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5d83
     call Random
     and a, $78
     ret nz
     xor a, a
-    jp L_02_6489
+    jp CreatureFireProjectile
 .L_02_5d83:
     ld e, $00
-    call L_02_6239
+    call StepTowardTarget
     jr nz, .L_02_5d8d
     call CreatureRandomWalk
 .L_02_5d8d:
-    call L_02_641f
+    call UpdateCreatureOamFacing
     jp MoveCreatureAndSync
-L_02_5d93::
+AiWaterCobra::  ; AI type $15 (cobra $29): water-bound wrapper ($c50e=$c536=$0b
     push af
     ld a, $0b
-    ld [$c50e], a
-    ld [$c536], a
+    ld [wCreatureOnlyGraphic], a
+    ld [wCreaturePassGraphic], a
     pop af
-    call L_02_5da8
+    call AiCobra
     xor a, a
-    ld [$c536], a
-    ld [$c50e], a
+    ld [wCreaturePassGraphic], a
+    ld [wCreatureOnlyGraphic], a
     ret
-L_02_5da8::
+AiCobra::  ; AI type $13 (cobra $29): chase (StepTowardTarget e=1); fire aligned shot mode 0 1/16 when player adjacent; unverified
     call CheckCreatureActive
     jr z, .L_02_5db0
     jp MoveCreatureAndSync
 .L_02_5db0:
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5dbd
     call Random
     and a, $78
@@ -2572,15 +2572,15 @@ L_02_5da8::
     jr .L_02_5dc7
 .L_02_5dbd:
     ld e, $01
-    call L_02_6239
+    call StepTowardTarget
     jr z, .L_02_5dc7
-    call L_02_641f
+    call UpdateCreatureOamFacing
 .L_02_5dc7:
     xor a, a
-    ld [$c536], a
-    ld [$c50e], a
-    jp L_02_6489
-L_02_5dd1::
+    ld [wCreaturePassGraphic], a
+    ld [wCreatureOnlyGraphic], a
+    jp CreatureFireProjectile
+AiWorm::  ; AI type $19 (worm $2d / persons): wander (mask $18) / chase 1/4; melee 1/16 when adjacent; shared body $5ddb with stubs $5dd5/$5dd9; unverified
     ld e, $18
     jr .L_02_5ddb
     INCBIN "assets/bank_02/5dd5.bin"
@@ -2593,12 +2593,12 @@ L_02_5dd1::
     jr z, .L_02_5de9
     jp MoveCreatureAndSync
 .L_02_5de9:
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5df7
     call Random
     and a, $78
     ret nz
-    jp L_02_5fd2
+    jp CreatureMeleeAttack
 .L_02_5df7:
     call Random
     ld b, a
@@ -2609,36 +2609,36 @@ L_02_5dd1::
     jr .L_02_5e0b
 .L_02_5e06:
     ld e, $00
-    call L_02_6239
+    call StepTowardTarget
 .L_02_5e0b:
-    call L_02_641f
+    call UpdateCreatureOamFacing
     jp MoveCreatureAndSync
-L_02_5e11::
+AiSquid::  ; AI type $16 (squid $2a): water-bound ($c50e=$c536=$0b); chase; melee 1/8 when player adjacent; unverified
     call CheckCreatureActive
     jr z, .L_02_5e19
     jp MoveCreatureAndSync
 .L_02_5e19:
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5e27
     call Random
     and a, $38
     ret nz
-    jp L_02_5fd2
+    jp CreatureMeleeAttack
 .L_02_5e27:
     ld a, $0b
-    ld [$c50e], a
-    ld [$c536], a
+    ld [wCreatureOnlyGraphic], a
+    ld [wCreaturePassGraphic], a
     ld e, $00
-    call L_02_6239
+    call StepTowardTarget
     jr nz, .L_02_5e39
     call CreatureRandomWalk
 .L_02_5e39:
-    call L_02_641f
+    call UpdateCreatureOamFacing
     xor a, a
-    ld [$c536], a
-    ld [$c50e], a
+    ld [wCreaturePassGraphic], a
+    ld [wCreatureOnlyGraphic], a
     jp MoveCreatureAndSync
-L_02_5e46::
+AiWaterLurker::  ; AI type $1d (fiend $2f): water-bound; when HP!=127 set byte7=$ff (fast AI) and shoot/chase
     call CheckCreatureActive
     jr z, .L_02_5e4e
     jp MoveCreatureAndSync
@@ -2657,60 +2657,60 @@ L_02_5e46::
     ld a, $ff
     ld [hl], a
     ld l, c
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5e70
     call Random
     and a, $38
     ret nz
     xor a, a
-    jp L_02_6489
+    jp CreatureFireProjectile
 .L_02_5e70:
     xor a, a
-    call L_02_6489
+    call CreatureFireProjectile
     ld a, $0b
-    ld [$c50e], a
-    ld [$c536], a
+    ld [wCreatureOnlyGraphic], a
+    ld [wCreaturePassGraphic], a
     ld e, $00
-    call L_02_6239
+    call StepTowardTarget
     jr nz, .L_02_5e8e
 .L_02_5e83:
     ld a, $0b
-    ld [$c50e], a
-    ld [$c536], a
+    ld [wCreatureOnlyGraphic], a
+    ld [wCreaturePassGraphic], a
     call CreatureRandomWalk
 .L_02_5e8e:
-    call L_02_641f
+    call UpdateCreatureOamFacing
     xor a, a
-    ld [$c536], a
-    ld [$c50e], a
+    ld [wCreaturePassGraphic], a
+    ld [wCreatureOnlyGraphic], a
     jp MoveCreatureAndSync
-L_02_5e9b::
+AiChaseShooterFar::  ; AI type $0e (orc $a2): chase; fire aligned shot mode 0 1/16 when player within 2 cells (CheckPlayerWithinTwo); unverified
     call CheckCreatureActive
     jr z, .L_02_5ea3
     jp MoveCreatureAndSync
 .L_02_5ea3:
-    call L_02_61ad
+    call CheckPlayerWithinTwo
     jr nz, .L_02_5eb4
     call Random
     and a, $78
     jr nz, .L_02_5eb3
     xor a, a
-    jp L_02_6489
+    jp CreatureFireProjectile
 .L_02_5eb3:
     ret
 .L_02_5eb4:
     ld e, $00
-    call L_02_6239
+    call StepTowardTarget
     jr nz, .L_02_5ebe
     call CreatureRandomWalk
 .L_02_5ebe:
-    call L_02_641f
+    call UpdateCreatureOamFacing
     jp MoveCreatureAndSync
-L_02_5ec4::
+AiGuardShooter::  ; AI type $0f (hound $00 / dragon-head $06): byte-identical to AiSentryShooter (stationary aligned shooter mode 0); the leader AI-type-$10 followers depend on; unverified
     ld h, $d0
     sub a, $02
     ld l, a
-    call L_02_6127
+    call CheckPlayerAdjacent
     jr nz, .L_02_5ed6
     ld a, [wFrameCounter]
     and a, $1f
@@ -2718,8 +2718,8 @@ L_02_5ec4::
     ret
 .L_02_5ed6:
     xor a, a
-    jp L_02_6489
-L_02_5eda::
+    jp CreatureFireProjectile
+AiPackFollower::  ; AI type $10 (snake/dragon tail $10/$12/$3c/$3e): kill self when no AI-type-$0f creature remains (scan compares type+1); probed dies without leader
     ld h, $d0
     and a, $f0
     or a, $09
@@ -2748,15 +2748,15 @@ L_02_5eda::
     jp KillCreatureSlot
 .L_02_5eff:
     ret
-L_02_5f00::
+AiBoulder::  ; AI type $14 (boulder $20): roll only on graphic-$40 cells ($c50e=$40)
     call CheckCreatureActive
     jr z, .L_02_5f08
     jp MoveCreatureAndSync
 .L_02_5f08:
     ld a, $40
-    ld [$c50e], a
+    ld [wCreatureOnlyGraphic], a
     ld a, $ff
-    ld [$c7d6], a
+    ld [wBoulderContactFlag], a
     ld a, l
     and a, $f0
     ld d, a
@@ -2764,7 +2764,7 @@ L_02_5f00::
     ld l, a
     ld a, [hl]
     ld e, a
-    call L_02_5f7a
+    call CheckBoxedIn
     push af
     push hl
     ld a, e
@@ -2822,17 +2822,17 @@ L_02_5f00::
     or a, b
     ld [hl], a
 .L_02_5f66:
-    ld a, [$c7d6]
+    ld a, [wBoulderContactFlag]
     inc a
     jr z, .L_02_5f72
-    call L_02_6127
-    call L_02_5fd2
+    call CheckPlayerAdjacent
+    call CreatureMeleeAttack
 .L_02_5f72:
     xor a, a
-    ld [$c50e], a
-    ld [$c7d6], a
+    ld [wCreatureOnlyGraphic], a
+    ld [wBoulderContactFlag], a
     ret
-L_02_5f7a::
+CheckBoxedIn::  ; hl=slot+4: scan the 4 orthogonal neighbours via IsCellBlockedOrOccupied; Z = any blocked/occupied or at map edge
     push de
     push hl
     ld a, l
@@ -2852,12 +2852,12 @@ L_02_5f7a::
     jr z, .L_02_5fbc
     inc l
     ld a, [hl]
-    call L_02_5fbf
+    call IsCellBlockedOrOccupied
     jr z, .L_02_5fbc
     dec l
     dec l
     ld a, [hl]
-    call L_02_5fbf
+    call IsCellBlockedOrOccupied
     jr z, .L_02_5fbc
     ld a, l
     and a, $f0
@@ -2868,18 +2868,18 @@ L_02_5f7a::
     sub a, $0f
     ld l, a
     ld a, [hl]
-    call L_02_5fbf
+    call IsCellBlockedOrOccupied
     jr z, .L_02_5fbc
     ld a, l
     add a, $20
     ld l, a
     ld a, [hl]
-    call L_02_5fbf
+    call IsCellBlockedOrOccupied
 .L_02_5fbc:
     pop hl
     pop de
     ret
-L_02_5fbf::
+IsCellBlockedOrOccupied::  ; A=cell graphic
     push de
     ld de, CheckCellPassability
     call FarCallBank1
@@ -2892,7 +2892,7 @@ L_02_5fbf::
 .L_02_5fd0:
     pop de
     ret
-L_02_5fd2::
+CreatureMeleeAttack::  ; hl=slot+4: call DamagePlayer (0:05c0) unless slot byte10 bit7 (person); the creature melee hit
     push hl
     ld a, l
     and a, $f0
@@ -2922,7 +2922,7 @@ FindFreeCreatureSlot::  ; cross-lane B4: scan $d000 slots (step $10) for byte0 =
     jr nz, .L_02_5ff1
     or a, $ff
     ret
-L_02_5ffe::
+CreatureDodgeProjectile::  ; hl=slot+4: scan projectile targets $cd20 for a near player-owned shot
     push hl
     ld a, l
     and a, $f0
@@ -3014,12 +3014,12 @@ L_02_5ffe::
     pop hl
     or a, $ff
     ret
-L_02_607a::
+CheckTargetInLine::  ; hl=slot+4: PickCreatureTarget then Z if target on same row/col and <5 cells away (line of fire)
     push hl
     ld a, l
     and a, $f0
     ld l, a
-    call L_02_60a0
+    call PickCreatureTarget
     ld a, [hl+]
     cp a, b
     jr z, .L_02_608d
@@ -3046,7 +3046,7 @@ L_02_607a::
     or a, $ff
     pop hl
     ret
-L_02_60a0::
+PickCreatureTarget::  ; hl=slot+4: b/c = target col/row; summon active -> random cell
     xor a, a
     ld [wDamageCellFlag], a
     ld a, [wSummonTimer]
@@ -3144,7 +3144,7 @@ L_02_60a0::
 .L_02_6125:
     pop hl
     ret
-L_02_6127::
+CheckPlayerAdjacent::  ; hl=slot+4: Z if player (or 2P partner) on same cell or orthogonally adjacent; sets wDamageCellFlag $c51f when the partner is the target; A=$ff NZ otherwise
     push hl
     xor a, a
     ld [wDamageCellFlag], a
@@ -3169,14 +3169,14 @@ L_02_6127::
     ret z
     ld e, $0f
     cp a, $01
-    jr z, L_02_618e
+    jr z, CheckTargetAligned
     cp a, $ff
-    jr z, L_02_618e
+    jr z, CheckTargetAligned
     swap e
     cp a, $10
-    jr z, L_02_618e
+    jr z, CheckTargetAligned
     cp a, $f0
-    jr z, L_02_618e
+    jr z, CheckTargetAligned
 .L_02_6159:
     ld a, [wTwoPlayer]
     or a, a
@@ -3200,15 +3200,15 @@ L_02_6127::
     ret z
     ld e, $0f
     cp a, $01
-    jr z, L_02_618e
+    jr z, CheckTargetAligned
     cp a, $ff
-    jr z, L_02_618e
+    jr z, CheckTargetAligned
     swap e
     cp a, $10
-    jr z, L_02_618e
+    jr z, CheckTargetAligned
     cp a, $f0
     ret nz
-L_02_618e::
+CheckTargetAligned::  ; Z if the creature shares the target's row or column: the alignment test shared by CheckPlayerAdjacent and CheckPlayerWithinTwo
     ld a, c
     and a, e
     bit 7, e
@@ -3232,7 +3232,7 @@ L_02_618e::
 .L_02_61aa:
     or a, $ff
     ret
-L_02_61ad::
+CheckPlayerWithinTwo::  ; hl=slot+4: like CheckPlayerAdjacent but accepts distance 1 or 2 (orthogonal); Z = player/partner within two cells
     push hl
     xor a, a
     ld [wDamageCellFlag], a
@@ -3314,16 +3314,16 @@ L_02_61ad::
     jr z, .L_02_6236
     ret nz
 .L_02_6236:
-    jp L_02_618e
-L_02_6239::
+    jp CheckTargetAligned
+StepTowardTarget::  ; hl=slot+4
     push hl
     ld a, l
     and a, $f0
     ld l, a
     push de
-    call L_02_60a0
+    call PickCreatureTarget
     pop de
-    ld a, [$c55d]
+    ld a, [wForcedTargetCell]
     or a, a
     jr z, .L_02_6253
     ld c, a
@@ -3590,7 +3590,7 @@ ApplyCreatureVelocity::  ; cross-lane B4: integrate slot velocity bytes into pos
     dec l
     or a, a
     ret nz
-    ld a, [$c54d]
+    ld a, [wCreatureTriggerFlag]
     or a, a
     ret z
     push hl
@@ -3705,7 +3705,7 @@ TryMoveCreature::  ; cross-lane B4: hl = slot coord ptr; b = direction; compute 
 .L_02_641b:
     ld a, $10
     jr .L_02_6417
-L_02_641f::
+UpdateCreatureOamFacing::  ; hl=slot+4: pick the OAM tile from graphic byte2 (+8 side frame) and flip attr from velocity bytes4/5
     push hl
     ld a, l
     and a, $f0
@@ -3787,7 +3787,7 @@ L_02_641f::
 .L_02_6487:
     pop hl
     ret
-L_02_6489::
+CreatureFireProjectile::  ; hl=slot+4
     ldh [hBitBuffer], a
     push hl
     ld a, l
@@ -3810,7 +3810,7 @@ L_02_6489::
     or a, a
     jr nz, .L_02_6497
     ld l, c
-    call L_02_60a0
+    call PickCreatureTarget
     ld a, [hl+]
     cp a, b
     jr z, .L_02_6518
@@ -3956,7 +3956,7 @@ CreatureMotionLoop::  ; cross-lane B4: iterate slots; dispatch via table $65f7 (
     jr nc, CreatureMotionNext
     ld a, c
     and a, $80
-    ld [$c54d], a
+    ld [wCreatureTriggerFlag], a
     ld a, c
     and a, $7f
     ld b, l
@@ -4000,34 +4000,34 @@ D_02_65ae::
     INCBIN "assets/bank_02/65ae.bin"
 D_02_65b7::
     INCBIN "assets/bank_02/65b7.bin"
-    dw L_02_5856
-    dw L_02_590c
-    dw L_02_58a3
-    dw L_02_5985
-    dw L_02_59f4
-    dw L_02_5a52
-    dw L_02_5afc
-    dw L_02_5b98
-    dw L_02_5bc5
-    dw L_02_5c21
-    dw L_02_5cab
-    dw L_02_5d1a
-    dw L_02_5d15
-    dw L_02_5d6c
-    dw L_02_5e9b
-    dw L_02_5ec4
-    dw L_02_5eda
-    dw L_02_5a25
-    dw L_02_5bae
-    dw L_02_5da8
-    dw L_02_5f00
-    dw L_02_5d93
-    dw L_02_5e11
-    dw L_02_5884
+    dw AiBat
+    dw AiBouncerShooter
+    dw AiTeleporter
+    dw AiThief
+    dw AiChaser
+    dw AiSkirmisher
+    dw AiSlime
+    dw AiSentryShooter
+    dw AiSpider
+    dw AiRat
+    dw AiMimic
+    dw AiSkeletonShooter
+    dw AiSkeletonShooterAlt
+    dw AiChaseShooter
+    dw AiChaseShooterFar
+    dw AiGuardShooter
+    dw AiPackFollower
+    dw AiWanderChaser
+    dw AiSentryShooterFar
+    dw AiCobra
+    dw AiBoulder
+    dw AiWaterCobra
+    dw AiSquid
+    dw AiWanderShooter
     INCBIN "assets/bank_02/65eb.bin"
-    dw L_02_5c75
-    dw L_02_5aa3
-    dw L_02_5e46
+    dw AiBomb
+    dw AiSkirmisherAlt
+    dw AiWaterLurker
     dw CreatureMoveStep
     dw CreatureMoveOnce
     dw CreatureMoveOnce

@@ -2,10 +2,11 @@
 
 **State (2026-12-06).**
 - **Rebuild:** `make compare` rebuilds the ROM byte for byte with RGBDS 1.0.
-- **Naming:** Phase A of `docs/PLAN-NAMING.md` done; lanes B2–B6 plus the integrator's bank-0/1 leftovers
-  integrated: 395 of 445 routines named (88.8%). Remaining: the per-type creature-AI handlers in bank 2
-  (B7 lane, running) and five unclear fragments left unnamed on purpose (0:`$09B3`, 0:`$0E72`, 0:`$1E3F`,
-  1:`$45FB`, 1:`$4602`).
+- **Naming: done.** Phase A + lanes B2–B7 + integrator passes: **440 of 445 routines named (98.9%)**, 53 named
+  data blocks, ~180 RAM names. Five fragments stay unnamed on purpose (0:`$09B3`, 0:`$0E72`, 0:`$1E3F`,
+  1:`$45FB`, 1:`$4602`) — purpose unclear; a wrong name is worse than none. Lane deliverables and the
+  type→handler→evidence table: `names/notes-b*.md`; engine facts: `docs/ENGINE.md`; quirks: `docs/FINDINGS.md`;
+  what the campaign taught: `docs/LESSONS-LEARNED.md` (Phase 6 section).
   Lane deliverables live in `names/proposed-<lane>.csv` + `names/notes-<lane>.md`;
   `tools/merge_names.py --lanes <id> --apply` merges a COMPLETED lane. `docs/ENGINE.md` holds the proven engine
   facts, `docs/FINDINGS.md` the bugs/quirks, `docs/NAMING.md` the conventions.
@@ -68,9 +69,11 @@ Inputs to the disassembler: `labels.csv` (names), `seeds.csv`, `ptables.csv`, `n
 
 1. Done: the full coverage run (12,795 instruction starts: all 188 areas plus the scenarios) is folded in.
    A tracer bug fixed on 2026-12-06: routines that coverage traced before `orphan_scan` ran (dispatch-table
-   entries, `jp hl` targets) got no label at all — 34 routines were invisible, mostly bank 2. The routine total
-   is 446, not 412. Next: integrate the B2–B6 lane proposals, review a sample of each against the code, then B7
-   (leftovers, dead code) and the audit.
+   entries, `jp hl` targets) got no label at all — 34 routines were invisible, mostly bank 2.
+   Done: all naming lanes integrated and reviewed; the card is at 98.9%. Next: the C port (the disassembly is
+   its spec), freezing `src/` so code and data can change size, and a second card for data blocks and RAM
+   (PLAN-NAMING §8). The five unnamed fragments and the `unverified` claims in `names/notes-b*.md` are the
+   remaining reading list.
 2. Done: the 5-byte records (triggers, §5), object types (§4), header bit 3 (picks the object tables). Open: slot
    bits 6/7.
 3. Done: overworld layout, area names (`areas.csv`), objects, talk texts (`docs/FORMATS.md` §4–7). Types `$48-$67`

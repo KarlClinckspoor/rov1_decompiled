@@ -1,0 +1,44 @@
+bank,addr,name,comment
+2,4571,HandleSoundCmdC2,"$C2 counted-loop command (sound, cross-lane B3): read count byte, clear forever-flag $ffc0, push loop record via .loopPush; dispatch target in the $4450 C-subtable"
+2,5856,AiBat,"AI type 0 (bat, sprite $0a): random walk; 1/16 melee (CreatureMeleeAttack) when player adjacent; $c536=$0b lets it pass water; probed random-walk"
+2,5884,AiWanderShooter,AI type $17 (bat $0a / hostile persons): random walk; fires CreatureFireProjectile mode 1 unless adjacent and 1/16 skip; unverified
+2,58a3,AiTeleporter,"AI type 2 (wisp, sprite $08): 1/4 blink to a random passable cell (clear OAM, sfx $13, 2P sync); else aligned shot + random walk; unverified"
+2,590c,AiBouncerShooter,"AI type 1 (imp/boulder/horse): patrol a persistent direction (byte14), turn when boxed in (CheckBoxedIn + $65b7 turn table), fire aligned shot mode 0; $c50e=$40 if imm1 hi-nibble $90; unverified"
+2,5985,AiThief,"AI type 3 (imp $0e): when player adjacent steal rune item $22 else up to 4 gold (BCD, sfx $03, DrawGoldHud), then flee (byte14 cooldown, StepTowardTarget e=2); probed gold 30->26"
+2,59f4,AiChaser,"AI type 4 (ghost $04): chase (StepTowardTarget e=Random&1, $c536=1); 1/8 melee when player adjacent; unverified"
+2,5a25,AiWanderChaser,"AI type $11: 1/8 unaimed shot mode 0, else chase/walk ($c536=1); no template uses AI type $11 - likely unused dispatch slot; unverified"
+2,5a52,AiSkirmisher,"AI type 5 (vampire $e4 / horse $a2): dodge player projectiles (CreatureDodgeProjectile), flee at HP<8, fire when target in line; byte14 cooldown; unverified"
+2,5aa3,AiSkirmisherAlt,"AI type $1c (vampire $e4): skirmisher variant - fire when target in line (32-frame cooldown when adjacent), dodge, flee at HP<8; unverified"
+2,5afc,AiSlime,"AI type 6 (slime $0c, NOT a person): split a copy into an adjacent passable cell when damaged (byte14!=HP); melee when $c538 set; walk/chase; probed child slot spawned"
+2,5b98,AiSentryShooter,"AI type 7 (imp/gargoyle $02 etc): stationary; fire aligned shot mode 0, 32-frame cooldown when player adjacent; no movement; unverified"
+2,5bae,AiSentryShooterFar,"AI type $12 (imp $02): like AiSentryShooter but CreatureFireProjectile mode 1 (fires at range, not only aligned); unverified"
+2,5bc5,AiSpider,AI type 8 (spider $16): spin web (graphic $1d) on its cell via DrawGraphicAtCell; 1/16 melee when adjacent; chase/walk ($c536=$1d); probed web placed
+2,5c21,AiRat,"AI type 9 (rat $15, also centipede/hostile persons): chase; bite (melee) when adjacent then flee ~10 ticks (byte14 wraps at $0a); unverified"
+2,5c75,AiBomb,"AI type $1b (bomb/blob $30, byte10=$7b burst): fire burst and KillCreatureSlot unless >=20 projectile records active; else chase/walk; unverified"
+2,5cab,AiMimic,"AI type $0a (chest $18): stay disguised until player adjacent, then reveal (byte14=1, clear immunity byte12/13, load item icon $21 via .loadRevealIcon); active form -> AiMimicAttack; unverified"
+2,5cfd,AiMimicAttack,"active mimic (from AiMimic): 1/4 chance per tick, fire aligned shot mode 0 when player near (32-frame gate when adjacent); unverified"
+2,5d14,AiSkipTick,shared bare ret: no-action exit jumped to by AiMimic/AiMimicAttack and the patrol shooters when they should not act this tick
+2,5d15,AiSkeletonShooterAlt,AI type $0c (skeleton $9a): entry stub a=2 -> AiPatrolShooter with axis bias 2 (wTalkCell=2); unverified
+2,5d1a,AiSkeletonShooter,AI type $0b (skeleton $9a): entry stub a=0 -> AiPatrolShooter with axis bias 0; projectile mechanism probed via CreatureFireProjectile
+2,5d1c,AiPatrolShooter,"shared body for AiSkeletonShooter/Alt: fire when adjacent (1/32) or target in line, then patrol direction byte14|wTalkCell, turn when blocked; unverified"
+2,5d6c,AiChaseShooter,AI type $0d (skeleton/ape/orc): chase (StepTowardTarget e=0); fire aligned shot mode 0 1/16 when player adjacent; unverified
+2,5d93,AiWaterCobra,"AI type $15 (cobra $29): water-bound wrapper ($c50e=$c536=$0b, only pass water) around AiCobra; unverified"
+2,5da8,AiCobra,AI type $13 (cobra $29): chase (StepTowardTarget e=1); fire aligned shot mode 0 1/16 when player adjacent; unverified
+2,5dd1,AiWorm,AI type $19 (worm $2d / persons): wander (mask $18) / chase 1/4; melee 1/16 when adjacent; shared body $5ddb with stubs $5dd5/$5dd9; unverified
+2,5e11,AiSquid,AI type $16 (squid $2a): water-bound ($c50e=$c536=$0b); chase; melee 1/8 when player adjacent; unverified
+2,5e46,AiWaterLurker,"AI type $1d (fiend $2f): water-bound; when HP!=127 set byte7=$ff (fast AI) and shoot/chase, else random walk; unverified"
+2,5e9b,AiChaseShooterFar,AI type $0e (orc $a2): chase; fire aligned shot mode 0 1/16 when player within 2 cells (CheckPlayerWithinTwo); unverified
+2,5ec4,AiGuardShooter,AI type $0f (hound $00 / dragon-head $06): byte-identical to AiSentryShooter (stationary aligned shooter mode 0); the leader AI-type-$10 followers depend on; unverified
+2,5eda,AiPackFollower,"AI type $10 (snake/dragon tail $10/$12/$3c/$3e): kill self when no AI-type-$0f creature remains (scan compares type+1); probed dies without leader, survives with one"
+2,5f00,AiBoulder,"AI type $14 (boulder $20): roll only on graphic-$40 cells ($c50e=$40), turn when boxed in; melee player on contact ($c7d6 bump flag set by CheckCellForSpawn); unverified"
+2,5f7a,CheckBoxedIn,"hl=slot+4: scan the 4 orthogonal neighbours via IsCellBlockedOrOccupied; Z = any blocked/occupied or at map edge, NZ = all four free; used by bouncers/boulder"
+2,5fbf,IsCellBlockedOrOccupied,"A=cell graphic, L=cell: Z if impassable (CheckCellPassability) or the player cell ($ff91) or $ff97; NZ if free"
+2,5fd2,CreatureMeleeAttack,hl=slot+4: call DamagePlayer (0:05c0) unless slot byte10 bit7 (person); the creature melee hit
+2,5ffe,CreatureDodgeProjectile,"hl=slot+4: scan projectile targets $cd20 for a near player-owned shot, step aside via TryMoveCreature; A=$ff if dodged, 0 if no threat"
+2,607a,CheckTargetInLine,"hl=slot+4: PickCreatureTarget then Z if target on same row/col and <5 cells away (line of fire), else NZ"
+2,60a0,PickCreatureTarget,"hl=slot+4: b/c = target col/row; summon active -> random cell, else player cell $ff91; 2P picks nearer of player/partner slot0 and sets wDamageCellFlag $c51f for partner"
+2,6127,CheckPlayerAdjacent,hl=slot+4: Z if player (or 2P partner) on same cell or orthogonally adjacent; sets wDamageCellFlag $c51f when the partner is the target; A=$ff NZ otherwise
+2,61ad,CheckPlayerWithinTwo,hl=slot+4: like CheckPlayerAdjacent but accepts distance 1 or 2 (orthogonal); Z = player/partner within two cells
+2,6239,StepTowardTarget,"hl=slot+4, e=flags: move one cell toward PickCreatureTarget (bit1=flee/reverse, bit0=axis preference); $c55d overrides the target cell; falls back to the other axis if blocked"
+2,641f,UpdateCreatureOamFacing,"hl=slot+4: pick the OAM tile from graphic byte2 (+8 side frame) and flip attr from velocity bytes4/5, write to OAM at $c000+byte3"
+2,6489,CreatureFireProjectile,"hl=slot+4, A=attack mode: fire slot byte10 projectile via FireProjectile (0:2dd8) aimed at the target from the creature cell; persons (byte10 bit7) skip; mode 0 only when aligned; probed record at $d300"

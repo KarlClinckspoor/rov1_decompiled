@@ -14,6 +14,10 @@ routines and 55 creature-AI routines; the per-type AI behaviour handlers fell be
 scope, with B3's decoded dispatch table (`build/b3/tables-decoded.txt`) and B4's slot layout as input.
 See `docs/ENGINE.md`, `docs/FINDINGS.md`, `names/notes-b*.md`.
 
+**Final (2026-12-06): 440 of 445 named (98.9%)** after B7 (45 AI/sound handlers) and the integrator's leftovers
+and data-block passes. Five fragments remain unnamed on purpose. The plan's §8 follow-ups (data/RAM card,
+freezing `src/`) and the C port are the next work; `docs/LESSONS-LEARNED.md` records what the campaign taught.
+
 ## 1. What "done" means
 
 A routine counts as done when:

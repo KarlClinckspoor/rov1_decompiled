@@ -178,3 +178,8 @@ DEF wWater0BSlot      EQU $c53a ; graphic 0B slot (water)
 DEF wWater0DFrame     EQU $c549 ; water 0D frame counter
 DEF wWater0DSlot      EQU $c54a ; graphic 0D slot
 DEF wWaterWalkTimer  EQU $c53d   ; frames the player may pass water $0b (UseWaterWalkItem, likely)
+DEF wBoulderContactFlag  EQU $c7d6 ; AiBoulder sets $ff; CheckCellForSpawn sets 1 on player contact; AiBoulder then melees
+DEF wCreatureOnlyGraphic EQU $c50e ; if nonzero, creature passes ONLY this graphic (& $3f); $40 boulder track, $0b water
+DEF wCreaturePassGraphic EQU $c536 ; cell graphic the moving creature may pass (CheckCellPassability); per-AI ($0b water, $1d web)
+DEF wCreatureTriggerFlag EQU $c54d ; AI type bit7; gates ApplyTriggers in ApplyCreatureVelocity
+DEF wForcedTargetCell    EQU $c55d ; overrides creature chase target (PlaceFloorItem/MainLoop/EnterArea write; StepTowardTarget reads)

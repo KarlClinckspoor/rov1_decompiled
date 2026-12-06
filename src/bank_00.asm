@@ -636,11 +636,11 @@ CheckCellPassability::  ; A=cell graphic: Z and A=graphic if blocked
     and a, $bf
     push hl
     push bc
-    ld hl, $c536
+    ld hl, wCreaturePassGraphic
     cp a, [hl]
     jr z, .L_00_0557
     ld c, a
-    ld a, [$c50e]
+    ld a, [wCreatureOnlyGraphic]
     or a, a
     jr z, .L_00_0508
     and a, $3f
@@ -658,7 +658,7 @@ CheckCellPassability::  ; A=cell graphic: Z and A=graphic if blocked
     cp a, $08
     jr nz, .L_00_051f
 .L_00_0518:
-    ld a, [$c536]
+    ld a, [wCreaturePassGraphic]
     cp a, $01
     jr z, .L_00_0557
 .L_00_051f:
@@ -738,11 +738,11 @@ CheckCellForSpawn::  ; cell E suitable to spawn a creature? passability + player
     ld a, $01
     jp IsCreatureAtCell
 .L_00_059a:
-    ld a, [$c7d6]
+    ld a, [wBoulderContactFlag]
     or a, a
     jr z, .L_00_05a6
     ld a, $01
-    ld [$c7d6], a
+    ld [wBoulderContactFlag], a
     ret
 .L_00_05a6:
     ld a, [$c538]
@@ -3182,7 +3182,7 @@ PlaceFloorItem::  ; B=item: store in a free $c5b0 slot
     cp a, $35
     jr nz, .L_00_1469
     ld a, l
-    ld [$c55d], a
+    ld [wForcedTargetCell], a
 .L_00_1469:
     ld a, e
     sub a, $b0
@@ -4614,7 +4614,7 @@ MainLoop::  ; one-player and 2P-master main loop: joypad
     cp a, $35
     jr nz, .L_00_1e1e
     ldh a, [hPlayerCell]
-    ld [$c55d], a
+    ld [wForcedTargetCell], a
 .L_00_1e1e:
     ld a, [wTwoPlayer]
     or a, a
@@ -5531,10 +5531,10 @@ EnterArea::  ; load the area wAreaId of set wAreaSet (or the two-player set) and
     ld [wCreatureCount], a
     ld [$c501], a
     ld [wWaterWalkTimer], a
-    ld [$c55d], a
-    ld [$c7d6], a
-    ld [$c50e], a
-    ld [$c536], a
+    ld [wForcedTargetCell], a
+    ld [wBoulderContactFlag], a
+    ld [wCreatureOnlyGraphic], a
+    ld [wCreaturePassGraphic], a
     ld [wDeathCount], a
     dec a
     ld c, $50

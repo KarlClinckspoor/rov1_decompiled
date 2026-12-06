@@ -1,16 +1,16 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="259" viewBox="0 0 840 259" font-family="Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Decompilation progress: 395 of 445 routines named">
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="259" viewBox="0 0 840 259" font-family="Roboto, Helvetica, Arial, sans-serif" role="img" aria-label="Decompilation progress: 440 of 445 routines named">
 <rect width="840" height="259" rx="14" fill="#0f172a"/>
 <text x="20" y="38" font-size="21" fill="#ffffff">Decompilation progress</text>
 <text x="820" y="38" font-size="15" fill="#ffffff" text-anchor="end">rov1_decompiled</text>
-<text x="20" y="62" font-size="15" fill="#e5e7eb">395 / 445 routines named (88.8%)</text>
+<text x="20" y="62" font-size="15" fill="#e5e7eb">440 / 445 routines named (98.9%)</text>
 <rect x="20" y="74" width="800" height="18" rx="5" fill="#334155"/>
-<rect x="20" y="74" width="710.11" height="18" rx="5" fill="#2a8c3c"/>
+<rect x="20" y="74" width="791.01" height="18" rx="5" fill="#2a8c3c"/>
 <rect x="20" y="104" width="10" height="10" fill="#2a8c3c"/>
-<text x="34" y="113" font-size="12" fill="#e5e7eb">Named: 395</text>
+<text x="34" y="113" font-size="12" fill="#e5e7eb">Named: 440</text>
 <rect x="170" y="104" width="10" height="10" fill="#b8860b"/>
-<text x="184" y="113" font-size="12" fill="#e5e7eb">Unnamed, ran in emulator: 46</text>
+<text x="184" y="113" font-size="12" fill="#e5e7eb">Unnamed, ran in emulator: 2</text>
 <rect x="400" y="104" width="10" height="10" fill="#64748b"/>
-<text x="414" y="113" font-size="12" fill="#e5e7eb">Unnamed, not reached: 4</text>
+<text x="414" y="113" font-size="12" fill="#e5e7eb">Unnamed, not reached: 3</text>
 <rect x="628" y="104" width="10" height="10" fill="#3b5b8a"/>
 <text x="642" y="113" font-size="12" fill="#e5e7eb">Aside: 0</text>
 <text x="20" y="140" font-size="11" fill="#e5e7eb">Function map: 1 routine per tile, banks 0 to 7, by address</text>
@@ -308,63 +308,63 @@
 <rect x="53.33" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 451F HandleSoundCmdA (matched)</title></rect>
 <rect x="64.44" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 453B HandleSoundCmdB (matched)</title></rect>
 <rect x="75.56" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 455B HandleSoundCmdD (matched)</title></rect>
-<rect x="86.67" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 4571 L_02_4571 (attempt)</title></rect>
+<rect x="86.67" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 4571 HandleSoundCmdC2 (matched)</title></rect>
 <rect x="97.78" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 45E3 HandleSoundCmdC5 (matched)</title></rect>
 <rect x="108.89" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 460F ApplyPitchBend (matched)</title></rect>
 <rect x="120.00" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 4687 UpdateSoundHardware (matched)</title></rect>
 <rect x="131.11" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 580B UpdateCreatureAi (matched)</title></rect>
 <rect x="142.22" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 580E CreatureAiLoop (matched)</title></rect>
 <rect x="153.33" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 584E CreatureAiNext (matched)</title></rect>
-<rect x="164.44" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5856 L_02_5856 (attempt)</title></rect>
-<rect x="175.56" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5884 L_02_5884 (attempt)</title></rect>
-<rect x="186.67" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 58A3 L_02_58a3 (attempt)</title></rect>
-<rect x="197.78" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 590C L_02_590c (attempt)</title></rect>
-<rect x="208.89" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5985 L_02_5985 (attempt)</title></rect>
-<rect x="220.00" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 59F4 L_02_59f4 (attempt)</title></rect>
-<rect x="231.11" y="204.44" width="11.11" height="11.11" fill="#64748b" stroke="#0f172a" stroke-width="1"><title>bank 2 5A25 L_02_5a25 (open)</title></rect>
-<rect x="242.22" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5A52 L_02_5a52 (attempt)</title></rect>
-<rect x="253.33" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5AA3 L_02_5aa3 (attempt)</title></rect>
-<rect x="264.44" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5AFC L_02_5afc (attempt)</title></rect>
-<rect x="275.56" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5B98 L_02_5b98 (attempt)</title></rect>
-<rect x="286.67" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5BAE L_02_5bae (attempt)</title></rect>
-<rect x="297.78" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5BC5 L_02_5bc5 (attempt)</title></rect>
-<rect x="308.89" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5C21 L_02_5c21 (attempt)</title></rect>
-<rect x="320.00" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5C75 L_02_5c75 (attempt)</title></rect>
-<rect x="331.11" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5CAB L_02_5cab (attempt)</title></rect>
-<rect x="342.22" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5CD7 L_02_5cd7 (attempt)</title></rect>
-<rect x="353.33" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5CFD L_02_5cfd (attempt)</title></rect>
-<rect x="364.44" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5D14 L_02_5d14 (attempt)</title></rect>
-<rect x="375.56" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5D15 L_02_5d15 (attempt)</title></rect>
-<rect x="386.67" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5D1A L_02_5d1a (attempt)</title></rect>
-<rect x="397.78" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5D1C L_02_5d1c (attempt)</title></rect>
-<rect x="408.89" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5D6C L_02_5d6c (attempt)</title></rect>
-<rect x="420.00" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5D93 L_02_5d93 (attempt)</title></rect>
-<rect x="431.11" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5DA8 L_02_5da8 (attempt)</title></rect>
-<rect x="442.22" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5DD1 L_02_5dd1 (attempt)</title></rect>
-<rect x="453.33" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5E11 L_02_5e11 (attempt)</title></rect>
-<rect x="464.44" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5E46 L_02_5e46 (attempt)</title></rect>
-<rect x="475.56" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5E9B L_02_5e9b (attempt)</title></rect>
-<rect x="486.67" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5EC4 L_02_5ec4 (attempt)</title></rect>
-<rect x="497.78" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5EDA L_02_5eda (attempt)</title></rect>
-<rect x="508.89" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5F00 L_02_5f00 (attempt)</title></rect>
-<rect x="520.00" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5F7A L_02_5f7a (attempt)</title></rect>
-<rect x="531.11" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5FBF L_02_5fbf (attempt)</title></rect>
-<rect x="542.22" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5FD2 L_02_5fd2 (attempt)</title></rect>
+<rect x="164.44" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5856 AiBat (matched)</title></rect>
+<rect x="175.56" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5884 AiWanderShooter (matched)</title></rect>
+<rect x="186.67" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 58A3 AiTeleporter (matched)</title></rect>
+<rect x="197.78" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 590C AiBouncerShooter (matched)</title></rect>
+<rect x="208.89" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5985 AiThief (matched)</title></rect>
+<rect x="220.00" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 59F4 AiChaser (matched)</title></rect>
+<rect x="231.11" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5A25 AiWanderChaser (matched)</title></rect>
+<rect x="242.22" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5A52 AiSkirmisher (matched)</title></rect>
+<rect x="253.33" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5AA3 AiSkirmisherAlt (matched)</title></rect>
+<rect x="264.44" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5AFC AiSlime (matched)</title></rect>
+<rect x="275.56" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5B98 AiSentryShooter (matched)</title></rect>
+<rect x="286.67" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5BAE AiSentryShooterFar (matched)</title></rect>
+<rect x="297.78" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5BC5 AiSpider (matched)</title></rect>
+<rect x="308.89" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5C21 AiRat (matched)</title></rect>
+<rect x="320.00" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5C75 AiBomb (matched)</title></rect>
+<rect x="331.11" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5CAB AiMimic (matched)</title></rect>
+<rect x="342.22" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5CD7 LoadRevealIcon (matched)</title></rect>
+<rect x="353.33" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5CFD AiMimicAttack (matched)</title></rect>
+<rect x="364.44" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5D14 AiSkipTick (matched)</title></rect>
+<rect x="375.56" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5D15 AiSkeletonShooterAlt (matched)</title></rect>
+<rect x="386.67" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5D1A AiSkeletonShooter (matched)</title></rect>
+<rect x="397.78" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5D1C AiPatrolShooter (matched)</title></rect>
+<rect x="408.89" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5D6C AiChaseShooter (matched)</title></rect>
+<rect x="420.00" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5D93 AiWaterCobra (matched)</title></rect>
+<rect x="431.11" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5DA8 AiCobra (matched)</title></rect>
+<rect x="442.22" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5DD1 AiWorm (matched)</title></rect>
+<rect x="453.33" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5E11 AiSquid (matched)</title></rect>
+<rect x="464.44" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5E46 AiWaterLurker (matched)</title></rect>
+<rect x="475.56" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5E9B AiChaseShooterFar (matched)</title></rect>
+<rect x="486.67" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5EC4 AiGuardShooter (matched)</title></rect>
+<rect x="497.78" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5EDA AiPackFollower (matched)</title></rect>
+<rect x="508.89" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5F00 AiBoulder (matched)</title></rect>
+<rect x="520.00" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5F7A CheckBoxedIn (matched)</title></rect>
+<rect x="531.11" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5FBF IsCellBlockedOrOccupied (matched)</title></rect>
+<rect x="542.22" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5FD2 CreatureMeleeAttack (matched)</title></rect>
 <rect x="553.33" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5FE6 FindFreeCreatureSlot (matched)</title></rect>
-<rect x="564.44" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 5FFE L_02_5ffe (attempt)</title></rect>
-<rect x="575.56" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 607A L_02_607a (attempt)</title></rect>
-<rect x="586.67" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 60A0 L_02_60a0 (attempt)</title></rect>
-<rect x="597.78" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 6127 L_02_6127 (attempt)</title></rect>
-<rect x="608.89" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 618E L_02_618e (attempt)</title></rect>
-<rect x="620.00" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 61AD L_02_61ad (attempt)</title></rect>
-<rect x="631.11" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 6239 L_02_6239 (attempt)</title></rect>
+<rect x="564.44" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 5FFE CreatureDodgeProjectile (matched)</title></rect>
+<rect x="575.56" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 607A CheckTargetInLine (matched)</title></rect>
+<rect x="586.67" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 60A0 PickCreatureTarget (matched)</title></rect>
+<rect x="597.78" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 6127 CheckPlayerAdjacent (matched)</title></rect>
+<rect x="608.89" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 618E CheckTargetAligned (matched)</title></rect>
+<rect x="620.00" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 61AD CheckPlayerWithinTwo (matched)</title></rect>
+<rect x="631.11" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 6239 StepTowardTarget (matched)</title></rect>
 <rect x="642.22" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 62AE CheckCreatureActive (matched)</title></rect>
 <rect x="653.33" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 62B5 MoveCreatureAndSync (matched)</title></rect>
 <rect x="664.44" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 62FD ApplyCreatureVelocity (matched)</title></rect>
 <rect x="675.56" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 63A9 CreatureRandomWalk (matched)</title></rect>
 <rect x="686.67" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 63C5 TryMoveCreature (matched)</title></rect>
-<rect x="697.78" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 641F L_02_641f (attempt)</title></rect>
-<rect x="708.89" y="204.44" width="11.11" height="11.11" fill="#b8860b" stroke="#0f172a" stroke-width="1"><title>bank 2 6489 L_02_6489 (attempt)</title></rect>
+<rect x="697.78" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 641F UpdateCreatureOamFacing (matched)</title></rect>
+<rect x="708.89" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 6489 CreatureFireProjectile (matched)</title></rect>
 <rect x="720.00" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 6552 CheckCellPassable (matched)</title></rect>
 <rect x="731.11" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 6562 UpdateCreatureMotion (matched)</title></rect>
 <rect x="742.22" y="204.44" width="11.11" height="11.11" fill="#2a8c3c" stroke="#0f172a" stroke-width="1"><title>bank 2 6565 CreatureMotionLoop (matched)</title></rect>

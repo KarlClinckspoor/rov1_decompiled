@@ -463,7 +463,7 @@ TwoPlayerMainLoop::  ; slave main loop: dequeue link commands and dispatch; on e
 .CheckCe:  ; command $CE: invoke the bank-2 sound routine via 0:0630
     cp a, $ce
     jr nz, .CheckB0Range
-    ld de, $5cd7
+    ld de, LoadRevealIcon
     call FarCallBank2
 .L_01_43a1:
     jp .DispatchLoop

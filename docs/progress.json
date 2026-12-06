@@ -16,12 +16,12 @@
   "percent": 95.2
  },
  "bank_02": {
-  "matched": 35,
-  "attempt": 44,
-  "open": 1,
+  "matched": 80,
+  "attempt": 0,
+  "open": 0,
   "aside": 0,
   "total": 80,
-  "percent": 43.8
+  "percent": 100.0
  },
  "bank_03": {
   "matched": 38,
@@ -40,12 +40,12 @@
   "percent": 100.0
  },
  "all": {
-  "matched": 395,
-  "attempt": 46,
-  "open": 4,
+  "matched": 440,
+  "attempt": 2,
+  "open": 3,
   "aside": 0,
   "total": 445,
-  "percent": 88.8
+  "percent": 98.9
  },
  "bytes": {
   "total": 131072,

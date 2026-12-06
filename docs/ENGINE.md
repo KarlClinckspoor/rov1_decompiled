@@ -110,9 +110,15 @@ Bank 2 is two subsystems: the sound driver (`$4000-$4988`, 20 routines) and the 
 ## Player, creatures, combat, items (B4)
 
 - **sure (live dumps + probes).** Creature slots `$D000` (16×16): byte 0 free flag (`$FF`), 0/1 col/row,
-  2 graphic, 3 OAM offset, 4/5 facing, 8 HP, 9 AI type (6 = person), 10 talk/damage, 12/13 projectile-immunity
-  masks, 15 projectile ref. Player record `$D100`: `$D120` gold, `$D121-3` ST/IQ/DX, `$D124` defense,
-  `$D132` speed, `$D134` armor. Damage: `C -= (C>>3) * (defense high nibble)` (0:`$3615`, probed).
+  2 graphic, 3 OAM offset, 4/5 facing, 6/7 tick accumulator/rate (the AI runs on carry), 8 HP, 9 AI type
+  (6 = slime, **not** person — B7 probed the split), 10 talk/damage (bit 7 = person; most persons are AI `$FF`,
+  stationary), 12/13 projectile-immunity masks, 15 projectile ref. Player record `$D100`: `$D120` gold,
+  `$D121-3` ST/IQ/DX, `$D124` defense, `$D132` speed, `$D134` armor. Damage: `C -= (C>>3) * (defense high
+  nibble)` (0:`$3615`, probed).
+- **sure (B7, six behaviours probed in 0/18).** Per-type AI handlers dispatch on byte 9 via 2:`$65BB`:
+  `AiBat` walks, `AiSlime` splits a copy into an adjacent cell when damaged, `AiSpider` lays webs (`$1D`),
+  `AiThief` steals gold, `AiPackFollower` (snake/dragon tails) dies when no AI-`$0F` head remains,
+  `CreatureFireProjectile` allocates `$D300` records. Type→handler→evidence table in `names/notes-b7.md`.
 - **sure.** Projectiles live at `$D300` (8-byte records): `UpdateProjectiles` (1:`$4BAB`) moves them by
   velocity, handles lifetime/collision/expiry; `FireProjectile` (0:`$2DD8`) costs MP and allocates a record;
   `ResolveCombatHits` (0:`$30CC`) matches projectile cells against creature facing cells and the player.
