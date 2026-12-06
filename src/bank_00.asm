@@ -3249,7 +3249,7 @@ LinkShowWaitForPartnerScreen::  ; draw "Please wait for the <champion> [who has 
     ld a, [$d173]
     inc a
     ldh [hBitBuffer], a
-    ld hl, D_01_7f98
+    ld hl, WaitForPartnerText
     call PrintString
     ld a, [wLinkRole]
     cp a, $80
@@ -3258,7 +3258,7 @@ LinkShowWaitForPartnerScreen::  ; draw "Please wait for the <champion> [who has 
     and a, $02
     jr z, .L_00_14ef
 .L_00_14e1:
-    ld hl, D_01_7fca
+    ld hl, PartnerFallenText
     call PrintString
     jr .L_00_14f4
 .L_00_14e9:
@@ -3533,7 +3533,7 @@ AnimateWater::  ; advance frame counters and copy the next water frame (bank 3 $
     inc a
     and a, $03
     ld [wWater0BFrame], a
-    ld de, D_03_5b00
+    ld de, WaterFrames
     call AnimFrameAddress
     call WaitVBlankCopy64
 .L_00_169a:
@@ -5301,7 +5301,7 @@ WarpToArea::  ; A=destination area D=door flag: save map
     inc e
     dec b
     jr nz, .L_00_2303
-    ld hl, D_01_6888
+    ld hl, DungeonEntrances
     ld a, [wAreaId]
     ld b, a
     ld d, $00
@@ -5349,8 +5349,8 @@ WarpToArea::  ; A=destination area D=door flag: save map
     ld a, [wTwoPlayer]
     or a, a
     jr nz, .L_00_2386
-    ld hl, D_01_6878
-    ld de, D_01_6880
+    ld hl, SetSwitchTo1Areas
+    ld de, SetSwitchTo1Cells
     ld c, $00
     ldh a, [hPlayerCell]
     ld b, a
@@ -9980,7 +9980,7 @@ IsRuneCollected::  ; D=rune index: A=0 if the wRunes bit is set (list B only)
 ShowShrineTrampoline::  ; B = shrine index; load its 64-byte graphic from 3:$5400+B*$40
     ld a, $03
     ld [rROMB], a
-    ld hl, D_03_5400
+    ld hl, ShrineGfx
     ld de, VBlankVector
 .L_00_3fa7:
     dec b

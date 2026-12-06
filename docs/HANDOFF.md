@@ -2,8 +2,10 @@
 
 **State (2026-12-06).**
 - **Rebuild:** `make compare` rebuilds the ROM byte for byte with RGBDS 1.0.
-- **Naming:** Phase A of `docs/PLAN-NAMING.md` done; lanes B2–B6 integrated: 365 of 445 routines named (82%).
-  Remaining: ~48 per-type creature-AI handlers in bank 2 (B7 lane) and ~32 bank-0/1 fragments (integrator).
+- **Naming:** Phase A of `docs/PLAN-NAMING.md` done; lanes B2–B6 plus the integrator's bank-0/1 leftovers
+  integrated: 395 of 445 routines named (88.8%). Remaining: the per-type creature-AI handlers in bank 2
+  (B7 lane, running) and five unclear fragments left unnamed on purpose (0:`$09B3`, 0:`$0E72`, 0:`$1E3F`,
+  1:`$45FB`, 1:`$4602`).
   Lane deliverables live in `names/proposed-<lane>.csv` + `names/notes-<lane>.md`;
   `tools/merge_names.py --lanes <id> --apply` merges a COMPLETED lane. `docs/ENGINE.md` holds the proven engine
   facts, `docs/FINDINGS.md` the bugs/quirks, `docs/NAMING.md` the conventions.

@@ -3527,12 +3527,16 @@ ProjectileImmunityTable::  ; (type
     INCBIN "assets/bank_01/6826_ProjectileImmunityTable.bin"
 ImpassableGraphics::  ; 0-terminated list of cell graphics that block movement (CheckCellPassability)
     INCBIN "assets/bank_01/685f_ImpassableGraphics.bin"
-D_01_6878::
-    INCBIN "assets/bank_01/6878.bin"
-D_01_6880::
-    INCBIN "assets/bank_01/6880.bin"
-D_01_6888::
-    INCBIN "assets/bank_01/6888.bin"
+SetSwitchTo1Areas::  ; areas whose warp cells switch to set 1 (FORMATS 7)
+    INCBIN "assets/bank_01/6878_SetSwitchTo1Areas.bin"
+SetSwitchTo0Areas::  ; areas whose warp cells switch to set 0 (FORMATS 7)
+    INCBIN "assets/bank_01/687c_SetSwitchTo0Areas.bin"
+SetSwitchTo1Cells::  ; the cells for SetSwitchTo1Areas (FORMATS 7)
+    INCBIN "assets/bank_01/6880_SetSwitchTo1Cells.bin"
+SetSwitchTo0Cells::  ; the cells for SetSwitchTo0Areas (FORMATS 7)
+    INCBIN "assets/bank_01/6884_SetSwitchTo0Cells.bin"
+DungeonEntrances::  ; 9 x (area | set<<7
+    INCBIN "assets/bank_01/6888_DungeonEntrances.bin"
 MetatileGfx::  ; 64 graphics of 4 tiles (2bpp; top-left bottom-left top-right bottom-right)
     INCBIN "assets/bank_01/689b_MetatileGfx.bin"
 SurfaceMetatileGfx::  ; graphics used instead of MetatileGfx in the surface areas (index = position in SurfaceGfxRemap)
@@ -3565,9 +3569,9 @@ D_01_7ef1::
     INCBIN "assets/bank_01/7ef1.bin"
 D_01_7f63::
     INCBIN "assets/bank_01/7f63.bin"
-D_01_7f98::
-    INCBIN "assets/bank_01/7f98.bin"
-D_01_7fca::
-    INCBIN "assets/bank_01/7fca.bin"
+WaitForPartnerText::  ; Please wait for the <champion> string (B6)
+    INCBIN "assets/bank_01/7f98_WaitForPartnerText.bin"
+PartnerFallenText::  ; ...who has fallen! string (B6)
+    INCBIN "assets/bank_01/7fca_PartnerFallenText.bin"
 D_01_7fdc::
     INCBIN "assets/bank_01/7fdc.bin"

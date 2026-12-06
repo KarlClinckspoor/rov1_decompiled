@@ -230,8 +230,31 @@ def unesc(s, words, where):
     return bytes(out)
 
 
+def bank_pieces(b, base):
+    """The INCBIN pieces of bank b from CPU address base to the end of the bank, in address order.
+    Named data labels split a bank into several pieces; the text tools work on the joined image."""
+    rows = []
+    for ln in open(os.path.join(ROOT, "assets.txt"), encoding="utf-8"):
+        p = ln.split()
+        if len(p) == 4 and p[0].startswith(f"assets/bank_{b:02x}/"):
+            a = int(p[0].split("/")[2][:4], 16)
+            if a >= base:
+                rows.append((a, p[0]))
+    rows.sort()
+    out, expect = [], base
+    for a, path in rows:
+        if a != expect:
+            raise SystemExit(f"assets_build: bank {b} pieces not contiguous at {a:04x}")
+        blob = rd(path)
+        out.append((path, a, blob))
+        expect = a + len(blob)
+    if expect != 0x8000:
+        raise SystemExit(f"assets_build: bank {b} pieces end at {expect:04x}, not 8000")
+    return out
+
+
 def text_extract():
-    pieces = {b: rd(p) for b, (p, base, start) in TEXTBANKS.items()}
+    pieces = {b: b"".join(bl for _, _, bl in bank_pieces(b, base)) for b, (p, base, start) in TEXTBANKS.items()}
     mem = lambda b, a: pieces[b][a - TEXTBANKS[b][1]]   # noqa: E731
     p4, base4 = pieces[4], TEXTBANKS[4][1]
     d = p4.index(b" the \x00mushroom\x00") + base4          # the dictionary
@@ -323,12 +346,15 @@ def text_build(out):
         table += bytes([v & 0xFF, v >> 8])
     for b in (4, 6):
         piece, base, start = TEXTBANKS[b]
-        old = out.get(piece, rd(piece))
+        parts = bank_pieces(b, base)
+        old = b"".join(bl for _, _, bl in parts)
         data = (bytes(table) + dict_bytes if b == 4 else b"") + bytes(body[b])
         room = len(old) - (start - base)
         if len(data) > room:
             raise SystemExit(f"{TEXT}: bank {b}'s text is {len(data) - room} bytes too long for the bank")
-        out[piece] = old[:start - base] + data + b"\xff" * (room - len(data))
+        new = old[:start - base] + data + b"\xff" * (room - len(data))
+        for path, a, blob in parts:
+            out[path] = new[a - base:a - base + len(blob)]
 
 
 # ---------- graphics ----------

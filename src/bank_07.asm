@@ -865,7 +865,7 @@ ShowDungeonNameCard::  ; print 'The Cavern of <name>' (D_07_7c24) or the Abyss (
     inc a
 .L_07_4608:
     ldh [hBitBuffer], a
-    ld hl, D_07_7c24
+    ld hl, DungeonNames
     cp a, $09
     jr nz, .L_07_4614
     ld hl, D_07_7c89
@@ -1831,8 +1831,8 @@ D_07_7940::
     INCBIN "assets/bank_07/7940.bin"
 D_07_79f4::
     INCBIN "assets/bank_07/79f4.bin"
-D_07_7c24::
-    INCBIN "assets/bank_07/7c24.bin"
+DungeonNames::  ; the eight dungeon names with $9c/$9d position controls (FORMATS 7)
+    INCBIN "assets/bank_07/7c24_DungeonNames.bin"
 D_07_7c89::
     INCBIN "assets/bank_07/7c89.bin"
 D_07_7ca6::

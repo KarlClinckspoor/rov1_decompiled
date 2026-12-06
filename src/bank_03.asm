@@ -7,8 +7,8 @@ D_03_4000::
     INCBIN "assets/bank_03/4000.bin"
 D_03_4030::
     INCBIN "assets/bank_03/4030.bin"
-D_03_4300::
-    INCBIN "assets/bank_03/4300.bin"
+ChampionGfx::  ; player sprite frames: 3:$4300 + champion*$180 (rov-dx)
+    INCBIN "assets/bank_03/4300_ChampionGfx.bin"
 FontHud::  ; 20 tiles copied to VRAM tile $e4 (L_00_182b and a copy in bank 3): HUD icons
     INCBIN "assets/bank_03/49c0_FontHud.bin"
 InventoryIcons::  ; 16x16 item pictures (64 bytes each): the first 3 of about 40 that run to $5500 in separately loaded pieces
@@ -37,16 +37,16 @@ D_03_5100::
     INCBIN "assets/bank_03/5100.bin"
 D_03_5200::
     INCBIN "assets/bank_03/5200.bin"
-D_03_5400::
-    INCBIN "assets/bank_03/5400.bin"
+ShrineGfx::  ; 64-byte shrine graphics per rune: 3:$5400 + B*$40 (B5)
+    INCBIN "assets/bank_03/5400_ShrineGfx.bin"
 D_03_5600::
     INCBIN "assets/bank_03/5600.bin"
 D_03_5700::
     INCBIN "assets/bank_03/5700.bin"
 D_03_5900::
     INCBIN "assets/bank_03/5900.bin"
-D_03_5b00::
-    INCBIN "assets/bank_03/5b00.bin"
+WaterFrames::  ; animated water metatile frames (rov-dx; AnimateWater copies from here)
+    INCBIN "assets/bank_03/5b00_WaterFrames.bin"
 D_03_5c00::
     INCBIN "assets/bank_03/5c00.bin"
 D_03_5d00::
@@ -59,8 +59,8 @@ FontLower::  ; 28 tiles copied to VRAM tile $40 (0:$034a): a-z
     INCBIN "assets/bank_03/6280_FontLower.bin"
 Unk_03_6440::  ; 9 bytes between FontLower and the wave table at $6449; use unknown
     INCBIN "assets/bank_03/6440_Unk_03_6440.bin"
-D_03_6449::
-    INCBIN "assets/bank_03/6449.bin"
+SoundWaveTable::  ; wave/rotation-coefficient table shared by the sound driver and GenerateRotatedTile (B3/B5)
+    INCBIN "assets/bank_03/6449_SoundWaveTable.bin"
 D_03_64c9::
     INCBIN "assets/bank_03/64c9.bin"
 D_03_6cc9::
@@ -233,7 +233,7 @@ InsertAndSortScore::  ; copy the 6-byte entry at HL into the two-player table $d
     ld hl, wHighScores2P
     jp SortHighScores
 ChampionSpriteAddress::  ; HL = 3:$4300 + (wChampion+1)*$180: the champion's six 16x16 sprite frames
-    ld hl, D_03_4300
+    ld hl, ChampionGfx
     ld a, [wChampion]
     ld b, a
     inc b
@@ -248,7 +248,7 @@ ChampionSpriteAddress::  ; HL = 3:$4300 + (wChampion+1)*$180: the champion's six
     ld h, a
     jr .L_03_6fcf
 LoadPartnerSprite::  ; DE = 3:$4300 + ($d173+1)*$180; copy the six frames to $8c00 (4 blocks) and $8d80 (2 blocks)
-    ld de, D_03_4300
+    ld de, ChampionGfx
     ld a, [$d173]
     ld b, a
     inc b
@@ -527,7 +527,7 @@ InitGame::  ; boot init: LCD off
     ldh [rLCDC], a
     ld d, $ff
     call LoadFontLower
-    ld hl, D_03_7f22
+    ld hl, TitleCreditsText
     call PrintString
     ld a, $89
     ldh [rLCDC], a
@@ -758,7 +758,7 @@ GenerateRotatedTile::  ; A = angle index into the wave table 3:$6449 ([A] and [A
     push de
     and a, $7f
     ld b, a
-    ld hl, D_03_6449
+    ld hl, SoundWaveTable
     add a, l
     ld l, a
     ld a, $00
@@ -766,7 +766,7 @@ GenerateRotatedTile::  ; A = angle index into the wave table 3:$6449 ([A] and [A
     ld h, a
     ld a, [hl]
     ld [$c530], a
-    ld hl, D_03_6449
+    ld hl, SoundWaveTable
     ld a, b
     add a, $20
     and a, $7f
@@ -1947,7 +1947,7 @@ D_03_7c06::
     INCBIN "assets/bank_03/7c06.bin"
 D_03_7e53::
     INCBIN "assets/bank_03/7e53.bin"
-D_03_7f22::
-    INCBIN "assets/bank_03/7f22.bin"
+TitleCreditsText::  ; the FCI/Origin/Pony Canyon title credits string (screenshot at frame 300)
+    INCBIN "assets/bank_03/7f22_TitleCreditsText.bin"
 D_03_7f31::
     INCBIN "assets/bank_03/7f31.bin"
