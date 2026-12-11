@@ -85,6 +85,8 @@ python3 -I tools/coverage.py --scenarios                    # coverage incl. men
   `tools/progress.py`: the progress card.
 - `docs/FORMATS.md`: the data formats, in numbered sections with offsets and counts you can check. UltimaCartographer's
   extractor is written from it.
+- `docs/MECHANICS.md`: the game rules as the code implements them (champions, combat, creatures, items, runes, death,
+  score), with open questions.
 - `docs/HANDOFF.md`: state, facts, next steps (read first); `PLAN.md`: the phases and decisions;
   `docs/LESSONS-LEARNED.md`: what this project taught; `docs/LESSONS.md`: lessons gathered from earlier projects
   before it started; `docs/related-projects.md`, `docs/rov-dx-facts.md`: prior work. `docs/ROV2-START.md`: a brief for starting on Runes of Virtue II.
