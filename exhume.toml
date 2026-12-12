@@ -1,0 +1,20 @@
+# Settings for tools/repocheck.py (Exhume's repocheck with additions). Exhume's own
+# tools/repocheck.py reads ban and allow from here too.
+[repocheck]
+# The Game Boy ROM (GB, GBC) and the regions extracted from it (BIN, already banned), besides
+# the objects and libraries repocheck always bans. Saved games and dialogue exports are
+# allowed: the owner decided they are fine to publish (2026-12-11).
+ban = ["GB", "GBC"]
+# Game files without an extension, and anything exported from the game's data (regular
+# expressions on the path, case-insensitive).
+forbid = []
+# Paths exempt from the binary checks.
+allow = []
+# Third-party code under its own licence and rules: not checked at all.
+skip = []
+# Copyright notices of software the repository must never hold (regular expressions, written so
+# that they do not match themselves): none (RGBDS is free software).
+notices = []
+
+# Files that must never be committed under any name, by SHA-256 (none recorded yet).
+[repocheck.hashes]
